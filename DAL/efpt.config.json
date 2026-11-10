@@ -47,10 +47,6 @@
          "ObjectType": 0
       },
       {
-         "Name": "[dbo].[RecetaFoto]",
-         "ObjectType": 0
-      },
-      {
          "Name": "[dbo].[RecetaIngrediente]",
          "ObjectType": 0
       },
@@ -67,7 +63,7 @@
          "ObjectType": 0
       },
       {
-         "Name": "[dbo].[Unidades]",
+         "Name": "[dbo].[Unidad]",
          "ObjectType": 0
       },
       {

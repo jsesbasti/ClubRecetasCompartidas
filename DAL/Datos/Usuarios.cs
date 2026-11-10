@@ -1,19 +1,27 @@
 ﻿using DAL.Models;
+using System.Diagnostics;
 
 namespace DAL.Datos
 {
-    public class Usuarios
+    public static class Usuarios
     {
-        public async Task<int> CrearUsuarioAsync(Usuario u)
+        public static async Task<int> CrearAsync(Usuario u)
         {
-            using var db = ConexionEf.CrearContexto();
+            try
+            {
+                using var db = ConexionEf.CrearContexto();
 
-            db.Usuario.Add(u);
-            await db.SaveChangesAsync();
-            return u.IdUsuario;
+                db.Usuario.Add(u);
+                await db.SaveChangesAsync();
+                return u.IdUsuario;
+            } catch (Exception e)
+            {
+                Debug.WriteLine(e.InnerException?.Message);
+                throw;
+            }
         }
 
-        public async Task<List<Usuario>> ListarUsuarioAsync()
+        public static async Task<List<Usuario>> ListarAsync()
         {
             using var db = ConexionEf.CrearContexto();
 

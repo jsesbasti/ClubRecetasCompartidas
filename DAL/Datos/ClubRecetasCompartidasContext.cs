@@ -18,6 +18,8 @@ public partial class ClubRecetasCompartidasContext : DbContext
 
     public virtual DbSet<Electrodomestico> Electrodomestico { get; set; }
 
+    public virtual DbSet<Foto> Foto { get; set; }
+
     public virtual DbSet<Ingrediente> Ingrediente { get; set; }
 
     public virtual DbSet<Pais> Pais { get; set; }
@@ -25,8 +27,6 @@ public partial class ClubRecetasCompartidasContext : DbContext
     public virtual DbSet<Receta> Receta { get; set; }
 
     public virtual DbSet<RecetaElectrodomestico> RecetaElectrodomestico { get; set; }
-
-    public virtual DbSet<RecetaFoto> RecetaFoto { get; set; }
 
     public virtual DbSet<RecetaIngrediente> RecetaIngrediente { get; set; }
 
@@ -36,7 +36,7 @@ public partial class ClubRecetasCompartidasContext : DbContext
 
     public virtual DbSet<TipoUsuario> TipoUsuario { get; set; }
 
-    public virtual DbSet<Unidades> Unidades { get; set; }
+    public virtual DbSet<Unidad> Unidad { get; set; }
 
     public virtual DbSet<Usuario> Usuario { get; set; }
 
@@ -60,6 +60,18 @@ public partial class ClubRecetasCompartidasContext : DbContext
             entity.Property(e => e.Nombre)
                 .HasMaxLength(50)
                 .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<Foto>(entity =>
+        {
+            entity.HasKey(e => e.IdRecetaFoto).HasName("PK_RecetaFoto");
+
+            entity.Property(e => e.Nombre).HasMaxLength(50);
+
+            entity.HasOne(d => d.FkRecetaNavigation).WithMany(p => p.Foto)
+                .HasForeignKey(d => d.FkReceta)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_RecetaFoto_Receta");
         });
 
         modelBuilder.Entity<Ingrediente>(entity =>
@@ -87,17 +99,16 @@ public partial class ClubRecetasCompartidasContext : DbContext
             entity.Property(e => e.Elaboracion).HasColumnType("text");
             entity.Property(e => e.FechaCreacion).HasDefaultValueSql("(getdate())", "DF_Receta_FechaCreacion");
             entity.Property(e => e.Nombre)
-                .HasMaxLength(30)
+                .HasMaxLength(200)
                 .IsUnicode(false);
 
             entity.HasOne(d => d.FkDificultadNavigation).WithMany(p => p.Receta)
                 .HasForeignKey(d => d.FkDificultad)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Receta_Dificultad1");
+                .HasConstraintName("FK_Receta_Dificultad");
 
             entity.HasOne(d => d.FkUsuarioNavigation).WithMany(p => p.Receta)
                 .HasForeignKey(d => d.FkUsuario)
-                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Receta_Usuario");
         });
 
@@ -116,19 +127,9 @@ public partial class ClubRecetasCompartidasContext : DbContext
                 .HasConstraintName("FK_RecetaElectrodomestico_Receta");
         });
 
-        modelBuilder.Entity<RecetaFoto>(entity =>
-        {
-            entity.HasKey(e => e.IdRecetaFoto);
-
-            entity.HasOne(d => d.FkRecetaNavigation).WithMany(p => p.RecetaFoto)
-                .HasForeignKey(d => d.FkReceta)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_RecetaFoto_Receta");
-        });
-
         modelBuilder.Entity<RecetaIngrediente>(entity =>
         {
-            entity.HasKey(e => e.IdRecetaCliente);
+            entity.HasKey(e => e.IdRecetaIngrediente);
 
             entity.HasOne(d => d.FkIngredienteNavigation).WithMany(p => p.RecetaIngrediente)
                 .HasForeignKey(d => d.FkIngrediente)
@@ -166,7 +167,7 @@ public partial class ClubRecetasCompartidasContext : DbContext
             entity.HasKey(e => e.IdtipoComida);
 
             entity.Property(e => e.Nombre)
-                .HasMaxLength(10)
+                .HasMaxLength(50)
                 .IsFixedLength();
         });
 
@@ -179,9 +180,9 @@ public partial class ClubRecetasCompartidasContext : DbContext
                 .IsUnicode(false);
         });
 
-        modelBuilder.Entity<Unidades>(entity =>
+        modelBuilder.Entity<Unidad>(entity =>
         {
-            entity.HasKey(e => e.IdUnidades);
+            entity.HasKey(e => e.IdUnidad).HasName("PK_Unidades");
 
             entity.Property(e => e.Nombre)
                 .HasMaxLength(50)
@@ -210,12 +211,13 @@ public partial class ClubRecetasCompartidasContext : DbContext
 
             entity.HasOne(d => d.FkPaisNavigation).WithMany(p => p.Usuario)
                 .HasForeignKey(d => d.FkPais)
-                .HasConstraintName("FK_Usuario_Pais1");
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Usuario_Pais");
 
             entity.HasOne(d => d.FkTipoUsuarioNavigation).WithMany(p => p.Usuario)
                 .HasForeignKey(d => d.FkTipoUsuario)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Usuario_TipoUsuario1");
+                .HasConstraintName("FK_Usuario_TipoUsuario");
         });
 
         modelBuilder.Entity<UsuarioFavorito>(entity =>
@@ -225,7 +227,7 @@ public partial class ClubRecetasCompartidasContext : DbContext
             entity.HasOne(d => d.FkRecetaNavigation).WithMany(p => p.UsuarioFavorito)
                 .HasForeignKey(d => d.FkReceta)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_UsuarioFavorito_Receta1");
+                .HasConstraintName("FK_UsuarioFavorito_Receta");
 
             entity.HasOne(d => d.FkUsuarioNavigation).WithMany(p => p.UsuarioFavorito)
                 .HasForeignKey(d => d.FkUsuario)
