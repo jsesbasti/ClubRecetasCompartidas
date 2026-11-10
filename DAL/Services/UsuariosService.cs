@@ -15,6 +15,12 @@ namespace DAL.Services
             return await Usuarios.CrearAsync(u);
         }
 
+        public static async Task<Usuario> BuscarAsync(int id)
+        {
+            Validar.Id(id);
+            return await Usuarios.BuscarAsync(id);
+        }
+
         private static void ValidarUsuario(Usuario u)
         {
             Validar.Texto(u.NickName, 20, true);
