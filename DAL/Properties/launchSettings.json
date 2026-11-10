@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "DAL": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "SERVIDOR_SQL": "79.143.95.126,54321",
+        "DATABASE_NOMBRE": "ClubRecetasCompartidas",
+        "USUARIO_SQL": "sa",
+        "CLAVE_SQL": "Sql#123456789"
+      }
+    }
+  }
+}
