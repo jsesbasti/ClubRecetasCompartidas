@@ -7,7 +7,9 @@ namespace DAL.Models;
 
 public partial class RecetaIngrediente
 {
-    public int IdRecetaCliente { get; set; }
+    public int IdRecetaIngrediente { get; set; }
+
+    public double Cantidad { get; set; }
 
     public int FkReceta { get; set; }
 
@@ -15,11 +17,9 @@ public partial class RecetaIngrediente
 
     public int FkUnidad { get; set; }
 
-    public double Cantidad { get; set; }
-
     public virtual Ingrediente FkIngredienteNavigation { get; set; } = null!;
 
     public virtual Receta FkRecetaNavigation { get; set; } = null!;
 
-    public virtual Unidades FkUnidadNavigation { get; set; } = null!;
+    public virtual Unidad FkUnidadNavigation { get; set; } = null!;
 }

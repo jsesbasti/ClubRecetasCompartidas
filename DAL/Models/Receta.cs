@@ -11,27 +11,27 @@ public partial class Receta
 
     public string Nombre { get; set; } = null!;
 
-    public int FkUsuario { get; set; }
-
     public bool EstaAceptada { get; set; }
 
     public short NumeroComensales { get; set; }
 
     public int TiempoElaboracion { get; set; }
 
-    public int FkDificultad { get; set; }
-
     public DateOnly FechaCreacion { get; set; }
 
     public string Elaboracion { get; set; } = null!;
 
+    public int? FkUsuario { get; set; }
+
+    public int FkDificultad { get; set; }
+
     public virtual Dificultad FkDificultadNavigation { get; set; } = null!;
 
-    public virtual Usuario FkUsuarioNavigation { get; set; } = null!;
+    public virtual Usuario? FkUsuarioNavigation { get; set; }
+
+    public virtual ICollection<Foto> Foto { get; set; } = new List<Foto>();
 
     public virtual ICollection<RecetaElectrodomestico> RecetaElectrodomestico { get; set; } = new List<RecetaElectrodomestico>();
-
-    public virtual ICollection<RecetaFoto> RecetaFoto { get; set; } = new List<RecetaFoto>();
 
     public virtual ICollection<RecetaIngrediente> RecetaIngrediente { get; set; } = new List<RecetaIngrediente>();
 

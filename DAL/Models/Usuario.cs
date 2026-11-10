@@ -17,8 +17,6 @@ public partial class Usuario
 
     public string? Apellido { get; set; }
 
-    public int? FkPais { get; set; }
-
     public string Email { get; set; } = null!;
 
     public DateOnly? FechaNacimiento { get; set; }
@@ -27,7 +25,9 @@ public partial class Usuario
 
     public int FkTipoUsuario { get; set; }
 
-    public virtual Pais? FkPaisNavigation { get; set; }
+    public int FkPais { get; set; }
+
+    public virtual Pais FkPaisNavigation { get; set; } = null!;
 
     public virtual TipoUsuario FkTipoUsuarioNavigation { get; set; } = null!;
 

@@ -5,11 +5,13 @@ using System.Collections.Generic;
 
 namespace DAL.Models;
 
-public partial class Unidades
+public partial class Foto
 {
-    public int IdUnidades { get; set; }
+    public int IdRecetaFoto { get; set; }
 
     public string Nombre { get; set; } = null!;
 
-    public virtual ICollection<RecetaIngrediente> RecetaIngrediente { get; set; } = new List<RecetaIngrediente>();
+    public int FkReceta { get; set; }
+
+    public virtual Receta FkRecetaNavigation { get; set; } = null!;
 }
