@@ -1,5 +1,6 @@
 ﻿using DAL.Models;
 using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 
 namespace DAL.Datos
 {
@@ -23,10 +24,36 @@ namespace DAL.Datos
 
         public static async Task<List<Usuario>> ListarAsync()
         {
-            using var db = ConexionEf.CrearContexto();
+            try
+            {
+                using var db = ConexionEf.CrearContexto();
 
-            var filas = db.Usuario.ToList();
-            return (filas);
+                var filas = db.Usuario.ToList();
+                return (filas);
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine(e.InnerException?.Message);
+                throw;
+            }
+        }
+
+        public static async Task<Usuario> BuscarAsync(int id)
+        {
+            try
+            {
+                using var db = ConexionEf.CrearContexto();
+
+                var user = await db.Usuario
+                    .Where(u => u.IdUsuario == id)
+                    .FirstOrDefaultAsync();
+                return user ?? throw new InvalidOperationException("Usuario no encontrado");
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine(e.InnerException?.Message);
+                throw;
+            }
         }
     }
 }

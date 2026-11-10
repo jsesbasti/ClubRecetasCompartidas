@@ -1,17 +1,16 @@
-﻿using System.Diagnostics;
-using DAL.Services;
+﻿using DAL.Services;
 using DAL.Models;
 
 namespace DAL;
 
-public class Program
+static class Program
 {
     public static async Task Main()
     {
         while (true)
         {
-            Console.WriteLine("1 CrearUsuario | 2 Listar Usuarios | 3 Listar Recetas");
-            Console.WriteLine("4 Alta | 5 Salario | 6 Borrar");
+            Console.WriteLine("1 CrearUsuario | 2 Listar Usuarios | 3 Buscar Usuario");
+            Console.WriteLine("4 Listar Recetas | 5 Salario | 6 Borrar");
             Console.WriteLine("0 Salir");
             string opcion = LeerTexto("Opción: ");
             if (opcion == "0") break;
@@ -21,7 +20,8 @@ public class Program
                 {
                     case "1": await CrearUsuario(); break;
                     case "2": await ListarUsuarios(); break;
-                    case "3": await ListarRecetas(); break;
+                    case "3": await BuscarUsuario(); break;
+                    case "4": await ListarRecetas(); break;
                     default:
                         Console.WriteLine("Opción no válida.");
                         break;
@@ -34,26 +34,27 @@ public class Program
         }
     }
 
-    private static string LeerTexto(string mensaje)
+    static string LeerTexto(string mensaje)
     {
         Console.Write(mensaje);
         return Console.ReadLine()?.Trim() ?? "";
     }
-    private static int LeerId()
+    
+    static int LeerId()
     {
         if (!int.TryParse(LeerTexto("Id: "), out int id))
             throw new ArgumentException("Escribe un entero.");
         return id;
     }
 
-    private static DateOnly LeerFecha(string tipo)
+    static DateOnly LeerFecha(string tipo)
     {
         if (!DateOnly.TryParseExact(LeerTexto($"Fecha {tipo}"), new[] {"dd/MM/yyy", "dd-MM-yyyy", "MM-dd-yyyy", "MM/dd/yyyy" }, out DateOnly date))
             throw new ArgumentException("Escribe una fecha en formato MM/DD/YYYY.");
         return date;
     }
 
-    public static async Task CrearUsuario()
+    static async Task CrearUsuario()
     {
         var u = new Usuario
         {
@@ -71,13 +72,20 @@ public class Program
         await UsuariosService.CrearAsync(u);
     }
 
-    public static async Task ListarUsuarios()
+    static async Task ListarUsuarios()
     {
         var list = await UsuariosService.ListarAsync();
         foreach (var user in list)
             UsuariosService.Mostrar(user);
     }
-    public static async Task ListarRecetas()
+
+    static async Task BuscarUsuario()
+    {
+        var user = await UsuariosService.BuscarAsync(LeerId());
+        UsuariosService.Mostrar(user);
+    }
+    
+    static async Task ListarRecetas()
     {
         var list = await RecetasService.ListarAsync();
         foreach (var receta in list)
