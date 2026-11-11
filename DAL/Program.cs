@@ -16,6 +16,8 @@ public class Program
 
             Console.WriteLine("F Listar Electrodomesticos | G Crear Electrodomestico | H Borrar Electrodomestico | I Modificar Electrodomestico");
 
+            Console.WriteLine("D Listar Dificultad");
+
             string opcion = LeerTexto("Opción: ");
             if (opcion == "0") break;
             try
@@ -30,6 +32,7 @@ public class Program
                     case "G": await CrearElectrodomesticoAsync(); break;
                     case "H": await BorrarElectrodomesticoAsync(); break;   
                     case "I": await ModificarElectrodomestico(); break;
+                    case "D": await ListarDificultad(); break;
 
                     default:
                         Console.WriteLine("Opción no válida.");
@@ -124,6 +127,13 @@ public class Program
             Nombre = LeerTexto("Nombre: ")
         };
         await ElectrodomesticoService.ModificarElectrodomestico(id, e);
+    }
+
+    public static async Task ListarDificultad() 
+    {
+        var list = await DificultadService.ListarAsync();
+        foreach (var dificultad in list)
+            DificultadService.Mostrar(dificultad);
     }
 
 }
