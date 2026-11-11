@@ -1,8 +1,6 @@
-﻿using System.Reflection.Metadata.Ecma335;
-using DAL.DTOs;
+﻿using DAL.DTOs;
 using DAL.Services;
 using DAL.Models;
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
 
 namespace DAL;
 
@@ -218,4 +216,44 @@ static class Program
     // }
 
     static string? TextoONull(string s) => string.IsNullOrEmpty(s) ? null : s;
+    
+    public static async Task ListarElectrodomesticoAsync()  
+    {
+        var list = await ElectrodomesticoService.ListarAsync();
+        foreach (var electro in list)
+            ElectrodomesticoService.Mostrar(electro);
+    }
+
+    public static async Task CrearElectrodomesticoAsync()
+    {
+        var e = new Electrodomestico
+        {
+            Nombre = LeerTexto("Nombre: ")
+        };
+        await ElectrodomesticoService.CrearAsync(e);
+    }
+
+    public static async Task BorrarElectrodomesticoAsync()
+    {
+        int id = LeerId();
+        await ElectrodomesticoService.BorrarAsync(id);
+    }
+
+    public static async Task ModificarElectrodomestico()
+    {
+        int id = LeerId();
+        var e = new Electrodomestico
+        {
+            IdElectrodomestico = id,
+            Nombre = LeerTexto("Nombre: ")
+        };
+        await ElectrodomesticoService.ModificarElectrodomestico(id, e);
+    }
+
+    public static async Task ListarDificultad() 
+    {
+        var list = await DificultadService.ListarAsync();
+        foreach (var dificultad in list)
+            DificultadService.Mostrar(dificultad);
+    }
 }
