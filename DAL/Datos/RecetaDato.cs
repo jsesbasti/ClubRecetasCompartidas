@@ -1,4 +1,4 @@
-﻿using DAL.Models;
+using DAL.Models;
 using DAL.DTOs;
 using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +7,16 @@ namespace DAL.Datos
 {
     public static class RecetaDato
     {
+        // Receta con sus electrodomésticos, ingredientes y unidades cargados (para mostrarla)
+        private static IQueryable<Receta> ConDetalles(ClubRecetasCompartidasContext db)
+            => db.Receta
+                .Include(r => r.RecetaElectrodomestico)
+                    .ThenInclude(re => re.FkElectrodomesticoNavigation)
+                .Include(r => r.RecetaIngrediente)
+                    .ThenInclude(ri => ri.FkIngredienteNavigation)
+                .Include(r => r.RecetaIngrediente)
+                    .ThenInclude(ri => ri.FkUnidadNavigation);
+
         public static async Task<int> CrearAsync(Receta r)
         {
             try
@@ -30,7 +40,7 @@ namespace DAL.Datos
             {
                 await using var db = ConexionEf.CrearContexto();
 
-                var filas = db.Receta.ToList();
+                var filas = await ConDetalles(db).ToListAsync();
                 return filas;
             }
             catch (Exception e)
@@ -46,7 +56,7 @@ namespace DAL.Datos
             {
                 await using var db = ConexionEf.CrearContexto();
 
-                var receta = await db.Receta.FindAsync(id);
+                var receta = await ConDetalles(db).FirstOrDefaultAsync(r => r.IdReceta == id);
                 return receta ?? throw new InvalidOperationException("Receta no encontrada");
             }
             catch (Exception e)
