@@ -7,7 +7,7 @@ namespace DAL.Datos
     {
         public static async Task<int> BuscarNombre(string name)
         {
-            using var db = ConexionEf.CrearContexto();
+            await using var db = ConexionEf.CrearContexto();
 
             var id = await db.Pais
                 .Where(p => p.Nombre.StartsWith(name))
