@@ -8,8 +8,7 @@ namespace DAL.Services
     {
         public static void Mostrar(Electrodomestico r)
         {
-            Console.WriteLine(r.IdElectrodomestico);
-            Console.WriteLine(r.Nombre);
+            Console.Write($"{r.IdElectrodomestico} => {r.Nombre}");
         }
         
         public static async Task<List<Electrodomestico>> ListarAsync()
