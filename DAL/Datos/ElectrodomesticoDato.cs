@@ -13,8 +13,6 @@ namespace DAL.Datos
             using var db = ConexionEf.CrearContexto();
             var filas = db.Electrodomestico.ToList();
             return filas;
-
-
         }
 
         public static async Task<int> CrearAsync(Electrodomestico e)

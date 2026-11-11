@@ -13,7 +13,5 @@ public partial class UsuarioFavorito
 
     public int FkReceta { get; set; }
 
-    public virtual Receta FkRecetaNavigation { get; set; } = null!;
-
     public virtual Usuario FkUsuarioNavigation { get; set; } = null!;
 }
