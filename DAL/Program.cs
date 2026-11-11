@@ -313,7 +313,7 @@ static class Program
             ElectrodomesticoService.Mostrar(electro);
     }
 
-    public static async Task CrearElectrodomesticoAsync()
+    static async Task CrearElectrodomesticoAsync()
     {
         var e = new Electrodomestico
         {
@@ -322,13 +322,13 @@ static class Program
         await ElectrodomesticoService.CrearAsync(e);
     }
 
-    public static async Task BorrarElectrodomesticoAsync()
+    static async Task BorrarElectrodomesticoAsync()
     {
         int id = LeerId();
         await ElectrodomesticoService.BorrarAsync(id);
     }
 
-    public static async Task ModificarElectrodomesticoAsync()
+    static async Task ModificarElectrodomesticoAsync()
     {
         int id = LeerId();
         var e = new Electrodomestico
