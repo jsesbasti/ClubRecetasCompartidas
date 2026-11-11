@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using static System.Net.Mime.MediaTypeNames;
-using DAL.DTOs;
+﻿using DAL.DTOs;
 
 namespace DAL.Validators
 {
@@ -12,6 +8,24 @@ namespace DAL.Validators
         {
             if (id <= 0)
                 throw new ArgumentException("Los ID deben ser un entero mayor a 0");
+        }
+
+        // Lista de ids (electrodomésticos, tipos de comida...): todos válidos y sin repetir
+        public static void Ids(IEnumerable<int> ids, string nombre)
+        {
+            var vistos = new HashSet<int>();
+            foreach (var id in ids)
+            {
+                Id(id);
+                if (!vistos.Add(id))
+                    throw new ArgumentException($"El {nombre} {id} está repetido");
+            }
+        }
+
+        public static void Positivo(int valor, string campo)
+        {
+            if (valor <= 0)
+                throw new ArgumentException($"{campo} debe ser mayor a 0");
         }
 
         public static void Texto(string? texto, int maximo, bool obligatorio)
@@ -42,20 +56,14 @@ namespace DAL.Validators
 
         public static void Fecha(DateOnly? date, bool obligatorio)
         {
-            if (date == null && obligatorio == true)
-                throw new ArgumentException("La fecha es obligatoria");
-            else if (date == null && obligatorio == false)
-                return;
-            else
+            if (date is null)
             {
-                var today = DateOnly.FromDateTime(DateTime.Now);
-                if (date?.Year > today.Year)
-                    throw new ArgumentException("El año no puede ser mayor al actual");
-                if (date?.Month > today.Month)
-                    throw new ArgumentException("El mes no puede ser mayor al actual");
-                if (date?.Day > today.Day)
-                    throw new ArgumentException("El dia no puede ser mayor al actual");
+                if (obligatorio)
+                    throw new ArgumentException("La fecha es obligatoria");
+                return;
             }
+            if (date > DateOnly.FromDateTime(DateTime.Now))
+                throw new ArgumentException("La fecha no puede ser posterior a hoy");
         }
     }
 }

@@ -1,5 +1,6 @@
 using DAL.Models;
 using DAL.DTOs;
+using DAL.Validators;
 using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,13 +16,54 @@ namespace DAL.Datos
                 .Include(r => r.RecetaIngrediente)
                     .ThenInclude(ri => ri.FkIngredienteNavigation)
                 .Include(r => r.RecetaIngrediente)
-                    .ThenInclude(ri => ri.FkUnidadNavigation);
+                    .ThenInclude(ri => ri.FkUnidadNavigation)
+                .Include(r => r.RecetaTipoComida)
+                    .ThenInclude(rt => rt.FkTipoComidaNavigation)
+                .Include(r => r.FkDificultadNavigation);
+
+        // Comprueba que existen todas las filas a las que apunta la receta (usuario, dificultad, ingredientes...)
+        private static async Task ComprobarReferenciasAsync(
+            ClubRecetasCompartidasContext db, int? idUsuario, int? idDificultad,
+            IEnumerable<LineaIngredienteDto>? ingredientes, IEnumerable<int>? electrodomesticos, IEnumerable<int>? tiposComida)
+        {
+            if (idUsuario is not null)
+                await Comprobar.Existe(db.Usuario.Select(u => u.IdUsuario), idUsuario.Value, "ningún usuario");
+            if (idDificultad is not null)
+                await Comprobar.Existe(db.Dificultad.Select(d => d.IdDificultad), idDificultad.Value, "ninguna dificultad");
+            if (ingredientes is not null)
+            {
+                await Comprobar.Existen(db.Ingrediente.Select(i => i.IdIngrediente), ingredientes.Select(l => l.IdIngrediente), "ningún ingrediente");
+                await Comprobar.Existen(db.Unidad.Select(u => u.IdUnidad), ingredientes.Select(l => l.IdUnidad), "ninguna unidad");
+            }
+            if (electrodomesticos is not null)
+                await Comprobar.Existen(db.Electrodomestico.Select(e => e.IdElectrodomestico), electrodomesticos, "ningún electrodoméstico");
+            if (tiposComida is not null)
+                await Comprobar.Existen(db.TipoComida.Select(t => t.IdtipoComida), tiposComida, "ningún tipo de comida");
+        }
+
+        // Borra las recetas indicadas y todo lo que depende de ellas, sin fiarse de la cascada de la BD.
+        // Quien la llame debe abrir la transacción.
+        internal static async Task BorrarConDependientesAsync(ClubRecetasCompartidasContext db, List<int> ids)
+        {
+            if (ids.Count == 0) return;
+            await db.RecetaIngrediente.Where(x => ids.Contains(x.FkReceta)).ExecuteDeleteAsync();
+            await db.RecetaElectrodomestico.Where(x => ids.Contains(x.FkReceta)).ExecuteDeleteAsync();
+            await db.RecetaTipoComida.Where(x => ids.Contains(x.FkReceta)).ExecuteDeleteAsync();
+            await db.Foto.Where(x => ids.Contains(x.FkReceta)).ExecuteDeleteAsync();
+            await db.UsuarioFavorito.Where(x => ids.Contains(x.FkReceta)).ExecuteDeleteAsync();
+            await db.Receta.Where(r => ids.Contains(r.IdReceta)).ExecuteDeleteAsync();
+        }
 
         public static async Task<int> CrearAsync(Receta r)
         {
             try
             {
                 await using var db = ConexionEf.CrearContexto();
+
+                await ComprobarReferenciasAsync(db, r.FkUsuario, r.FkDificultad,
+                    r.RecetaIngrediente.Select(ri => new LineaIngredienteDto(ri.FkIngrediente, ri.FkUnidad, ri.Cantidad)),
+                    r.RecetaElectrodomestico.Select(re => re.FkElectrodomestico),
+                    r.RecetaTipoComida.Select(rt => rt.FkTipoComida));
 
                 db.Receta.Add(r);
                 await db.SaveChangesAsync();
@@ -72,10 +114,12 @@ namespace DAL.Datos
             {
                 await using var db = ConexionEf.CrearContexto();
 
-                var receta = await db.Receta.FindAsync(id);
-                if (receta is null) return false;
-                db.Receta.Remove(receta);
-                await db.SaveChangesAsync();
+                if (!await db.Receta.AnyAsync(r => r.IdReceta == id)) return false;
+
+                // Todo en una transacción: o se borra todo o no se borra nada.
+                await using var tx = await db.Database.BeginTransactionAsync();
+                await BorrarConDependientesAsync(db, [id]);
+                await tx.CommitAsync();
                 return true;
             }
             catch (Exception e)
@@ -87,38 +131,49 @@ namespace DAL.Datos
 
         public static async Task<bool> ModificarAsync(int idReceta, ModificarRecetaDto dto)
         {
-            await using var db = ConexionEf.CrearContexto();
-
-            var receta = await db.Receta.FirstOrDefaultAsync(r => r.IdReceta == idReceta);
-            if (receta is null) return false;
-            
-            if (dto.Nombre is not null)            receta.Nombre = dto.Nombre;
-            if (dto.EstaAceptada is not null)      receta.EstaAceptada = dto.EstaAceptada.Value;
-            if (dto.NumeroComensales is not null)  receta.NumeroComensales = dto.NumeroComensales.Value;
-            if (dto.TiempoElaboracion is not null) receta.TiempoElaboracion = dto.TiempoElaboracion.Value;
-            if (dto.Elaboracion is not null)       receta.Elaboracion = dto.Elaboracion;
-            if (dto.FkDificultad is not null)      receta.FkDificultad = dto.FkDificultad.Value;
-            
-            if (dto.Ingredientes is not null)
+            try
             {
-                await db.Entry(receta).Collection(r => r.RecetaIngrediente).LoadAsync();
-                SincronizarIngredientes(db, receta, dto.Ingredientes);
-            }
+                await using var db = ConexionEf.CrearContexto();
 
-            if (dto.Electrodomesticos is not null)
+                var receta = await db.Receta.FirstOrDefaultAsync(r => r.IdReceta == idReceta);
+                if (receta is null) return false;
+
+                await ComprobarReferenciasAsync(db, null, dto.FkDificultad,
+                    dto.Ingredientes, dto.Electrodomesticos, dto.TiposComida);
+
+                if (dto.Nombre is not null)            receta.Nombre = dto.Nombre;
+                if (dto.EstaAceptada is not null)      receta.EstaAceptada = dto.EstaAceptada.Value;
+                if (dto.NumeroComensales is not null)  receta.NumeroComensales = dto.NumeroComensales.Value;
+                if (dto.TiempoElaboracion is not null) receta.TiempoElaboracion = dto.TiempoElaboracion.Value;
+                if (dto.Elaboracion is not null)       receta.Elaboracion = dto.Elaboracion;
+                if (dto.FkDificultad is not null)      receta.FkDificultad = dto.FkDificultad.Value;
+
+                if (dto.Ingredientes is not null)
+                {
+                    await db.Entry(receta).Collection(r => r.RecetaIngrediente).LoadAsync();
+                    SincronizarIngredientes(db, receta, dto.Ingredientes);
+                }
+
+                if (dto.Electrodomesticos is not null)
+                {
+                    await db.Entry(receta).Collection(r => r.RecetaElectrodomestico).LoadAsync();
+                    SincronizarElectrodomesticos(db, receta, dto.Electrodomesticos);
+                }
+
+                if (dto.TiposComida is not null)
+                {
+                    await db.Entry(receta).Collection(r => r.RecetaTipoComida).LoadAsync();
+                    SincronizarTiposComida(db, receta, dto.TiposComida);
+                }
+
+                await db.SaveChangesAsync();
+                return true;
+            }
+            catch (Exception e)
             {
-                await db.Entry(receta).Collection(r => r.RecetaElectrodomestico).LoadAsync();
-                SincronizarElectrodomesticos(db, receta, dto.Electrodomesticos);
+                Debug.WriteLine(e.InnerException?.Message);
+                throw;
             }
-
-            if (dto.TiposComida is not null)
-            {
-                await db.Entry(receta).Collection(r => r.RecetaTipoComida).LoadAsync();
-                SincronizarTiposComida(db, receta, dto.TiposComida);
-            }
-
-            await db.SaveChangesAsync();
-            return true;
         }
 
         private static void SincronizarIngredientes(

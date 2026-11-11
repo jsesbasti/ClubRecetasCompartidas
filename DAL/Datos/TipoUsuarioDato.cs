@@ -1,7 +1,6 @@
 ﻿using DAL.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 
 namespace DAL.Datos
 {
@@ -9,9 +8,16 @@ namespace DAL.Datos
     {
         public static async Task<List<TipoUsuario>> ListarAsync()
         {
-            using var db = ConexionEf.CrearContexto();
-            var filas = db.TipoUsuario.ToList();
-            return filas;
+            try
+            {
+                await using var db = ConexionEf.CrearContexto();
+                return await db.TipoUsuario.ToListAsync();
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine(e.InnerException?.Message);
+                throw;
+            }
         }
     }
 }

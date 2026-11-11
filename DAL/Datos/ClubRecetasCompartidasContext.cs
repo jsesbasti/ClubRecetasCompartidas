@@ -225,6 +225,11 @@ public partial class ClubRecetasCompartidasContext : DbContext
         {
             entity.HasKey(e => e.IdUsuarioFavorito);
 
+            entity.HasOne(d => d.FkRecetaNavigation).WithMany(p => p.UsuarioFavorito)
+                .HasForeignKey(d => d.FkReceta)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_UsuarioFavorito_Receta");
+
             entity.HasOne(d => d.FkUsuarioNavigation).WithMany(p => p.UsuarioFavorito)
                 .HasForeignKey(d => d.FkUsuario)
                 .HasConstraintName("FK_UsuarioFavorito_Usuario");
