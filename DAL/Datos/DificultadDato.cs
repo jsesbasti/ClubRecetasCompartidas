@@ -1,7 +1,5 @@
 ﻿using DAL.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using System.Diagnostics;
 
 namespace DAL.Datos
 {
@@ -9,9 +7,17 @@ namespace DAL.Datos
     {
         public static async Task<List<Dificultad>> ListarAsync()
         {
-            using var db = ConexionEf.CrearContexto();
-            var filas = db.Dificultad.ToList();
-            return filas;
+            try
+            {
+                await using var db = ConexionEf.CrearContexto();
+                var filas = db.Dificultad.ToList();
+                return filas;
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine(e.InnerException?.Message);
+                throw;
+            }
         }
     }
 }
