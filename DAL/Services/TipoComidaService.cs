@@ -15,15 +15,20 @@ namespace DAL.Services
 
 
         public static async Task<TipoComida> BuscarPorIdAsync(int id)
-          => await TipoComidaDato.BuscarPorIdAsync(id);
-
+        {
+            Validar.Id(id);
+             => await TipoComidaDato.BuscarPorIdAsync(id);
+        }
         public static async Task<TipoComida> BuscarPorNombreAsync(string nombre)
+        { 
+            Validar.Texto(nombre, 50, true);
           => await TipoComidaDato.BuscarPorNombreAsync(nombre);
-        
+        }
+
         public static async Task<int> CrearAsync(TipoComida tipo)
         {
-            
-              if(await ValidarTipoComidaAsync(tipo))
+            Validar.Texto(tipo.Nombre, 50, true);
+            if(await ValidarTipoComidaAsync(tipo))
             {
                 throw new Exception("Ya existe un tipo de comida con ese nombre.");
             }
@@ -31,7 +36,8 @@ namespace DAL.Services
         }   
 
         public static async Task BorrarAsync(int id)
-        {
+        { 
+            Validar.Id(id);
             await TipoComidaDato.BorrarAsync(id);
         }
         public static async Task<bool> ValidarTipoComidaAsync(TipoComida tipo)

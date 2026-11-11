@@ -11,7 +11,7 @@ namespace DAL.Datos
         {
             try
             {
-                using var db = ConexionEf.CrearContexto();
+               await using var db = ConexionEf.CrearContexto();
 
                 var filas = db.TipoComida.ToList();
                 return (filas);
@@ -26,7 +26,7 @@ namespace DAL.Datos
         {
             try
             {
-                using var db = ConexionEf.CrearContexto();
+               await using var db = ConexionEf.CrearContexto();
                 var fila = db.TipoComida.Find(id);
                 return (fila);
             }
@@ -39,7 +39,7 @@ namespace DAL.Datos
         {
             try
             {
-                using var db = ConexionEf.CrearContexto();
+               await using var db = ConexionEf.CrearContexto();
                 var fila = db.TipoComida.FirstOrDefault(x => x.Nombre == nombre);
                 return (fila);
             }
@@ -52,7 +52,7 @@ namespace DAL.Datos
         {
             try
             {
-                using var db = ConexionEf.CrearContexto();
+               await using var db = ConexionEf.CrearContexto();
                 db.TipoComida.Add(tipo);
                 await db.SaveChangesAsync();
                 return tipo.IdtipoComida;
@@ -67,7 +67,7 @@ namespace DAL.Datos
         {
             try
             {
-                using var db = ConexionEf.CrearContexto();
+               await using var db = ConexionEf.CrearContexto();
                 var tipo = db.TipoComida.Find(id);
                 if (tipo != null)
                 {
@@ -84,7 +84,7 @@ namespace DAL.Datos
         {
             try
             {
-                using var db = ConexionEf.CrearContexto();
+               await  using var db = ConexionEf.CrearContexto();
                 db.TipoComida.Update(tipo);
                 await db.SaveChangesAsync();
             }
@@ -95,8 +95,9 @@ namespace DAL.Datos
         }
         public static async Task<bool> ExisteAsync(int id)
         {
-            try {
-                using var db = ConexionEf.CrearContexto();
+            try
+            {
+               await using var db = ConexionEf.CrearContexto();
                 return db.TipoComida.Any(x => x.IdtipoComida == id);
             }
             catch (Exception e)
@@ -108,7 +109,7 @@ namespace DAL.Datos
         {
             try
             {
-                using var db = ConexionEf.CrearContexto();
+               await using var db = ConexionEf.CrearContexto();
                 return db.TipoComida.Any(x => x.Nombre == nombre);
             }
             catch (Exception e)
