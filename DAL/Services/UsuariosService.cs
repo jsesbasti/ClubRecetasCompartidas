@@ -36,5 +36,6 @@ namespace DAL.Services
             Console.WriteLine(u.IdUsuario);
             Console.WriteLine(u.FechaRegistro);
         }
+       
     }
 }
