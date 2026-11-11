@@ -18,6 +18,8 @@ public class Program
 
             Console.WriteLine("D Listar Dificultad");
 
+            Console.WriteLine("K Listar Ingredientes | L Crear Ingrediente | M Borrar Ingrediente | N Modificar Ingrediente");
+
             string opcion = LeerTexto("Opción: ");
             if (opcion == "0") break;
             try
@@ -33,6 +35,12 @@ public class Program
                     case "H": await BorrarElectrodomesticoAsync(); break;   
                     case "I": await ModificarElectrodomestico(); break;
                     case "D": await ListarDificultad(); break;
+
+                    case "K": await ListarIngredienteAsync(); break;
+                    case "L": await CrearIngredienteAsync(); break;
+                    case "M": await BorrarIngredienteAsync(); break;
+                    case "N": await ModificarIngredienteAsync(); break;
+
 
                     default:
                         Console.WriteLine("Opción no válida.");
@@ -135,5 +143,44 @@ public class Program
         foreach (var dificultad in list)
             DificultadService.Mostrar(dificultad);
     }
+
+    
+    public static async Task ListarIngredienteAsync()  
+    {
+        var list = await IngredienteService.ListarAsync();
+        foreach (var ingrediente in list)
+            IngredienteService.Mostrar(ingrediente);
+    }
+    
+    public static async Task CrearIngredienteAsync()
+    {
+        var i = new Ingrediente
+        {
+            Nombre = LeerTexto("Nombre: ")
+        };
+        await IngredienteService.CrearAsync(i);
+    }
+    
+
+    public static async Task BorrarIngredienteAsync()
+    {
+        int id = LeerId();
+        await IngredienteService.BorrarAsync(id);
+    }
+
+    
+    public static async Task ModificarIngredienteAsync()
+    {
+        int id = LeerId();
+        var i = new Ingrediente
+        {
+            IdIngrediente = id,
+            Nombre = LeerTexto("Nombre: ")
+        };
+        await IngredienteService.ModificarIngrediente(id, i);
+    }
+    
+
+
 
 }
