@@ -21,6 +21,12 @@ namespace DAL.Services
             return await Usuarios.BuscarAsync(id);
         }
 
+        public static async Task<bool> BorrarAsync(int id)
+        {
+            Validar.Id(id);
+            return await Usuarios.BorrarAsync(id);
+        }
+
         private static void ValidarUsuario(Usuario u)
         {
             Validar.Texto(u.NickName, 20, true);
@@ -35,12 +41,13 @@ namespace DAL.Services
 
         public static void Mostrar(Usuario u)
         {
-            Console.WriteLine(u.NickName);
-            Console.WriteLine(u.Nombre);
-            Console.WriteLine(u.Apellido ?? "Apellido no registrado");
-            Console.WriteLine(u.Email);
-            Console.WriteLine(u.IdUsuario);
-            Console.WriteLine(u.FechaRegistro);
+            Console.WriteLine($"IdUsuario: {u.IdUsuario} | Nickname: {u.NickName}");
+            Console.WriteLine($"Nombre: {u.Nombre}");
+            Console.WriteLine($"Apellido: {u.Apellido ?? "Apellido no registrado"}");
+            Console.WriteLine($"Email: {u.Email}");
+            Console.WriteLine($"Fecha de nacimiento: {u.FechaNacimiento}");
+            Console.WriteLine($"Registrado en: {u.FechaRegistro}");
+            Console.WriteLine();
         }
     }
 }
