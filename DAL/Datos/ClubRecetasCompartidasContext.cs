@@ -70,7 +70,6 @@ public partial class ClubRecetasCompartidasContext : DbContext
 
             entity.HasOne(d => d.FkRecetaNavigation).WithMany(p => p.Foto)
                 .HasForeignKey(d => d.FkReceta)
-                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_RecetaFoto_Receta");
         });
 
@@ -98,6 +97,7 @@ public partial class ClubRecetasCompartidasContext : DbContext
 
             entity.Property(e => e.Elaboracion).HasColumnType("text");
             entity.Property(e => e.FechaCreacion).HasDefaultValueSql("(getdate())", "DF_Receta_FechaCreacion");
+            entity.Property(e => e.FkDificultad).HasDefaultValue(1);
             entity.Property(e => e.Nombre)
                 .HasMaxLength(200)
                 .IsUnicode(false);
@@ -109,6 +109,7 @@ public partial class ClubRecetasCompartidasContext : DbContext
 
             entity.HasOne(d => d.FkUsuarioNavigation).WithMany(p => p.Receta)
                 .HasForeignKey(d => d.FkUsuario)
+                .OnDelete(DeleteBehavior.Cascade)
                 .HasConstraintName("FK_Receta_Usuario");
         });
 
@@ -118,7 +119,6 @@ public partial class ClubRecetasCompartidasContext : DbContext
 
             entity.HasOne(d => d.FkElectrodomesticoNavigation).WithMany(p => p.RecetaElectrodomestico)
                 .HasForeignKey(d => d.FkElectrodomestico)
-                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_RecetaElectrodomestico_Electrodomestico");
 
             entity.HasOne(d => d.FkRecetaNavigation).WithMany(p => p.RecetaElectrodomestico)
@@ -133,17 +133,14 @@ public partial class ClubRecetasCompartidasContext : DbContext
 
             entity.HasOne(d => d.FkIngredienteNavigation).WithMany(p => p.RecetaIngrediente)
                 .HasForeignKey(d => d.FkIngrediente)
-                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_RecetaIngrediente_Ingrediente");
 
             entity.HasOne(d => d.FkRecetaNavigation).WithMany(p => p.RecetaIngrediente)
                 .HasForeignKey(d => d.FkReceta)
-                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_RecetaIngrediente_Receta");
 
             entity.HasOne(d => d.FkUnidadNavigation).WithMany(p => p.RecetaIngrediente)
                 .HasForeignKey(d => d.FkUnidad)
-                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_RecetaIngrediente_Unidades");
         });
 
@@ -153,12 +150,10 @@ public partial class ClubRecetasCompartidasContext : DbContext
 
             entity.HasOne(d => d.FkRecetaNavigation).WithMany(p => p.RecetaTipoComida)
                 .HasForeignKey(d => d.FkReceta)
-                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_RecetaTipoComida_Receta");
 
             entity.HasOne(d => d.FkTipoComidaNavigation).WithMany(p => p.RecetaTipoComida)
                 .HasForeignKey(d => d.FkTipoComida)
-                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_RecetaTipoComida_TipoComida");
         });
 
@@ -199,6 +194,7 @@ public partial class ClubRecetasCompartidasContext : DbContext
             entity.Property(e => e.Email)
                 .HasMaxLength(50)
                 .IsUnicode(false);
+            entity.Property(e => e.FkTipoUsuario).HasDefaultValue(3);
             entity.Property(e => e.NickName)
                 .HasMaxLength(20)
                 .IsUnicode(false);
@@ -224,14 +220,8 @@ public partial class ClubRecetasCompartidasContext : DbContext
         {
             entity.HasKey(e => e.IdUsuarioFavorito);
 
-            entity.HasOne(d => d.FkRecetaNavigation).WithMany(p => p.UsuarioFavorito)
-                .HasForeignKey(d => d.FkReceta)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_UsuarioFavorito_Receta");
-
             entity.HasOne(d => d.FkUsuarioNavigation).WithMany(p => p.UsuarioFavorito)
                 .HasForeignKey(d => d.FkUsuario)
-                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_UsuarioFavorito_Usuario");
         });
 
