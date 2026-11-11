@@ -38,12 +38,15 @@ namespace DAL.Services
             Validar.Id(id);
             if (dto.Nombre is not null) Validar.Texto(dto.Nombre, 50, true);
             if (dto.FkDificultad is not null) Validar.Id(dto.FkDificultad.Value);
+            if (dto.Ingredientes is not null) Validar.LineasIngrediente(dto.Ingredientes);
             return await RecetaDato.ModificarAsync(id, dto);
         }
 
         public static async Task<int> CrearAsync(Receta r)
         {
             //Validar datos receta
+            Validar.LineasIngrediente(r.RecetaIngrediente
+                .Select(ri => new LineaIngredienteDto(ri.FkIngrediente, ri.FkUnidad, ri.Cantidad)));
             return await RecetaDato.CrearAsync(r);
         }
     }

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using static System.Net.Mime.MediaTypeNames;
+using DAL.DTOs;
 
 namespace DAL.Validators
 {
@@ -21,6 +22,22 @@ namespace DAL.Validators
             if (texto is not null && texto.Length > maximo)
                 throw new ArgumentException(
                 $"Un texto supera los {maximo} caracteres.");
+        }
+
+        public static void LineasIngrediente(IEnumerable<LineaIngredienteDto> lineas)
+        {
+            var vistos = new HashSet<int>();
+            foreach (var linea in lineas)
+            {
+                Id(linea.IdIngrediente);
+                Id(linea.IdUnidad);
+                if (!double.IsFinite(linea.Cantidad) || linea.Cantidad <= 0)
+                    throw new ArgumentException("La cantidad de un ingrediente debe ser mayor a 0");
+                if (!vistos.Add(linea.IdIngrediente))
+                    throw new ArgumentException($"El ingrediente {linea.IdIngrediente} está repetido en la receta");
+            }
+            if (vistos.Count == 0)
+                throw new ArgumentException("La receta debe tener al menos un ingrediente");
         }
 
         public static void Fecha(DateOnly? date, bool obligatorio)
