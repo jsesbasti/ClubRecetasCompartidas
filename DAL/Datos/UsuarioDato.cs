@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DAL.Datos
 {
-    public static class Usuarios
+    public static class UsuarioDato
     {
         public static async Task<int> CrearAsync(Usuario u)
         {
@@ -75,6 +75,11 @@ namespace DAL.Datos
                 Debug.WriteLine(e.InnerException?.Message);
                 throw;
             }
+        }
+
+        public static async Task<bool> ModificarAsync()
+        {
+            throw new NotImplementedException();
         }
     }
 }

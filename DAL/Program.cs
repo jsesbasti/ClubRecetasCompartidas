@@ -1,5 +1,8 @@
-﻿using DAL.Services;
+﻿using System.Reflection.Metadata.Ecma335;
+using DAL.DTOs;
+using DAL.Services;
 using DAL.Models;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
 
 namespace DAL;
 
@@ -61,6 +64,7 @@ static class Program
             case "2": await ListarRecetas(); break;
             // case "3": await BuscarReceta(); break;
             // case "4": await BorrarReceta(); break;
+            // case "5": await ModificaReceta(); break;
             default:
                 Console.WriteLine("Opción no válida.");
                 break;
@@ -102,25 +106,25 @@ static class Program
             FkPais = LeerId(),
             FkTipoUsuario = LeerId()
         };
-        await UsuariosService.CrearAsync(u);
+        await UsuarioService.CrearAsync(u);
     }
 
     static async Task ListarUsuarios()
     {
-        var list = await UsuariosService.ListarAsync();
+        var list = await UsuarioService.ListarAsync();
         foreach (var user in list)
-            UsuariosService.Mostrar(user);
+            UsuarioService.Mostrar(user);
     }
 
     static async Task BuscarUsuario()
     {
-        var user = await UsuariosService.BuscarAsync(LeerId());
-        UsuariosService.Mostrar(user);
+        var user = await UsuarioService.BuscarAsync(LeerId());
+        UsuarioService.Mostrar(user);
     }
     
     static async Task BorrarUsuario()
     {
-        var user = await UsuariosService.BorrarAsync(LeerId());
+        var user = await UsuarioService.BorrarAsync(LeerId());
         if (!user)
         {
             Console.WriteLine("No se ha podido eliminar el usuario");
@@ -131,9 +135,87 @@ static class Program
     
     static async Task ListarRecetas()
     {
-        var list = await RecetasService.ListarAsync();
+        var list = await RecetaService.ListarAsync();
         foreach (var receta in list)
-            RecetasService.Mostrar(receta);
+            RecetaService.Mostrar(receta);
     }
 
+    // static async Task ModificaReceta()
+    // {
+    //     Console.WriteLine("Introduce el id de la receta a modificar");
+    //     int id = LeerId();
+    //
+    //     Console.WriteLine("Deja vacio lo que no quieras modificar");
+    //
+    //     var dto = new ModificarRecetaDto
+    //     {
+    //         Nombre = TextoONull(LeerTexto("Nombre: ")),
+    //         Elaboracion = TextoONull(LeerTexto("Elaboración: ")),
+    //         NumeroComensales = short.TryParse(LeerTexto("Comensales: "), out var c) ? c : null,
+    //         TiempoElaboracion = int.TryParse(LeerTexto("Tiempo (min): "), out var t) ? t : null,
+    //         FkDificultad = int.TryParse(LeerTexto("Id Dificultad: "), out var d) ? d : null
+    //     };
+    //
+    //     // Console.WriteLine("Quieres modificar los ingredientes de la receta?");
+    //     // Console.WriteLine("Tendrás que introducir todos los ingredientes nuevos y viejos (s/N): ");
+    //     // string? s = Console.ReadLine();
+    //     // var listIngredients = new List<LineaIngredienteDto>();
+    //     // if (s is not null && s.ToUpperInvariant() == "S")
+    //     // {
+    //     //     while (true)
+    //     //     {
+    //     //         var cantidad = double.TryParse(LeerTexto("Cantidad del ingrediente: "), out double cant)
+    //     //             ? cant
+    //     //             : throw new InvalidOperationException(
+    //     //                 "Debes introducir un numero (puede ser decimal con formato 1,00)");
+    //     //         var idIngrediente = await LeerIdIngrediente();
+    //     //         var idUnidad = await LeerIdUnidad();
+    //     //         var ingradienteDto = new LineaIngredienteDto(idIngrediente, idUnidad, cantidad);
+    //     //         listIngredients.Add(ingradienteDto);
+    //     //     }    
+    //     // }
+    //     //
+    //     // Console.WriteLine("Quieres modificar los electrodomesticos de la receta?");
+    //     // Console.WriteLine("Tendrás que introducir todos los ingredientes nuevos y viejos (s/N): ");
+    //     // s = Console.ReadLine();
+    //     // var listElectrodomesticos= new List<LineaIngredienteDto>();
+    //     // if (s is not null && s.ToUpperInvariant() == "S")
+    //     // {
+    //     //     while (true)
+    //     //     {
+    //     //         var cantidad = double.TryParse(LeerTexto("Cantidad del ingrediente: "), out double cant)
+    //     //             ? cant
+    //     //             : throw new InvalidOperationException(
+    //     //                 "Debes introducir un numero (puede ser decimal con formato 1,00)");
+    //     //         var idIngrediente = await LeerIdIngrediente();
+    //     //         var idUnidad = await LeerIdUnidad();
+    //     //         var ingradienteDto = new LineaIngredienteDto(idIngrediente, idUnidad, cantidad);
+    //     //         listIngredients.Add(ingradienteDto);
+    //     //     }    
+    //     }
+    //
+    //     if (listIngredients.Count > 0)
+    //         dto.Ingredientes = listIngredients;
+    //
+    //     bool ok = await RecetaService.ModificarAsync(id, dto);
+    //     Console.WriteLine(ok ? "Receta modificada" : "Receta no encontrada");
+    // }
+
+    // static async Task<int> LeerIdIngrediente()
+    // {
+    //     await IngredienteService.ListarAsync();
+    //     Console.WriteLine("Introduce el numero del ingrediente");
+    //     int id = LeerId();
+    //     return id;
+    // }
+    //
+    // static async Task<int> LeerIdUnidad()
+    // {
+    //     await UnidadService.ListarAsync();
+    //     Console.WriteLine("Introduce el numero de la unidad");
+    //     int id = LeerId();
+    //     return id;
+    // }
+
+    static string? TextoONull(string s) => string.IsNullOrEmpty(s) ? null : s;
 }
