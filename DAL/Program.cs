@@ -13,6 +13,9 @@ public class Program
             Console.WriteLine("1 CrearUsuario | 2 Listar Usuarios | 3 Listar Recetas");
             Console.WriteLine("4 Alta | 5 Salario | 6 Borrar");
             Console.WriteLine("0 Salir");
+
+            Console.WriteLine("F Listar Electrodomesticos | G Crear Electrodomestico | H Borrar Electrodomestico | I Modificar Electrodomestico");
+
             string opcion = LeerTexto("Opción: ");
             if (opcion == "0") break;
             try
@@ -22,6 +25,12 @@ public class Program
                     case "1": await CrearUsuario(); break;
                     case "2": await ListarUsuarios(); break;
                     case "3": await ListarRecetas(); break;
+
+                    case "F": await ListarElectrodomesticoAsync(); break;
+                    case "G": await CrearElectrodomesticoAsync(); break;
+                    case "H": await BorrarElectrodomesticoAsync(); break;   
+                    case "I": await ModificarElectrodomestico(); break;
+
                     default:
                         Console.WriteLine("Opción no válida.");
                         break;
@@ -82,6 +91,39 @@ public class Program
         var list = await RecetasService.ListarAsync();
         foreach (var receta in list)
             RecetasService.Mostrar(receta);
+    }
+
+    public static async Task ListarElectrodomesticoAsync()  
+    {
+        var list = await ElectrodomesticoService.ListarAsync();
+        foreach (var electro in list)
+            ElectrodomesticoService.Mostrar(electro);
+    }
+
+    public static async Task CrearElectrodomesticoAsync()
+    {
+        var e = new Electrodomestico
+        {
+            Nombre = LeerTexto("Nombre: ")
+        };
+        await ElectrodomesticoService.CrearAsync(e);
+    }
+
+    public static async Task BorrarElectrodomesticoAsync()
+    {
+        int id = LeerId();
+        await ElectrodomesticoService.BorrarAsync(id);
+    }
+
+    public static async Task ModificarElectrodomestico()
+    {
+        int id = LeerId();
+        var e = new Electrodomestico
+        {
+            IdElectrodomestico = id,
+            Nombre = LeerTexto("Nombre: ")
+        };
+        await ElectrodomesticoService.ModificarElectrodomestico(id, e);
     }
 
 }
