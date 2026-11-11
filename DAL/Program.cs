@@ -12,6 +12,9 @@ public class Program
         {
             Console.WriteLine("1 CrearUsuario | 2 Listar Usuarios | 3 Listar Recetas");
             Console.WriteLine("4 Alta | 5 Salario | 6 Borrar");
+
+            Console.WriteLine("10 Listar tipo comida | 11 Buscar tipo comida por nombre ");
+            Console.WriteLine("12 buscar tipo comida por id | 13 Crear tipo comida | 14 Borrar tipo comida");
             Console.WriteLine("0 Salir");
 
             Console.WriteLine("F Listar Electrodomesticos | G Crear Electrodomestico | H Borrar Electrodomestico | I Modificar Electrodomestico");
@@ -25,6 +28,11 @@ public class Program
                     case "1": await CrearUsuario(); break;
                     case "2": await ListarUsuarios(); break;
                     case "3": await ListarRecetas(); break;
+                    case "10": await ListarTipoComida(); break;
+                    case "11": await BuscarTipoComidaPorNombre(); break;
+                    case "12": await BuscarTipoComidaPorId(); break;
+                    case "13": await CrearTipoComida(); break;
+                    case "14": await BorrarTipoComida(); break;
 
                     case "F": await ListarElectrodomesticoAsync(); break;
                     case "G": await CrearElectrodomesticoAsync(); break;
@@ -91,6 +99,38 @@ public class Program
         var list = await RecetasService.ListarAsync();
         foreach (var receta in list)
             RecetasService.Mostrar(receta);
+    }
+    // tipo comida
+    public static async Task ListarTipoComida()
+    {
+        var list = await TipoComidaService.ListarAsync();
+        foreach (var tipo in list)
+            TipoComidaService.Mostrar(tipo);
+    }   
+    public static async Task BuscarTipoComidaPorNombre()
+    {
+        var nombre = LeerTexto("Nombre: ");
+        var tipo = await TipoComidaService.BuscarPorNombreAsync(nombre);
+        TipoComidaService.Mostrar(tipo);
+    }
+    public static async Task BuscarTipoComidaPorId()
+    {
+        var id = LeerId();
+        var tipo = await TipoComidaService.BuscarPorIdAsync(id);
+        TipoComidaService.Mostrar(tipo);
+    }   
+    public static async Task CrearTipoComida()
+    {
+        var tipo = new TipoComida
+        {
+            Nombre = LeerTexto("Nombre: ")
+        };
+        await TipoComidaService.CrearAsync(tipo);
+    }   
+    public static async Task BorrarTipoComida()
+    {
+        var id = LeerId();
+        await TipoComidaService.BorrarAsync(id);
     }
 
     public static async Task ListarElectrodomesticoAsync()  
