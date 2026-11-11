@@ -4,27 +4,27 @@ using DAL.Validators;
 
 namespace DAL.Services
 {
-    public static class UsuariosService
+    public static class UsuarioService
     {
         public static async Task<List<Usuario>> ListarAsync()
-            => await Usuarios.ListarAsync();
+            => await UsuarioDato.ListarAsync();
 
         public static async Task<int> CrearAsync(Usuario u)
         {
             ValidarUsuario(u);
-            return await Usuarios.CrearAsync(u);
+            return await UsuarioDato.CrearAsync(u);
         }
 
         public static async Task<Usuario> BuscarAsync(int id)
         {
             Validar.Id(id);
-            return await Usuarios.BuscarAsync(id);
+            return await UsuarioDato.BuscarAsync(id);
         }
 
         public static async Task<bool> BorrarAsync(int id)
         {
             Validar.Id(id);
-            return await Usuarios.BorrarAsync(id);
+            return await UsuarioDato.BorrarAsync(id);
         }
 
         private static void ValidarUsuario(Usuario u)
