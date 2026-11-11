@@ -8,6 +8,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="C:\Users\Mayte\Desktop\Program.cs" Link="Program.cs" />
+    <Compile Include="C:\Users\Mayte\Desktop\TipoComidaDato.cs" Link="TipoComidaDato.cs" />
+    <Compile Include="C:\Users\Mayte\Desktop\TipoComidaService.cs" Link="TipoComidaService.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
