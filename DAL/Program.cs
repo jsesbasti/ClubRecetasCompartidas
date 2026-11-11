@@ -6,7 +6,7 @@ namespace DAL;
 
 static class Program
 {
-    public static async Task Main()
+    static async Task Main()
     {
         while (true)
         {
@@ -21,6 +21,7 @@ static class Program
                     case "1": await OpcionesUsuario(); break;
                     case "2": await OpcionesReceta(); break;
                     case "3": await OpcionesElectrodomestico(); break;
+                    case "4": await OpcionesTipoComida(); break;
                     default:
                         Console.WriteLine("Opción no válida.");
                         break;
@@ -82,6 +83,25 @@ static class Program
             case "2": await ListarElectrodomesticoAsync(); break;
             case "4": await BorrarElectrodomesticoAsync(); break;
             case "5": await ModificarElectrodomesticoAsync(); break;
+            default:
+                Console.WriteLine("Opción no válida.");
+                break;
+        }
+    }
+    
+    static async Task OpcionesTipoComida()
+    {
+        Console.WriteLine("1 Crear TipoComida | 2 Listar TipoComidas | 3 Buscar TipoComida por ID");
+        Console.WriteLine("4 Buscar TipoComida por Nombre | 5 Borrar TipoComida | 0 Volver al menú");
+        string opcion = LeerTexto("Opción: ");
+        if (opcion == "0") return;
+        switch (opcion)
+        {
+            case "1": await CrearTipoComidaAsync(); break;
+            case "2": await ListarTipoComidaAsync(); break;
+            case "3": await BuscarTipoComidaIdAsync(); break;
+            case "4": await BuscarTipoComidaNombreAsync(); break;
+            case "5": await BorrarTipoComidaAsync(); break;
             default:
                 Console.WriteLine("Opción no válida.");
                 break;
@@ -175,6 +195,38 @@ static class Program
             RecetaService.Mostrar(receta);
             Console.WriteLine();
         }
+    }
+    // tipo comida
+    static async Task ListarTipoComidaAsync()
+    {
+        var list = await TipoComidaService.ListarAsync();
+        foreach (var tipo in list)
+            TipoComidaService.Mostrar(tipo);
+    }   
+    static async Task BuscarTipoComidaNombreAsync()
+    {
+        var nombre = LeerTexto("Nombre: ");
+        var tipo = await TipoComidaService.BuscarPorNombreAsync(nombre);
+        TipoComidaService.Mostrar(tipo);
+    }
+    static async Task BuscarTipoComidaIdAsync()
+    {
+        var id = LeerId();
+        var tipo = await TipoComidaService.BuscarPorIdAsync(id);
+        TipoComidaService.Mostrar(tipo);
+    }   
+    static async Task CrearTipoComidaAsync()
+    {
+        var tipo = new TipoComida
+        {
+            Nombre = LeerTexto("Nombre: ")
+        };
+        await TipoComidaService.CrearAsync(tipo);
+    }   
+    static async Task BorrarTipoComidaAsync()
+    {
+        var id = LeerId();
+        await TipoComidaService.BorrarAsync(id);
     }
 
     static async Task ModificaRecetaAsync()
@@ -306,7 +358,7 @@ static class Program
     
     static string? TextoONull(string s) => string.IsNullOrEmpty(s) ? null : s;
     
-    public static async Task ListarElectrodomesticoAsync()  
+    static async Task ListarElectrodomesticoAsync()  
     {
         var list = await ElectrodomesticoService.ListarAsync();
         foreach (var electro in list)
@@ -339,7 +391,7 @@ static class Program
         await ElectrodomesticoService.ModificarElectrodomestico(id, e);
     }
 
-    public static async Task ListarDificultad() 
+    static async Task ListarDificultad() 
     {
         var list = await DificultadService.ListarAsync();
         foreach (var dificultad in list)
