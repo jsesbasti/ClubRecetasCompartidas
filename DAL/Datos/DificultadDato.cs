@@ -1,5 +1,6 @@
 ﻿using DAL.Models;
 using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 
 namespace DAL.Datos
 {
@@ -10,8 +11,7 @@ namespace DAL.Datos
             try
             {
                 await using var db = ConexionEf.CrearContexto();
-                var filas = db.Dificultad.ToList();
-                return filas;
+                return await db.Dificultad.ToListAsync();
             }
             catch (Exception e)
             {

@@ -1,7 +1,6 @@
 ﻿using DAL.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 
 namespace DAL.Datos
 {
@@ -9,38 +8,84 @@ namespace DAL.Datos
     {
         public static async Task<List<Ingrediente>> ListarAsync()
         {
-            using var db = ConexionEf.CrearContexto();
-            var filas = db.Ingrediente.ToList();
-            return filas;
-        }
-        
-        public static async Task<int> CrearAsync(Ingrediente e)
-        {
-            using var db = ConexionEf.CrearContexto();
-            db.Ingrediente.Add(e);
-            await db.SaveChangesAsync();
-            return e.IdIngrediente;
-        }
-        
-        public static async Task BorrarAsync(int id)
-        {
-            using var db = ConexionEf.CrearContexto();
-            var ingrediente = await db.Ingrediente.FindAsync(id);
-            if (ingrediente != null)
+            try
             {
-                db.Ingrediente.Remove(ingrediente);
-                await db.SaveChangesAsync();
+                await using var db = ConexionEf.CrearContexto();
+                return await db.Ingrediente.ToListAsync();
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine(e.InnerException?.Message);
+                throw;
             }
         }
 
-        public static async Task ModificarIngrediente(int id, Ingrediente e)
+        public static async Task<Ingrediente> BuscarAsync(int id)
         {
-            using var db = ConexionEf.CrearContexto();
-            var ingrediente = await db.Ingrediente.FindAsync(id);
-            if (ingrediente != null)
+            try
             {
+                await using var db = ConexionEf.CrearContexto();
+                return await db.Ingrediente.FindAsync(id)
+                    ?? throw new InvalidOperationException("Ingrediente no encontrado");
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine(e.InnerException?.Message);
+                throw;
+            }
+        }
+
+        public static async Task<int> CrearAsync(Ingrediente e)
+        {
+            try
+            {
+                await using var db = ConexionEf.CrearContexto();
+                db.Ingrediente.Add(e);
+                await db.SaveChangesAsync();
+                return e.IdIngrediente;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.InnerException?.Message);
+                throw;
+            }
+        }
+
+        public static async Task<bool> BorrarAsync(int id)
+        {
+            try
+            {
+                await using var db = ConexionEf.CrearContexto();
+                var ingrediente = await db.Ingrediente.FindAsync(id);
+                if (ingrediente is null) return false;
+                if (await db.RecetaIngrediente.AnyAsync(x => x.FkIngrediente == id))
+                    throw new InvalidOperationException("No se puede borrar: hay recetas que usan este ingrediente");
+                db.Ingrediente.Remove(ingrediente);
+                await db.SaveChangesAsync();
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine(e.InnerException?.Message);
+                throw;
+            }
+        }
+
+        public static async Task<bool> ModificarIngrediente(int id, Ingrediente e)
+        {
+            try
+            {
+                await using var db = ConexionEf.CrearContexto();
+                var ingrediente = await db.Ingrediente.FindAsync(id);
+                if (ingrediente is null) return false;
                 ingrediente.Nombre = e.Nombre;
                 await db.SaveChangesAsync();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.InnerException?.Message);
+                throw;
             }
         }
     }

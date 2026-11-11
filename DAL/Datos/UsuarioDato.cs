@@ -1,4 +1,6 @@
-﻿using DAL.Models;
+﻿using DAL.DTOs;
+using DAL.Models;
+using DAL.Validators;
 using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,16 +8,36 @@ namespace DAL.Datos
 {
     public static class UsuarioDato
     {
+        private const int IdTipoAdministrador = 1;
+
+        private static async Task ComprobarReferenciasAsync(ClubRecetasCompartidasContext db, int? idPais, int? idTipoUsuario)
+        {
+            if (idPais is not null)
+                await Comprobar.Existe(db.Pais.Select(p => p.IdPais), idPais.Value, "ningún país");
+            if (idTipoUsuario is not null)
+                await Comprobar.Existe(db.TipoUsuario.Select(t => t.IdTipoUsuario), idTipoUsuario.Value, "ningún tipo de usuario");
+        }
+
+        // Impide quedarse sin administradores al borrar o cambiar de tipo a un usuario
+        private static async Task ComprobarNoEsUltimoAdminAsync(ClubRecetasCompartidasContext db, Usuario u)
+        {
+            if (u.FkTipoUsuario == IdTipoAdministrador
+                && await db.Usuario.CountAsync(x => x.FkTipoUsuario == IdTipoAdministrador) == 1)
+                throw new InvalidOperationException("No se puede quitar el último administrador");
+        }
+
         public static async Task<int> CrearAsync(Usuario u)
         {
             try
             {
                 await using var db = ConexionEf.CrearContexto();
 
+                await ComprobarReferenciasAsync(db, u.FkPais, u.FkTipoUsuario);
                 db.Usuario.Add(u);
                 await db.SaveChangesAsync();
                 return u.IdUsuario;
-            } catch (Exception e)
+            }
+            catch (Exception e)
             {
                 Debug.WriteLine(e.InnerException?.Message);
                 throw;
@@ -27,9 +49,7 @@ namespace DAL.Datos
             try
             {
                 await using var db = ConexionEf.CrearContexto();
-
-                var filas = db.Usuario.ToList();
-                return (filas);
+                return await db.Usuario.ToListAsync();
             }
             catch (Exception e)
             {
@@ -54,20 +74,38 @@ namespace DAL.Datos
                 throw;
             }
         }
-        
+
+        public static async Task<int> ContarRecetasAsync(int idUsuario)
+        {
+            try
+            {
+                await using var db = ConexionEf.CrearContexto();
+                return await db.Receta.CountAsync(r => r.FkUsuario == idUsuario);
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine(e.InnerException?.Message);
+                throw;
+            }
+        }
+
+        // Borra el usuario, sus favoritos y sus recetas (la BD tiene Receta -> Usuario en cascada).
         public static async Task<bool> BorrarAsync(int id)
         {
             try
             {
                 await using var db = ConexionEf.CrearContexto();
 
-                var fila = await db.Usuario
-                    .SingleOrDefaultAsync(u => u.IdUsuario == id);
+                var fila = await db.Usuario.SingleOrDefaultAsync(u => u.IdUsuario == id);
                 if (fila is null) return false;
-                if (db.Usuario.Where(u => u.FkTipoUsuario == 1).ToList().Count == 1)
-                    throw new InvalidOperationException("No se puede eliminar el ultimo administrador");
-                db.Usuario.Remove(fila);
-                await db.SaveChangesAsync();
+                await ComprobarNoEsUltimoAdminAsync(db, fila);
+
+                await using var tx = await db.Database.BeginTransactionAsync();
+                var recetas = await db.Receta.Where(r => r.FkUsuario == id).Select(r => r.IdReceta).ToListAsync();
+                await RecetaDato.BorrarConDependientesAsync(db, recetas);
+                await db.UsuarioFavorito.Where(f => f.FkUsuario == id).ExecuteDeleteAsync();
+                await db.Usuario.Where(u => u.IdUsuario == id).ExecuteDeleteAsync();
+                await tx.CommitAsync();
                 return true;
             }
             catch (Exception e)
@@ -77,9 +115,36 @@ namespace DAL.Datos
             }
         }
 
-        public static async Task<bool> ModificarAsync()
+        public static async Task<bool> ModificarAsync(int id, ModificarUsuarioDto dto)
         {
-            throw new NotImplementedException();
+            try
+            {
+                await using var db = ConexionEf.CrearContexto();
+
+                var u = await db.Usuario.SingleOrDefaultAsync(x => x.IdUsuario == id);
+                if (u is null) return false;
+
+                await ComprobarReferenciasAsync(db, dto.FkPais, dto.FkTipoUsuario);
+                if (dto.FkTipoUsuario is not null && dto.FkTipoUsuario != u.FkTipoUsuario)
+                    await ComprobarNoEsUltimoAdminAsync(db, u);
+
+                if (dto.NickName is not null)        u.NickName = dto.NickName;
+                if (dto.Password is not null)        u.Password = dto.Password;
+                if (dto.Nombre is not null)          u.Nombre = dto.Nombre;
+                if (dto.Apellido is not null)        u.Apellido = dto.Apellido;
+                if (dto.Email is not null)           u.Email = dto.Email;
+                if (dto.FechaNacimiento is not null) u.FechaNacimiento = dto.FechaNacimiento;
+                if (dto.FkPais is not null)          u.FkPais = dto.FkPais.Value;
+                if (dto.FkTipoUsuario is not null)   u.FkTipoUsuario = dto.FkTipoUsuario.Value;
+
+                await db.SaveChangesAsync();
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine(e.InnerException?.Message);
+                throw;
+            }
         }
     }
 }
