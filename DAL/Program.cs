@@ -9,8 +9,7 @@ static class Program
     {
         while (true)
         {
-            Console.WriteLine("1 CrearUsuario | 2 Listar Usuarios | 3 Buscar Usuario");
-            Console.WriteLine("4 Listar Recetas | 5 Salario | 6 Borrar");
+            Console.WriteLine("1 Opciones Usuario | 2 Opciones Recetas");
             Console.WriteLine("0 Salir");
             string opcion = LeerTexto("Opción: ");
             if (opcion == "0") break;
@@ -18,10 +17,8 @@ static class Program
             {
                 switch (opcion)
                 {
-                    case "1": await CrearUsuario(); break;
-                    case "2": await ListarUsuarios(); break;
-                    case "3": await BuscarUsuario(); break;
-                    case "4": await ListarRecetas(); break;
+                    case "1": await OpcionesUsuario(); break;
+                    case "2": await OpcionesReceta(); break;
                     default:
                         Console.WriteLine("Opción no válida.");
                         break;
@@ -34,6 +31,42 @@ static class Program
         }
     }
 
+    static async Task OpcionesUsuario()
+    {
+        Console.WriteLine("1 Crear Usuario | 2 Listar Usuarios | 3 Buscar Usuario");
+        Console.WriteLine("4 Borrar Usuario | 5 Modificar Usuario | 0 Volver al menú");
+        string opcion = LeerTexto("Opción: ");
+        if (opcion == "0") return;
+        switch (opcion)
+        {
+            case "1": await CrearUsuario(); break;
+            case "2": await ListarUsuarios(); break;
+            case "3": await BuscarUsuario(); break;
+            case "4": await BorrarUsuario(); break;
+            default:
+                Console.WriteLine("Opción no válida.");
+                break;
+        }
+    }
+    
+    static async Task OpcionesReceta()
+    {
+        Console.WriteLine("1 Crear Receta | 2 Listar Recetas | 3 Buscar Receta");
+        Console.WriteLine("4 Borrar Receta | 5 Modificar Receta | 0 Volver al menú");
+        string opcion = LeerTexto("Opción: ");
+        if (opcion == "0") return;
+        switch (opcion)
+        {
+            // case "1": await CrearReceta(); break;
+            case "2": await ListarRecetas(); break;
+            // case "3": await BuscarReceta(); break;
+            // case "4": await BorrarReceta(); break;
+            default:
+                Console.WriteLine("Opción no válida.");
+                break;
+        }
+    }
+    
     static string LeerTexto(string mensaje)
     {
         Console.Write(mensaje);
@@ -83,6 +116,17 @@ static class Program
     {
         var user = await UsuariosService.BuscarAsync(LeerId());
         UsuariosService.Mostrar(user);
+    }
+    
+    static async Task BorrarUsuario()
+    {
+        var user = await UsuariosService.BorrarAsync(LeerId());
+        if (!user)
+        {
+            Console.WriteLine("No se ha podido eliminar el usuario");
+            return;
+        }
+        Console.WriteLine("Usuario eliminado satisfactoriamente");
     }
     
     static async Task ListarRecetas()
