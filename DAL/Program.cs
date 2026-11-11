@@ -20,6 +20,8 @@ public class Program
 
             Console.WriteLine("K Listar Ingredientes | L Crear Ingrediente | M Borrar Ingrediente | N Modificar Ingrediente");
 
+            Console.WriteLine("O Listar Tipo de Usuario");
+
             string opcion = LeerTexto("Opción: ");
             if (opcion == "0") break;
             try
@@ -41,6 +43,7 @@ public class Program
                     case "M": await BorrarIngredienteAsync(); break;
                     case "N": await ModificarIngredienteAsync(); break;
 
+                    case "O": await ListarTipoUsuarioAsync(); break;
 
                     default:
                         Console.WriteLine("Opción no válida.");
@@ -179,8 +182,11 @@ public class Program
         };
         await IngredienteService.ModificarIngrediente(id, i);
     }
-    
 
-
-
+    public static async Task ListarTipoUsuarioAsync()
+    {
+        var list = await TipoUsuarioService.ListarAsync();
+        foreach (var tipo in list)
+            TipoUsuarioService.Mostrar(tipo);
+    }
 }
