@@ -1,9 +1,10 @@
-﻿using System.Globalization;
-using DAL.DTOs;
+﻿using DAL.DTOs;
 using DAL.Exceptions;
-using DAL.Services;
 using DAL.Models;
+using DAL.Services;
 using System.Diagnostics;
+using System.Globalization;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace DAL;
 
@@ -15,6 +16,7 @@ static class Program
         {
             Console.WriteLine("1 Opciones Usuarios | 2 Opciones Recetas | 3 Opciones Electrodomesticos");
             Console.WriteLine("4 Opciones Tipos de comida | 5 Opciones Ingredientes | 6 Opciones Unidades");
+            Console.WriteLine("7 Opciones Países");
             Console.WriteLine("0 Salir");
             Console.Write("Opción: ");
             string? opcion = Console.ReadLine()?.Trim();
@@ -29,6 +31,7 @@ static class Program
                     case "4": await OpcionesTipoComida(); break;
                     case "5": await OpcionesIngrediente(); break;
                     case "6": await OpcionesUnidad(); break;
+                    case "7": await OpcionesPais(); break;
                     default:
                         Console.WriteLine("Opción no válida.");
                         break;
@@ -478,13 +481,13 @@ static class Program
     static async Task BuscarTipoComidaNombreAsync()
     {
         var nombre = LeerTexto("Nombre: ");
-        var tipo = await TipoComidaService.BuscarPorNombreAsync(nombre);
+        var tipo = await TipoComidaService.BuscarNombreAsync(nombre);
         TipoComidaService.Mostrar(tipo);
     }
 
     static async Task BuscarTipoComidaIdAsync()
     {
-        var tipo = await TipoComidaService.BuscarPorIdAsync(LeerId());
+        var tipo = await TipoComidaService.BuscarIdAsync(LeerId());
         TipoComidaService.Mostrar(tipo);
     }
 
@@ -605,5 +608,70 @@ static class Program
         int id = LeerId();
         bool ok = await UnidadService.ModificarAsync(id, new Unidad { Nombre = LeerTexto("Nombre: ") });
         Console.WriteLine(ok ? "Unidad modificada" : "Unidad no encontrada");
+    }
+
+    //opciones pais
+    static async Task OpcionesPais()
+    {
+        Console.WriteLine("1 Crear Pais | 2 Listar Paises | 3 Buscar Pais");
+        Console.WriteLine("4 Borrar Pais | 5 Modificar Pais | 0 Volver al menú");
+        string opcion = LeerTexto("Opción: ");
+        if (opcion == "0") return;
+        switch (opcion)
+        {
+            case "1": await CrearPaisAsync(); break;
+            case "2": await ListarPaisesAsync(); break;
+            case "3": await BuscarPaisAsync(); break;
+            case "4": await BuscarPaisNombre(); break;
+            case "5": await BorrarPaisAsync(); break;
+            case "6": await ModificarPaisAsync(); break;
+            default:
+                Console.WriteLine("Opción no válida.");
+                break;
+        }
+        static async Task CrearPaisAsync()
+        {
+            var p = new Pais
+            {
+                Nombre = LeerTexto("Nombre: ")
+            };
+            int id = await PaisService.CrearAsync(p);
+            Console.WriteLine($"Pais creado con id {id}");
+        }
+        static async Task ListarPaisesAsync()
+        {
+            var list = await PaisService.ListarAsync();
+            foreach (var pais in list)
+                PaisService.Mostrar(pais);
+        }
+        static async Task BuscarPaisAsync()
+        {
+            var pais = await PaisService.BuscarAsync(LeerId());
+            PaisService.Mostrar(pais);
+        }
+        static async Task BuscarPaisNombre()
+        {
+            var p = new Pais
+            {
+                Nombre = LeerTexto("Nombre: ")
+            };
+            var pais = await PaisService.BuscarNombreAsync(p.Nombre);
+            PaisService.Mostrar(pais);
+        }
+        static async Task BorrarPaisAsync()
+        {
+            bool ok = await PaisService.BorrarAsync(LeerId());
+            Console.WriteLine(ok ? "Pais borrado" : "Pais no encontrado");
+        }
+        static async Task ModificarPaisAsync()
+        {
+            var p = new Pais
+            {
+                IdPais = LeerId(),
+                Nombre = LeerTexto("Nombre: ")
+            };
+            int id = await PaisService.ActualizarAsync(p);
+             Console.WriteLine("Pais modificado" + id);
+        }
     }
 }

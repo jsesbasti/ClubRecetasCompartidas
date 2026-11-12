@@ -13,16 +13,16 @@ namespace DAL.Services
         public static async Task<List<TipoComida>> ListarAsync()
             => await TipoComidaDato.ListarAsync();
 
-        public static async Task<TipoComida> BuscarPorIdAsync(int id)
+        public static async Task<TipoComida> BuscarIdAsync(int id)
         {
             Validar.Id(id);
-            return await TipoComidaDato.BuscarPorIdAsync(id);
+            return await TipoComidaDato.BuscarIdAsync(id);
         }
 
-        public static async Task<TipoComida> BuscarPorNombreAsync(string nombre)
+        public static async Task<TipoComida> BuscarNombreAsync(string nombre)
         {
             Validar.Texto(nombre, 50, true);
-            return await TipoComidaDato.BuscarPorNombreAsync(nombre);
+            return await TipoComidaDato.BuscarNombreAsync(nombre);
         }
 
         public static async Task<int> CrearAsync(TipoComida tipo)

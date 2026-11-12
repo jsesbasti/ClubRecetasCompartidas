@@ -17,7 +17,11 @@ namespace DAL.Services
             Validar.Id(id);
             return await ElectrodomesticoDato.BuscarAsync(id);
         }
-
+        public static async Task<int> BuscarPorNombreAsync(string nombre)
+        {
+            Validar.Texto(nombre, 50, true);
+            return await ElectrodomesticoDato.BuscarNombreAsync(nombre);
+        }
         public static async Task<int> CrearAsync(Electrodomestico e)
         {
             Validar.Texto(e.Nombre, 50, true);

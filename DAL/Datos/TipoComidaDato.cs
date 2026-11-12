@@ -21,7 +21,7 @@ namespace DAL.Datos
             }
         }
 
-        public static async Task<TipoComida> BuscarPorIdAsync(int id)
+        public static async Task<TipoComida> BuscarIdAsync(int id)
         {
             try
             {
@@ -36,7 +36,7 @@ namespace DAL.Datos
             }
         }
 
-        public static async Task<TipoComida> BuscarPorNombreAsync(string nombre)
+        public static async Task<TipoComida> BuscarNombreAsync(string nombre)
         {
             try
             {
