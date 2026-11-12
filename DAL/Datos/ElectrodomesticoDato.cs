@@ -1,4 +1,5 @@
-﻿using DAL.Models;
+﻿using DAL.Exceptions;
+using DAL.Models;
 using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 
@@ -40,9 +41,15 @@ namespace DAL.Datos
             try
             {
                 await using var db = ConexionEf.CrearContexto();
+                if (await db.Electrodomestico.AnyAsync(x => x.Nombre == e.Nombre))
+                    throw new ValorDuplicadoException($"Ya existe un electrodoméstico llamado '{e.Nombre}'");
                 db.Electrodomestico.Add(e);
                 await db.SaveChangesAsync();
                 return e.IdElectrodomestico;
+            }
+            catch (DbUpdateException ex) when (ValorDuplicadoException.EsClaveDuplicada(ex))
+            {
+                throw new ValorDuplicadoException($"Ya existe un electrodoméstico llamado '{e.Nombre}'", ex);
             }
             catch (Exception ex)
             {
@@ -78,9 +85,15 @@ namespace DAL.Datos
                 await using var db = ConexionEf.CrearContexto();
                 var electro = await db.Electrodomestico.FindAsync(id);
                 if (electro is null) return false;
+                if (await db.Electrodomestico.AnyAsync(x => x.Nombre == e.Nombre && x.IdElectrodomestico != id))
+                    throw new ValorDuplicadoException($"Ya existe un electrodoméstico llamado '{e.Nombre}'");
                 electro.Nombre = e.Nombre;
                 await db.SaveChangesAsync();
                 return true;
+            }
+            catch (DbUpdateException ex) when (ValorDuplicadoException.EsClaveDuplicada(ex))
+            {
+                throw new ValorDuplicadoException($"Ya existe un electrodoméstico llamado '{e.Nombre}'", ex);
             }
             catch (Exception ex)
             {

@@ -1,5 +1,6 @@
-using System.Globalization;
+﻿using System.Globalization;
 using DAL.DTOs;
+using DAL.Exceptions;
 using DAL.Services;
 using DAL.Models;
 using System.Diagnostics;
@@ -32,6 +33,10 @@ static class Program
                         Console.WriteLine("Opción no válida.");
                         break;
                 }
+            }
+            catch (ValorDuplicadoException e)
+            {
+                Console.WriteLine(e.Message);
             }
             catch (Exception e)
             {

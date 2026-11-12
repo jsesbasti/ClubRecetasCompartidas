@@ -1,4 +1,5 @@
 ﻿using DAL.DTOs;
+using DAL.Exceptions;
 using DAL.Models;
 using DAL.Validators;
 using System.Diagnostics;
@@ -33,9 +34,15 @@ namespace DAL.Datos
                 await using var db = ConexionEf.CrearContexto();
 
                 await ComprobarReferenciasAsync(db, u.FkPais, u.FkTipoUsuario);
+                if (await db.Usuario.AnyAsync(x => x.NickName == u.NickName))
+                    throw new ValorDuplicadoException($"Ya existe un usuario con el NickName '{u.NickName}'");
                 db.Usuario.Add(u);
                 await db.SaveChangesAsync();
                 return u.IdUsuario;
+            }
+            catch (DbUpdateException ex) when (ValorDuplicadoException.EsClaveDuplicada(ex))
+            {
+                throw new ValorDuplicadoException($"Ya existe un usuario con el NickName '{u.NickName}'", ex);
             }
             catch (Exception e)
             {
@@ -127,6 +134,9 @@ namespace DAL.Datos
                 await ComprobarReferenciasAsync(db, dto.FkPais, dto.FkTipoUsuario);
                 if (dto.FkTipoUsuario is not null && dto.FkTipoUsuario != u.FkTipoUsuario)
                     await ComprobarNoEsUltimoAdminAsync(db, u);
+                if (dto.NickName is not null
+                    && await db.Usuario.AnyAsync(x => x.NickName == dto.NickName && x.IdUsuario != id))
+                    throw new ValorDuplicadoException($"Ya existe un usuario con el NickName '{dto.NickName}'");
 
                 if (dto.NickName is not null)        u.NickName = dto.NickName;
                 if (dto.Password is not null)        u.Password = dto.Password;
@@ -139,6 +149,10 @@ namespace DAL.Datos
 
                 await db.SaveChangesAsync();
                 return true;
+            }
+            catch (DbUpdateException ex) when (ValorDuplicadoException.EsClaveDuplicada(ex))
+            {
+                throw new ValorDuplicadoException($"Ya existe un usuario con el NickName '{dto.NickName}'", ex);
             }
             catch (Exception e)
             {
