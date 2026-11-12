@@ -1,4 +1,5 @@
-﻿using DAL.Models;
+﻿using DAL.Exceptions;
+using DAL.Models;
 using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 
@@ -55,9 +56,15 @@ namespace DAL.Datos
             try
             {
                 await using var db = ConexionEf.CrearContexto();
+                if (await db.TipoComida.AnyAsync(x => x.Nombre == tipo.Nombre))
+                    throw new ValorDuplicadoException($"Ya existe un tipo de comida llamado '{tipo.Nombre}'");
                 db.TipoComida.Add(tipo);
                 await db.SaveChangesAsync();
                 return tipo.IdtipoComida;
+            }
+            catch (DbUpdateException ex) when (ValorDuplicadoException.EsClaveDuplicada(ex))
+            {
+                throw new ValorDuplicadoException($"Ya existe un tipo de comida llamado '{tipo.Nombre}'", ex);
             }
             catch (Exception e)
             {
@@ -91,8 +98,14 @@ namespace DAL.Datos
             try
             {
                 await using var db = ConexionEf.CrearContexto();
+                if (await db.TipoComida.AnyAsync(x => x.Nombre == tipo.Nombre && x.IdtipoComida != tipo.IdtipoComida))
+                    throw new ValorDuplicadoException($"Ya existe un tipo de comida llamado '{tipo.Nombre}'");
                 db.TipoComida.Update(tipo);
                 await db.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (ValorDuplicadoException.EsClaveDuplicada(ex))
+            {
+                throw new ValorDuplicadoException($"Ya existe un tipo de comida llamado '{tipo.Nombre}'", ex);
             }
             catch (Exception e)
             {

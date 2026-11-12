@@ -1,4 +1,5 @@
-﻿using DAL.Models;
+﻿using DAL.Exceptions;
+using DAL.Models;
 using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 
@@ -40,9 +41,15 @@ namespace DAL.Datos
             try
             {
                 await using var db = ConexionEf.CrearContexto();
+                if (await db.Unidad.AnyAsync(x => x.Nombre == unidad.Nombre))
+                    throw new ValorDuplicadoException($"Ya existe una unidad llamada '{unidad.Nombre}'");
                 db.Unidad.Add(unidad);
                 await db.SaveChangesAsync();
                 return unidad.IdUnidad;
+            }
+            catch (DbUpdateException ex) when (ValorDuplicadoException.EsClaveDuplicada(ex))
+            {
+                throw new ValorDuplicadoException($"Ya existe una unidad llamada '{unidad.Nombre}'", ex);
             }
             catch (Exception e)
             {
@@ -78,9 +85,15 @@ namespace DAL.Datos
                 await using var db = ConexionEf.CrearContexto();
                 var fila = await db.Unidad.FindAsync(id);
                 if (fila is null) return false;
+                if (await db.Unidad.AnyAsync(x => x.Nombre == u.Nombre && x.IdUnidad != id))
+                    throw new ValorDuplicadoException($"Ya existe una unidad llamada '{u.Nombre}'");
                 fila.Nombre = u.Nombre;
                 await db.SaveChangesAsync();
                 return true;
+            }
+            catch (DbUpdateException ex) when (ValorDuplicadoException.EsClaveDuplicada(ex))
+            {
+                throw new ValorDuplicadoException($"Ya existe una unidad llamada '{u.Nombre}'", ex);
             }
             catch (Exception e)
             {
