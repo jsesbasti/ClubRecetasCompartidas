@@ -7,7 +7,7 @@ public partial class Usuario
 {
     public int IdUsuario { get; set; }
 
-    public string NickName { get; set; } = null!;
+    public string? NickName { get; set; }
 
     public string Password { get; set; } = null!;
 

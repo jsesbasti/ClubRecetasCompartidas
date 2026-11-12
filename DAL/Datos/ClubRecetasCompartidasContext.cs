@@ -62,6 +62,8 @@ public partial class ClubRecetasCompartidasContext : DbContext
         {
             entity.HasKey(e => e.IdElectrodomestico);
 
+            entity.HasIndex(e => e.Nombre, "Pk_Nombre_Electrodomestico").IsUnique();
+
             entity.Property(e => e.Nombre)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -82,14 +84,16 @@ public partial class ClubRecetasCompartidasContext : DbContext
         {
             entity.HasKey(e => e.IdIngrediente);
 
-            entity.Property(e => e.Nombre)
-                .HasMaxLength(50)
-                .IsUnicode(false);
+            entity.HasIndex(e => e.Nombre, "PK_Nombre").IsUnique();
+
+            entity.Property(e => e.Nombre).HasMaxLength(50);
         });
 
         modelBuilder.Entity<Pais>(entity =>
         {
             entity.HasKey(e => e.IdPais);
+
+            entity.HasIndex(e => e.Nombre, "PK_Nombre_Pais").IsUnique();
 
             entity.Property(e => e.Nombre)
                 .HasMaxLength(50)
@@ -166,6 +170,8 @@ public partial class ClubRecetasCompartidasContext : DbContext
         {
             entity.HasKey(e => e.IdtipoComida);
 
+            entity.HasIndex(e => e.Nombre, "PK_Nombre_TipoComida").IsUnique();
+
             entity.Property(e => e.Nombre)
                 .HasMaxLength(50)
                 .IsFixedLength();
@@ -174,6 +180,8 @@ public partial class ClubRecetasCompartidasContext : DbContext
         modelBuilder.Entity<TipoUsuario>(entity =>
         {
             entity.HasKey(e => e.IdTipoUsuario);
+
+            entity.HasIndex(e => e.Nombre, "PK_Nombre_TipoUsuario").IsUnique();
 
             entity.Property(e => e.Nombre)
                 .HasMaxLength(50)
@@ -184,14 +192,16 @@ public partial class ClubRecetasCompartidasContext : DbContext
         {
             entity.HasKey(e => e.IdUnidad).HasName("PK_Unidades");
 
-            entity.Property(e => e.Nombre)
-                .HasMaxLength(50)
-                .IsUnicode(false);
+            entity.HasIndex(e => e.Nombre, "PK_Unidad_Nombre").IsUnique();
+
+            entity.Property(e => e.Nombre).HasMaxLength(50);
         });
 
         modelBuilder.Entity<Usuario>(entity =>
         {
             entity.HasKey(e => e.IdUsuario);
+
+            entity.HasIndex(e => e.NickName, "PK_NickName_Usuario").IsUnique();
 
             entity.Property(e => e.Apellido)
                 .HasMaxLength(50)
@@ -202,7 +212,8 @@ public partial class ClubRecetasCompartidasContext : DbContext
             entity.Property(e => e.FkTipoUsuario).HasDefaultValue(3);
             entity.Property(e => e.NickName)
                 .HasMaxLength(20)
-                .IsUnicode(false);
+                .IsUnicode(false)
+                .UseCollation("Modern_Spanish_CI_AI");
             entity.Property(e => e.Nombre)
                 .HasMaxLength(50)
                 .IsUnicode(false);
