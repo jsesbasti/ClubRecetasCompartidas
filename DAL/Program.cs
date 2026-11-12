@@ -15,15 +15,10 @@ static class Program
         {
             Console.WriteLine("1 Opciones Usuarios | 2 Opciones Recetas | 3 Opciones Electrodomesticos");
             Console.WriteLine("4 Opciones Tipos de comida | 5 Opciones Ingredientes | 6 Opciones Unidades");
-            Console.WriteLine("0 Salir");
-
-            Console.WriteLine("Z Opciones FOTO");
+            Console.WriteLine("7 Opciones Foto | 0 Salir");
 
             Console.Write("Opción: ");
             string? opcion = Console.ReadLine()?.Trim();
-
-            
-
             if (opcion is null or "0") break; // null = fin de la entrada (Ctrl+D / Ctrl+Z)
             try
             {
@@ -35,7 +30,7 @@ static class Program
                     case "4": await OpcionesTipoComida(); break;
                     case "5": await OpcionesIngrediente(); break;
                     case "6": await OpcionesUnidad(); break;
-                    case "Z": await OpcionesFoto(); break;
+                    case "7": await OpcionesFoto(); break;
 
                     default:
                         Console.WriteLine("Opción no válida.");
