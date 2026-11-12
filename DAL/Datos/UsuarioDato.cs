@@ -160,5 +160,65 @@ namespace DAL.Datos
                 throw;
             }
         }
+
+        public static async Task<int> CrearFavoritoAsync(int idUsuario, int idReceta)
+        {
+            try
+            {
+                await using var db = ConexionEf.CrearContexto();
+
+                await Comprobar.Existe(db.Usuario.Select(u => u.IdUsuario), idUsuario, "ningún usuario");
+                await Comprobar.Existe(db.Receta.Select(r => r.IdReceta), idReceta, "ninguna receta");
+                if (await db.UsuarioFavorito.AnyAsync(f => f.FkUsuario == idUsuario && f.FkReceta == idReceta))
+                    throw new ValorDuplicadoException("Este usuario ya tiene esta receta en favoritos");
+
+                var favorito = new UsuarioFavorito { FkUsuario = idUsuario, FkReceta = idReceta };
+                db.UsuarioFavorito.Add(favorito);
+                await db.SaveChangesAsync();
+                return favorito.IdUsuarioFavorito;
+            }
+            catch (DbUpdateException ex) when (ValorDuplicadoException.EsClaveDuplicada(ex))
+            {
+                throw new ValorDuplicadoException("Este usuario ya tiene esta receta en favoritos", ex);
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine(e.InnerException?.Message);
+                throw;
+            }
+        }
+
+        public static async Task<bool> BorrarFavoritoAsync(int idUsuario, int idReceta)
+        {
+            try
+            {
+                await using var db = ConexionEf.CrearContexto();
+                return await db.UsuarioFavorito
+                    .Where(f => f.FkUsuario == idUsuario && f.FkReceta == idReceta)
+                    .ExecuteDeleteAsync() > 0;
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine(e.InnerException?.Message);
+                throw;
+            }
+        }
+
+        public static async Task<List<Receta>> ListarFavoritosAsync(int idUsuario)
+        {
+            try
+            {
+                await using var db = ConexionEf.CrearContexto();
+                return await db.UsuarioFavorito
+                    .Where(f => f.FkUsuario == idUsuario)
+                    .Select(f => f.FkRecetaNavigation)
+                    .ToListAsync();
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine(e.InnerException?.Message);
+                throw;
+            }
+        }
     }
 }
