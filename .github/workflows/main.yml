@@ -1,0 +1,124 @@
+name: Mover Issue de In progress a Ready
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+env:
+  PROJECT_OWNER: 'jsesbasti'
+  PROJECT_NUMBER: 7
+  FROM_STATUS: 'In progress'
+  TO_STATUS: 'Ready'
+
+jobs:
+  move-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Actualizar estado del Issue vinculado
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.PROJECT_TOKEN }}
+          script: |
+            const prNodeId = context.payload.pull_request.node_id;
+
+            const query = `
+              query($prId: ID!, $owner: String!, $number: Int!) {
+                node(id: $prId) {
+                  ... on PullRequest {
+                    closingIssuesReferences(first: 10) {
+                      nodes {
+                        id
+                        number
+                        projectItems(first: 10) {
+                          nodes {
+                            id
+                            project {
+                              id
+                              number
+                            }
+                            fieldValueByName(name: "Status") {
+                              ... on ProjectV2ItemFieldSingleSelectValue {
+                                name
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+                user(login: $owner) {
+                  projectV2(number: $number) {
+                    id
+                    field(name: "Status") {
+                      ... on ProjectV2SingleSelectField {
+                        id
+                        options {
+                          id
+                          name
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            `;
+
+            const res = await github.graphql(query, {
+              prId: prNodeId,
+              owner: process.env.PROJECT_OWNER,
+              number: parseInt(process.env.PROJECT_NUMBER)
+            });
+
+            const project = res.user?.projectV2;
+            if (!project) {
+              core.setFailed('No se encontró el proyecto #7 en la cuenta jsesbasti.');
+              return;
+            }
+
+            const statusField = project.field;
+            const readyOption = statusField.options.find(opt => opt.name === process.env.TO_STATUS);
+            if (!readyOption) {
+              core.setFailed(`No existe la columna "${process.env.TO_STATUS}" en el tablero.`);
+              return;
+            }
+
+            const issues = res.node.closingIssuesReferences.nodes;
+
+            for (const issue of issues) {
+              const item = issue.projectItems.nodes.find(i => i.project.id === project.id);
+              if (!item) continue;
+
+              const currentStatus = item.fieldValueByName?.name;
+              console.log(`Issue #${issue.number} encontrado en estado: "${currentStatus}"`);
+
+              if (currentStatus === process.env.FROM_STATUS) {
+                const mutation = `
+                  mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $optionId: String!) {
+                    updateProjectV2ItemFieldValue(
+                      input: {
+                        projectId: $projectId
+                        itemId: $itemId
+                        fieldId: $fieldId
+                        value: { singleSelectOptionId: $optionId }
+                      }
+                    ) {
+                      projectV2Item {
+                        id
+                      }
+                    }
+                  }
+                `;
+
+                await github.graphql(mutation, {
+                  projectId: project.id,
+                  itemId: item.id,
+                  fieldId: statusField.id,
+                  optionId: readyOption.id
+                });
+
+                console.log(`Issue #${issue.number} movido a "${process.env.TO_STATUS}".`);
+              } else {
+                console.log(`Omitido: el issue no estaba en "${process.env.FROM_STATUS}".`);
+              }
+            }
