@@ -49,7 +49,8 @@ static class Program
     static async Task OpcionesUsuario()
     {
         Console.WriteLine("1 Crear Usuario | 2 Listar Usuarios | 3 Buscar Usuario");
-        Console.WriteLine("4 Borrar Usuario | 5 Modificar Usuario | 0 Volver al menú");
+        Console.WriteLine("4 Borrar Usuario | 5 Modificar Usuario | 6 Añadir Favorito");
+        Console.WriteLine("7 Quitar Favorito | 8 Listar Favoritos | 0 Volver al menú");
         string opcion = LeerTexto("Opción: ");
         if (opcion == "0") return;
         switch (opcion)
@@ -59,6 +60,9 @@ static class Program
             case "3": await BuscarUsuarioAsync(); break;
             case "4": await BorrarUsuarioAsync(); break;
             case "5": await ModificarUsuarioAsync(); break;
+            case "6": await CrearFavoritoAsync(); break;
+            case "7": await BorrarFavoritoAsync(); break;
+            case "8": await ListarFavoritosAsync(); break;
             default:
                 Console.WriteLine("Opción no válida.");
                 break;
@@ -366,6 +370,34 @@ static class Program
 
         bool ok = await UsuarioService.ModificarAsync(id, dto);
         Console.WriteLine(ok ? "Usuario modificado" : "Usuario no encontrado");
+    }
+
+    static async Task CrearFavoritoAsync()
+    {
+        int idUsuario = LeerInt("Id del usuario: ");
+        int idReceta = LeerInt("Id de la receta: ");
+        await UsuarioService.CrearFavoritoAsync(idUsuario, idReceta);
+        Console.WriteLine("Receta añadida a favoritos");
+    }
+
+    static async Task BorrarFavoritoAsync()
+    {
+        int idUsuario = LeerInt("Id del usuario: ");
+        int idReceta = LeerInt("Id de la receta: ");
+        bool ok = await UsuarioService.BorrarFavoritoAsync(idUsuario, idReceta);
+        Console.WriteLine(ok ? "Receta quitada de favoritos" : "Esa receta no estaba en favoritos");
+    }
+
+    static async Task ListarFavoritosAsync()
+    {
+        var favoritas = await UsuarioService.ListarFavoritosAsync(LeerId());
+        if (favoritas.Count == 0)
+            Console.WriteLine("Este usuario no tiene favoritos");
+        foreach (var receta in favoritas)
+        {
+            RecetaService.Mostrar(receta);
+            Console.WriteLine();
+        }
     }
 
     // ---------- Recetas ----------
