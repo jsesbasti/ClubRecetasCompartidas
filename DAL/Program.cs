@@ -15,7 +15,8 @@ static class Program
         {
             Console.WriteLine("1 Opciones Usuarios | 2 Opciones Recetas | 3 Opciones Electrodomesticos");
             Console.WriteLine("4 Opciones Tipos de comida | 5 Opciones Ingredientes | 6 Opciones Unidades");
-            Console.WriteLine("0 Salir");
+            Console.WriteLine("7 Opciones Foto | 0 Salir");
+
             Console.Write("Opción: ");
             string? opcion = Console.ReadLine()?.Trim();
             if (opcion is null or "0") break; // null = fin de la entrada (Ctrl+D / Ctrl+Z)
@@ -29,6 +30,8 @@ static class Program
                     case "4": await OpcionesTipoComida(); break;
                     case "5": await OpcionesIngrediente(); break;
                     case "6": await OpcionesUnidad(); break;
+                    case "7": await OpcionesFoto(); break;
+
                     default:
                         Console.WriteLine("Opción no válida.");
                         break;
@@ -158,6 +161,25 @@ static class Program
             case "3": await BuscarUnidadAsync(); break;
             case "4": await BorrarUnidadAsync(); break;
             case "5": await ModificarUnidadAsync(); break;
+            default:
+                Console.WriteLine("Opción no válida.");
+                break;
+        }
+    }
+
+    static async Task OpcionesFoto()
+    {
+        Console.WriteLine("1 Crear Foto | 2 Listar Fotos | 3 Buscar Foto");
+        Console.WriteLine("4 Borrar Foto | 5 Modificar Foto | 0 Volver al menú");
+        string opcion = LeerTexto("Opción: ");
+        if (opcion == "0") return;
+        switch (opcion)
+        {
+            // case "1": await CrearFotoAsync(); break;
+            case "2": await ListarFotosAsync(); break;
+            case "3": await BuscarFotoAsync(); break;
+            case "4": await BorrarFotoAsync(); break;
+            // case "5": await ModificaFotoAsync(); break;
             default:
                 Console.WriteLine("Opción no válida.");
                 break;
@@ -638,4 +660,33 @@ static class Program
         bool ok = await UnidadService.ModificarAsync(id, new Unidad { Nombre = LeerTexto("Nombre: ") });
         Console.WriteLine(ok ? "Unidad modificada" : "Unidad no encontrada");
     }
+
+    // ---------- Fotos ----------
+    static async Task ListarFotosAsync()
+    {
+        foreach (var f in await FotoService.ListarAsync())
+            FotoService.Mostrar(f);
+    }
+    static async Task BuscarFotoAsync()
+        => FotoService.Mostrar(await FotoService.BuscarIdAsync(LeerId()));
+    /*
+    static async Task CrearFotoAsync()
+    {
+        int id = await FotoService.CrearAsync(new Foto { Nombre = LeerTexto("Nombre") });
+        Console.WriteLine($"Foto creada con id {id}");
+    }
+    */
+    static async Task BorrarFotoAsync()
+    {
+        bool ok = await FotoService.BorrarAsync(LeerId());
+        Console.WriteLine(ok ? "Foto borrada" : "Foto no encontrada");
+    }
+    /*
+    static async Task ModificaFotoAsync()
+    {
+        int id = LeerId();
+        bool ok = await FotoService.ModificarAsync(id, new Foto { Nombre = LeerTexto("Nombre") });
+        Console.WriteLine(ok ? "Foto modificada" : "Foto no encontrada");
+    }
+    */
 }
