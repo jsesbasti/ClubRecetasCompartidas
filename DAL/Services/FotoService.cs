@@ -4,7 +4,7 @@ using DAL.Validators;
 
 namespace DAL.Services
 {
-    public static class FotoServices
+    public static class FotoService
     {
         public static void Mostrar(Foto u)
             => Console.WriteLine($"{u.IdRecetaFoto} => {u.Nombre}");
