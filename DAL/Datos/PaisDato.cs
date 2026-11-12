@@ -94,13 +94,14 @@ namespace DAL.Datos
                 throw;
             }
         }
-        public static async Task<bool> BuscarNombreAsync(string nombre)
+        public static async Task<Pais> BuscarNombreAsync(string nombre)
         {
             try
-            {
+            { 
                 await using var db = ConexionEf.CrearContexto();
-                return await db.Pais.AnyAsync(x =>
-                    EF.Functions.Collate(x.Nombre, "Modern_Spanish_CI_AI") == nombre);
+                return await db.Pais.FirstOrDefaultAsync(x =>
+                    EF.Functions.Collate(x.Nombre, "Modern_Spanish_CI_AI") == nombre)
+                    ?? throw new InvalidOperationException("Pais no encontrado");
             }
             catch (Exception e)
             {
@@ -109,5 +110,4 @@ namespace DAL.Datos
             }
         }
     }
-
 }

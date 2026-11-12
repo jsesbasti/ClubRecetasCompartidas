@@ -35,7 +35,27 @@ namespace DAL.Datos
                 throw;
             }
         }
+        public static async Task<int> BuscarNombreAsync(string nombre)
+        {
+            try
+            {
+                await using var db = ConexionEf.CrearContexto();
+                return await db.Electrodomestico
+                    .Where(x => EF.Functions.Collate(x.Nombre, "Modern_Spanish_CI_AI") == nombre)
+                    .Select(x => x.IdElectrodomestico)
+                    .FirstOrDefaultAsync();
 
+                // return await  db.Electrodomestico.FirstOrDefaultAsync(x =>
+                //    EF.Functions.Collate(x.Nombre, "Modern_Spanish_CI_AI") == nombre)
+                //  ?? throw new InvalidOperationException("Electrodoméstico no encontrado");
+            }
+
+            catch (Exception e)
+            {
+                Debug.WriteLine(e.InnerException?.Message);
+                throw;
+            }
+        }
         public static async Task<int> CrearAsync(Electrodomestico e)
         {
             try
