@@ -48,6 +48,26 @@ namespace DAL.Services
             return await UsuarioDato.ModificarAsync(id, dto);
         }
 
+        public static async Task<int> CrearFavoritoAsync(int idUsuario, int idReceta)
+        {
+            Validar.Id(idUsuario);
+            Validar.Id(idReceta);
+            return await UsuarioDato.CrearFavoritoAsync(idUsuario, idReceta);
+        }
+
+        public static async Task<bool> BorrarFavoritoAsync(int idUsuario, int idReceta)
+        {
+            Validar.Id(idUsuario);
+            Validar.Id(idReceta);
+            return await UsuarioDato.BorrarFavoritoAsync(idUsuario, idReceta);
+        }
+
+        public static async Task<List<Receta>> ListarFavoritosAsync(int idUsuario)
+        {
+            Validar.Id(idUsuario);
+            return await UsuarioDato.ListarFavoritosAsync(idUsuario);
+        }
+
         private static void ValidarUsuario(Usuario u)
         {
             Validar.Texto(u.NickName, 20, true);
