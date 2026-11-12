@@ -64,7 +64,7 @@ namespace DAL.Services
             Validar.Positivo(r.NumeroComensales, "El número de comensales");
             Validar.Positivo(r.TiempoElaboracion, "El tiempo de elaboración");
             Validar.Id(r.FkDificultad);
-            if (r.FkUsuario is not null) Validar.Id(r.FkUsuario.Value);
+            Validar.Id(r.FkUsuario);
             Validar.LineasIngrediente(r.RecetaIngrediente
                 .Select(ri => new LineaIngredienteDto(ri.FkIngrediente, ri.FkUnidad, ri.Cantidad)));
             Validar.Ids(r.RecetaElectrodomestico.Select(re => re.FkElectrodomestico), "electrodoméstico");
