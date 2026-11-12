@@ -2,6 +2,7 @@ using System.Globalization;
 using DAL.DTOs;
 using DAL.Services;
 using DAL.Models;
+using System.Diagnostics;
 
 namespace DAL;
 
@@ -34,8 +35,8 @@ static class Program
             }
             catch (Exception e)
             {
-                // Los errores de EF traen el motivo real en InnerException
-                Console.WriteLine(e.InnerException is null ? e.Message : $"{e.Message} ({e.InnerException.Message})");
+                Console.WriteLine("Error.");
+                Debug.WriteLine(e.InnerException is null ? e.Message : $"{e.Message} ({e.InnerException.Message})");
             }
         }
     }
