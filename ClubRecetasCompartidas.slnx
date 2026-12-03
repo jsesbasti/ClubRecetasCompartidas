@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="ClubRecetasCompartidas/ClubRecetasCompartidas.csproj" Id="d63f7030-ca46-4ef4-942b-7fd582216855" />
   <Project Path="DAL/DAL.csproj" />
 </Solution>
