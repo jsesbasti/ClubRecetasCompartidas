@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace ClubRecetasCompartidas.Dal.Models;
 
-public partial class RecetaTipoComidum
+public partial class RecetaTipoComida
 {
     public int IdRecetaTipoComida { get; set; }
 
@@ -13,7 +13,7 @@ public partial class RecetaTipoComidum
 
     public int FkTipoComida { get; set; }
 
-    public virtual Recetum FkRecetaNavigation { get; set; }
+    public virtual Receta FkRecetaNavigation { get; set; }
 
-    public virtual TipoComidum FkTipoComidaNavigation { get; set; }
+    public virtual TipoComida FkTipoComidaNavigation { get; set; }
 }

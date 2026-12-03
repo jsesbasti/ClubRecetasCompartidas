@@ -11,5 +11,5 @@ public partial class Dificultad
 
     public string Nombre { get; set; }
 
-    public virtual ICollection<Recetum> Receta { get; set; } = new List<Recetum>();
+    public virtual ICollection<Receta> Receta { get; set; } = new List<Receta>();
 }

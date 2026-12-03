@@ -11,5 +11,5 @@ public partial class Electrodomestico
 
     public string Nombre { get; set; }
 
-    public virtual ICollection<RecetaElectrodomestico> RecetaElectrodomesticos { get; set; } = new List<RecetaElectrodomestico>();
+    public virtual ICollection<RecetaElectrodomestico> RecetaElectrodomestico { get; set; } = new List<RecetaElectrodomestico>();
 }

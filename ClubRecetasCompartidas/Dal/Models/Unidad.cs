@@ -11,5 +11,5 @@ public partial class Unidad
 
     public string Nombre { get; set; }
 
-    public virtual ICollection<RecetaIngrediente> RecetaIngredientes { get; set; } = new List<RecetaIngrediente>();
+    public virtual ICollection<RecetaIngrediente> RecetaIngrediente { get; set; } = new List<RecetaIngrediente>();
 }

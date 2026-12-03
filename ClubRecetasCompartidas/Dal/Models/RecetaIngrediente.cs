@@ -19,7 +19,7 @@ public partial class RecetaIngrediente
 
     public virtual Ingrediente FkIngredienteNavigation { get; set; }
 
-    public virtual Recetum FkRecetaNavigation { get; set; }
+    public virtual Receta FkRecetaNavigation { get; set; }
 
     public virtual Unidad FkUnidadNavigation { get; set; }
 }

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace ClubRecetasCompartidas.Dal.Models;
 
-public partial class Recetum
+public partial class Receta
 {
     public int IdReceta { get; set; }
 
@@ -29,13 +29,13 @@ public partial class Recetum
 
     public virtual Usuario FkUsuarioNavigation { get; set; }
 
-    public virtual ICollection<Foto> Fotos { get; set; } = new List<Foto>();
+    public virtual ICollection<Foto> Foto { get; set; } = new List<Foto>();
 
-    public virtual ICollection<RecetaElectrodomestico> RecetaElectrodomesticos { get; set; } = new List<RecetaElectrodomestico>();
+    public virtual ICollection<RecetaElectrodomestico> RecetaElectrodomestico { get; set; } = new List<RecetaElectrodomestico>();
 
-    public virtual ICollection<RecetaIngrediente> RecetaIngredientes { get; set; } = new List<RecetaIngrediente>();
+    public virtual ICollection<RecetaIngrediente> RecetaIngrediente { get; set; } = new List<RecetaIngrediente>();
 
-    public virtual ICollection<RecetaTipoComidum> RecetaTipoComida { get; set; } = new List<RecetaTipoComidum>();
+    public virtual ICollection<RecetaTipoComida> RecetaTipoComida { get; set; } = new List<RecetaTipoComida>();
 
-    public virtual ICollection<UsuarioFavorito> UsuarioFavoritos { get; set; } = new List<UsuarioFavorito>();
+    public virtual ICollection<UsuarioFavorito> UsuarioFavorito { get; set; } = new List<UsuarioFavorito>();
 }

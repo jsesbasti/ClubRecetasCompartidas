@@ -15,5 +15,5 @@ public partial class RecetaElectrodomestico
 
     public virtual Electrodomestico FkElectrodomesticoNavigation { get; set; }
 
-    public virtual Recetum FkRecetaNavigation { get; set; }
+    public virtual Receta FkRecetaNavigation { get; set; }
 }
