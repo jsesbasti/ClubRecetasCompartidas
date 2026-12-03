@@ -90,10 +90,7 @@ namespace ClubRecetasCompartidas.Controllers
             }
         }
 
-        public ActionResult SignUp()
-        {
-            return View();
-        }
+
 
     }
 }
