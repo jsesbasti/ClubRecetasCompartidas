@@ -13,7 +13,7 @@ public partial class UsuarioFavorito
 
     public int FkReceta { get; set; }
 
-    public virtual Recetum FkRecetaNavigation { get; set; }
+    public virtual Receta FkRecetaNavigation { get; set; }
 
     public virtual Usuario FkUsuarioNavigation { get; set; }
 }

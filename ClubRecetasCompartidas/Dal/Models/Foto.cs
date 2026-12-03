@@ -15,5 +15,5 @@ public partial class Foto
 
     public byte[] Imagen { get; set; }
 
-    public virtual Recetum FkRecetaNavigation { get; set; }
+    public virtual Receta FkRecetaNavigation { get; set; }
 }

@@ -5,11 +5,11 @@ using System.Collections.Generic;
 
 namespace ClubRecetasCompartidas.Dal.Models;
 
-public partial class Pai
+public partial class TipoComida
 {
-    public int IdPais { get; set; }
+    public int IdtipoComida { get; set; }
 
     public string Nombre { get; set; }
 
-    public virtual ICollection<Usuario> Usuarios { get; set; } = new List<Usuario>();
+    public virtual ICollection<RecetaTipoComida> RecetaTipoComida { get; set; } = new List<RecetaTipoComida>();
 }

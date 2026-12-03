@@ -27,11 +27,11 @@ public partial class Usuario
 
     public int FkPais { get; set; }
 
-    public virtual Pai FkPaisNavigation { get; set; }
+    public virtual Pais FkPaisNavigation { get; set; }
 
     public virtual TipoUsuario FkTipoUsuarioNavigation { get; set; }
 
-    public virtual ICollection<Recetum> Receta { get; set; } = new List<Recetum>();
+    public virtual ICollection<Receta> Receta { get; set; } = new List<Receta>();
 
-    public virtual ICollection<UsuarioFavorito> UsuarioFavoritos { get; set; } = new List<UsuarioFavorito>();
+    public virtual ICollection<UsuarioFavorito> UsuarioFavorito { get; set; } = new List<UsuarioFavorito>();
 }
