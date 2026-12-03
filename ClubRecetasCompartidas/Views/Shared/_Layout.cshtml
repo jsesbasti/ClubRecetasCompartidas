@@ -26,6 +26,23 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
+                        @if (Context.Session.GetString("UserName") != null)
+                        {
+                            <!-- Si HAY sesión iniciada: muestra el nombre y el botón de Salir -->
+                            <li class="nav-item d-flex align-items-center me-2">
+                                <span class="navbar-text text-dark">Hola, @Context.Session.GetString("UserName")</span>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-outline-danger" asp-controller="Authentication" asp-action="Logout">Salir de sesión</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <!-- Si NO hay sesión: muestra el botón de Registrarse / Entrar -->
+                            <li class="nav-item">
+                                <a class="btn btn-primary" asp-controller="Autentication" asp-action="SignUp">Registrarse</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>

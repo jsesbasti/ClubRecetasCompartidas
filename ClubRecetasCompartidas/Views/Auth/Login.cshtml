@@ -1,0 +1,60 @@
+﻿@model ClubRecetasCompartidas.Models.UsuarioViewModel
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+       <div class="modal-content" style="background-color: aquamarine;">
+
+            <div class="modal-body">
+              <form asp-action="Register" method="post" asp-antiforgery="true">
+                <h2>Login</h2>
+         
+                @{
+                    var successMessage = TempData["Success"] as string;
+                    var errorMessage = TempData["Error"] as string;
+                }
+                @if (!string.IsNullOrEmpty(successMessage))
+                {
+                    <div class="alert alert-success" role="alert">
+                        @successMessage
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-danger" role="alert">
+                        @errorMessage
+                    </div>
+                }
+                <div class="form-group">
+                    <label asp-for="NickName" name="NickName" class="control-label"></label>
+                    <input asp-for="NickName" name="NickName" class="form-control" />
+                    <span asp-validation-for="NickName" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Password" name="Password" class="control-label"></label>
+                    <input asp-for="Password" name="Password" class="form-control" type="password" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" value="Register" class="btn btn-primary">Entrar</button>
+                    <a asp-action="Index" asp-controller="Home" class="btn btn-secondary">Cancelar</a>
+                </div>
+                <div class="form-group">
+                    No tienes una cuenta? <a asp-action="SingUp" asp-controller="Authentication">Regístrate</a>
+                </div>
+               </form>
+            </div>
+          </div>
+        </div>
+    </div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var myModal = new bootstrap.Modal(document.getElementById('loginModal'));
+            myModal.show();
+        });
+    </script>
+}
+
