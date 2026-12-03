@@ -12,6 +12,7 @@ public partial class Usuario
 
     public string NickName { get; set; }
 
+    // El campo Password será eliminado en el futuro. Está para pruebas de Philippe
     public string Password { get; set; }
 
     public string PasswordHash { get; set; }
