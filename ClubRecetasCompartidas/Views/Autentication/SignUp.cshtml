@@ -39,10 +39,7 @@
                     <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
                 </div>
 
-                <div class="form-group">
-                    <button type="submit" value="Crear" class="btn btn-primary">Entrar</button>
-                    <a asp-action="Index" asp-controller="Home" class="btn btn-secondary">Cancelar</a>
-                </div>
+                
                     <div class="form-group">
                         <label asp-for="Email" name="Email" class="control-label"></label>
                         <input asp-for="Email" name="Email" class="form-control" />
@@ -53,8 +50,12 @@
                         <input asp-for="Pais" name="Pais" class="form-control" />
                         <span asp-validation-for="Pais" class="text-danger"></span>
                     </div>
+                    <div class="form-group">
+                        <button type="submit" value="Crear" class="btn btn-primary">Crear Cuenta</button>
+                        <a asp-action="Index" asp-controller="Home" class="btn btn-secondary">Cancelar</a>
+                    </div>
                 <div class="form-group">
-                    Ya tienes una cuenta? <a asp-action="Login" asp-controller="Authentication">Inicia sesión</a>
+                    Ya tienes una cuenta? <a asp-action="Login" asp-controller="Autentication">Inicia sesión</a>
                 </div>
             </form>
            </div>

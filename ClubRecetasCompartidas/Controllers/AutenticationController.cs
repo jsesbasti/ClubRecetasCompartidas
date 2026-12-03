@@ -10,7 +10,14 @@ namespace ClubRecetasCompartidas.Controllers
         {
             return View();
         }
-
+        public ActionResult Login()
+        {
+            return View();
+        }
+        public ActionResult SignUp()
+        {
+            return View();
+        }
         // GET: AutenticationController/Details/5
         public ActionResult Details(int id)
         {
