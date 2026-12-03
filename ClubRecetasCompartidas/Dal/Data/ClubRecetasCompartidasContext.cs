@@ -140,7 +140,6 @@ public partial class ClubRecetasCompartidasContext : DbContext
 
             entity.HasOne(d => d.FkRecetaNavigation).WithMany(p => p.RecetaElectrodomestico)
                 .HasForeignKey(d => d.FkReceta)
-                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_RecetaElectrodomestico_Receta");
         });
 
@@ -235,6 +234,8 @@ public partial class ClubRecetasCompartidasContext : DbContext
                 .IsRequired()
                 .HasMaxLength(100)
                 .IsUnicode(false);
+            entity.Property(e => e.PasswordHash).IsRequired();
+            entity.Property(e => e.PasswordSalt).IsRequired();
 
             entity.HasOne(d => d.FkPaisNavigation).WithMany(p => p.Usuario)
                 .HasForeignKey(d => d.FkPais)
