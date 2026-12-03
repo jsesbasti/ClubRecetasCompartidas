@@ -1,7 +1,7 @@
 using Context = ClubRecetasCompartidas.Dal.Data.ClubRecetasCompartidasContext;
-using ClubRecetasCompartidas.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using ClubRecetasCompartidas.Models;
 
 //Controlador para eventos en la pagina.
 
@@ -11,9 +11,14 @@ namespace ClubRecetasCompartidas.Controllers
     {
         private readonly Context _db;
         public HomeController(Context db) => _db = db;
-        public IActionResult Index()
+        public async Task<IActionResult> Index([FromQuery] FiltrosRecetasViewModel f)
         {
+            var recetas = await BuscarRecetaAsync(f);
             return View();
+        }
+
+        public async Task<ListadoRecetasViewModel> BuscarRecetas(FiltrosRecetasViewModel f) {
+
         }
 
         public IActionResult Privacy()
