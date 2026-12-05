@@ -6,3 +6,22 @@
     <h1 class="display-4">Welcome</h1>
     <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
 </div>
+@model IEnumerable<ClubRecetasCompartidas.Dal.Models.Receta>
+
+ @if (Model == null || !Model.Any())
+{
+    <div style="text-align: center; padding: 50px; color: #666; border: 2px dashed #ccc; border-radius: 8px; margin-top: 20px;">
+        <h3>🍽️ Todavía no hay recetas publicadas</h3>
+        <p>Vuelve más tarde o sé el primero en subir una receta.</p>
+    </div>
+}
+else
+{
+    <div class="grid-recetas">
+        @foreach (var receta in Model)
+        {
+            <partial name="_TarjetaReceta" model="receta" />
+        }
+    </div>
+}
+
