@@ -21,15 +21,16 @@ namespace ClubRecetasCompartidas.Models
 
         public List<string> ListTipoComida { get; set; } = new List<string>();
 
-        public static TarjetaRecetaViewModel FromReceta(Receta r) => new TarjetaRecetaViewModel()
-        {
-            IdReceta = r.IdReceta,
-            Nombre = r.Nombre,
-            TiempoElaboracion = r.TiempoElaboracion,
-            Creador = r.FkUsuarioNavigation.NickName,
-            NombreDificultad = r.FkDificultadNavigation.Nombre,
-            FotoPrincipal = r.Foto.FirstOrDefault()?.Imagen
-        };
+        public static TarjetaRecetaViewModel FromReceta(Receta r) =>
+            new TarjetaRecetaViewModel()
+            {
+                IdReceta = r.IdReceta,
+                Nombre = r.Nombre,
+                TiempoElaboracion = r.TiempoElaboracion,
+                Creador = r.FkUsuarioNavigation.NickName,
+                NombreDificultad = r.FkDificultadNavigation.Nombre,
+                FotoPrincipal = r.Foto.FirstOrDefault()?.Imagen,
+            };
 
         // necesito solo la primera foto de la receta, no todas, para mostrarla en la tarjeta de la receta
         //no se como ponerlo
