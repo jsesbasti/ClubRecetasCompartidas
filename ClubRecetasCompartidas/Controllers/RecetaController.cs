@@ -98,6 +98,12 @@ namespace ClubRecetasCompartidas.Controllers
             return View(receta);
         }
 
+        // GET: RecetaController
+        public ActionResult Index()
+        {
+            return View();
+        }
+
         // GET: RecetaController/Details/5
         public ActionResult Details(int id)
         {
@@ -117,7 +123,7 @@ namespace ClubRecetasCompartidas.Controllers
         {
             try
             {
-                return RedirectToAction();
+                return RedirectToAction(nameof(Index));
             }
             catch
             {
