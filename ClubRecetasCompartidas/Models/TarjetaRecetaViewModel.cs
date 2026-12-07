@@ -2,7 +2,7 @@
 
 namespace ClubRecetasCompartidas.Models
 {
-    public class ListadoViewModel
+    public class TarjetaRecetaViewModel
     {
         public int IdReceta { get; set; }
 
@@ -21,6 +21,15 @@ namespace ClubRecetasCompartidas.Models
 
         public virtual ICollection<RecetaTipoComida> RecetaTipoComida { get; set; } = new List<RecetaTipoComida>();
 
-        public virtual ICollection<UsuarioFavorito> UsuarioFavorito { get; set; } = new List<UsuarioFavorito>();
+        public static TarjetaRecetaViewModel FromReceta(Receta a) => new()
+        {
+            IdReceta = a.IdReceta,
+            Nombre = a.Nombre,
+            TiempoElaboracion = a.TiempoElaboracion,
+            FkUsuario = a.FkUsuario,
+            NombreDificultad = a.FkDificultadNavigation.Nombre,
+            EsFavorita = a.UsuarioFavorito.Any()
+        };
     }
 }
+

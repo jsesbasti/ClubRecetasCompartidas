@@ -6,9 +6,9 @@
     <h1 class="display-4">Welcome</h1>
     <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
 </div>
-@model IEnumerable<ClubRecetasCompartidas.Models.ListadoViewModel>
+@model IEnumerable<ClubRecetasCompartidas.Models.TarjetaRecetaViewModel>
 
- @if (Model == null || !Model.Any())
+ @if (Model == null || Model.Count()==0)
 {
     <div style="text-align: center; padding: 50px; color: #666; border: 2px dashed #ccc; border-radius: 8px; margin-top: 20px;">
         <h3>🍽️ Todavía no hay recetas publicadas</h3>

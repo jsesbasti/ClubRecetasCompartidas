@@ -94,13 +94,66 @@ namespace ClubRecetasCompartidas.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ModificarReceta(Receta receta)
+        public async  Task<IActionResult> ModificarReceta(Receta receta)
         {
         //si se puede modificar rellenar el tempdata  sucess con ok
         //y si no rellenar el tempdata error con error, si podemos saber el porque,se especifica
              return View(receta);
            
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EliminarReceta(int id)
+        {
+            var receta = await _db.Receta.FindAsync(id);
+            if (receta == null)
+            {
+                return NotFound();
+            }
+            _db.Receta.Remove(receta);
+            await _db.SaveChangesAsync();
+            TempData["Success"] = "Receta eliminada correctamente.";
+            return RedirectToAction("Index", "Home");
+        }
+        public async Task<IActionResult> ResumenReceta()
+        { //si el usuario esta logueado y s un creador,
+          //mostrarle un resumen de sus recetas, con la posibilidad de modificar o eliminar
+          //si es administrador, mostrar resumen de las recetas de todos los usuarios
+          //que aun no estan aceptadas, con la posibilidad de modificar o eliminar
+            var usuario = await _db.Usuario.FirstOrDefaultAsync(u => u.NickName == HttpContext.Session.GetString("UserName"));
+            if (usuario.FkTipoUsuario== 2) 
+            {
+               
+                var resumenRecetas = await _db.Receta
+                      .Where(r => r.FkUsuario == usuario.IdUsuario && r.EstaAceptada == false )
+                        .Select(r => new ResumenRecetaViewModel
+                        {
+                            IdReceta = r.IdReceta,
+                            Nombre = r.Nombre
+                        })
+                        .ToListAsync();
+                return View(resumenRecetas);
+
+            }
+            else if (usuario.FkTipoUsuario == 1)
+            {
+                var resumenRecetas = await _db.Receta
+                      .Where(r => r.EstaAceptada == false)
+                        .Select(r => new ResumenRecetaViewModel
+                        {
+                            IdReceta = r.IdReceta,
+                            Nombre = r.Nombre
+                        })
+                        .ToListAsync();
+                return View(resumenRecetas);
+            }
+            else
+            {
+                TempData["Error"] = "No tienes permisos para ver este resumen.";
+                return RedirectToAction("Index", "Home");
+            }
+        }
+
         // GET: RecetaController
         public ActionResult Index()
         {
