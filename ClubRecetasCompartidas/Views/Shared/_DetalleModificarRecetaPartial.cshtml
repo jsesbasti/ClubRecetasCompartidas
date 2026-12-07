@@ -1,0 +1,116 @@
+﻿@model ClubRecetasCompartidas.Dal.Models.Receta
+@* partial para editar la receta para el editor o admin puede ser 
+    tengo que cambiar los label con cajas de texto,ya lo se*@
+@if (Model != null)
+{
+    <div class="detalle-receta">
+        <!-- 1. Cabecera: Título, autor y fecha -->
+        <div class="detalle-cabecera">
+            <h1>@Model.Nombre</h1>
+            <p class="text-muted">
+                Publicada el @Model.FechaCreacion.ToString("dd/MM/yyyy")
+                @if (Model.FkUsuarioNavigation != null)
+                {
+                    <span>por <strong>@Model.FkUsuarioNavigation.Nombre</strong></span>
+                }
+            </p>
+        </div>
+
+        <!-- 2. Datos básicos (Comensales, Tiempo y Dificultad) -->
+        <div class="detalle-resumen" style="display: flex; gap: 20px; margin: 15px 0; padding: 12px; background: #f8f9fa; border-radius: 6px;">
+            <span>👥 <strong>Comensales:</strong> @Model.NumeroComensales</span>
+            <span>⏱️ <strong>Tiempo:</strong> @Model.TiempoElaboracion min</span>
+            <span>📊 <strong>Dificultad:</strong> @(Model.FkDificultadNavigation?.Nombre ?? $"Nivel {Model.FkDificultad}")</span>
+        </div>
+
+        <!-- 3. Lista de Fotos (ICollection<Foto>) -->
+        <div class="tarjeta-imagen-contenedor">
+
+            @{
+                if (Model.Foto != null)
+                    var firstFoto = Model.Foto.FirstOrDefault();
+                if (firstFoto != null && firstFoto.Imagen != null && firstFoto.Imagen.Length > 0)
+                {
+                    var base64 = Convert.ToBase64String(firstFoto);
+                    var imgSrc = $"data:image/jpeg;base64,{base64}";
+                    <img src="@imgSrc" alt="@Model.Nombre" class="tarjeta-imagen" />
+                }
+
+                else
+                {
+                    <div class="tarjeta-sin-imagen">
+                        <span>Sin imagen</span>
+                    </div>
+                }
+            }
+        </div>
+
+        <!-- 4. Listas: Ingredientes, Electrodomésticos y Tipos de Comida -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 20px;">
+
+            <!-- Ingredientes (ICollection<RecetaIngrediente>) -->
+            <div>
+                <h4>🥕 Ingredientes</h4>
+                @if (Model.RecetaIngrediente != null && Model.RecetaIngrediente.Any())
+                {
+                    <ul>
+                        @foreach (var item in Model.RecetaIngrediente)
+                        {
+                            <!--  Ajusta Cantidad / Unidad / FkIngredienteNavigation.Nombre según tus clases -->
+                            <li>@item.Cantidad @item.FkUnidadNavigation?.Nombre de @item.FkIngredienteNavigation?.Nombre</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p>No se han especificado ingredientes.</p>
+                }
+            </div>
+
+            <!-- Electrodomésticos (ICollection<RecetaElectrodomestico>) -->
+            <div>
+                <h4>🍳 Electrodomésticos</h4>
+                @if (Model.RecetaElectrodomestico != null && Model.RecetaElectrodomestico.Any())
+                {
+                    <ul>
+                        @foreach (var item in Model.RecetaElectrodomestico)
+                        {
+                            <li>@item.FkElectrodomesticoNavigation?.Nombre</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p>No requiere electrodomésticos especiales.</p>
+                }
+            </div>
+
+            <!-- Tipos de Comida (ICollection<RecetaTipoComida>) -->
+            <div>
+                <h4>🍽️ Categorías</h4>
+                @if (Model.RecetaTipoComida != null && Model.RecetaTipoComida.Any())
+                {
+                    <ul>
+                        @foreach (var item in Model.RecetaTipoComida)
+                        {
+                            <li>@item.FkTipoComidaNavigation?.Nombre</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p>Sin categoría asignada.</p>
+                }
+            </div>
+        </div>
+
+        <!-- 5. Pasos de Elaboración -->
+        <div class="detalle-elaboracion">
+            <h4>👨‍🍳 Elaboración</h4>
+            <p style="white-space: pre-line;">@Model.Elaboracion</p>
+        </div>
+    </div>
+}
+
+
+
