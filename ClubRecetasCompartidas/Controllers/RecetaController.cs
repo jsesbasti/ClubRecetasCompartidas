@@ -29,10 +29,17 @@ namespace ClubRecetasCompartidas.Controllers
         }
         public async Task<IActionResult> ListadoFavorito()
         {
-            ListadoViewModel listadoFavorito = new ListadoViewModel();
-            //listadoFavorito = await _db.Receta.Where(r => r.EsFavorita).ToListAsync();
-            //listado de recetas favoritas de usuario logueado ACEPTADAS
-            return View(listadoFavorito);
+            if (Context.Session.GetString("UserName") != null)
+            {
+                ListadoViewModel listadoFavorito = new ListadoViewModel();
+                //listadoFavorito = await _db.Receta.Where(r => r.EsFavorita).ToListAsync();
+                //listado de recetas favoritas de usuario logueado ACEPTADAS
+                return View(listadoFavorito);
+            }
+            else {
+                TempData["sucess"] = "Tienes que loginearte para ver tus favoritos";
+                return RedirectToAction("Login","Autentication");
+            }
         }
 
         public async Task<IActionResult> DetalleReceta(int id)
@@ -57,6 +64,40 @@ namespace ClubRecetasCompartidas.Controllers
                 return NotFound();
             }
             return View(receta);
+        }
+
+        public async Task<IActionResult> ModificarReceta(int id)
+        {
+
+            //conectar a la base de datos y buscar la receta por id 
+            //esta hecho por encima, REPASAR
+            var receta = await _db.Receta
+    .Include(r => r.FkUsuarioNavigation)
+    .Include(r => r.FkDificultadNavigation)
+    .Include(r => r.Foto)
+    .Include(r => r.RecetaIngrediente)
+        .ThenInclude(ri => ri.FkIngredienteNavigation)
+    .Include(r => r.RecetaElectrodomestico)
+        .ThenInclude(re => re.FkElectrodomesticoNavigation)
+    .Include(r => r.RecetaTipoComida)
+        .ThenInclude(rt => rt.FkTipoComidaNavigation)
+    .FirstOrDefaultAsync(r => r.IdReceta == id);
+
+            if (receta == null)
+            {
+                return NotFound();
+            }
+            return View(receta);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ModificarReceta(Receta receta)
+        {
+        //si se puede modificar rellenar el tempdata  sucess con ok
+        //y si no rellenar el tempdata error con error, si podemos saber el porque,se especifica
+             return View(receta);
+           
         }
         // GET: RecetaController
         public ActionResult Index()

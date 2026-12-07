@@ -3,7 +3,8 @@
 @if (Model != null)
 {
     <div class="detalle-receta">
-        <!-- 1. Cabecera: Título, autor y fecha -->
+        <!-- 1. Visualizar toda la receta en una ficha
+        -->
         <div class="detalle-cabecera">
             <h1>@Model.Nombre</h1>
             <p class="text-muted">
@@ -56,7 +57,7 @@
                     <ul>
                         @foreach (var item in Model.RecetaIngrediente)
                         {
-                            <!-- ⚠️ Ajusta Cantidad / Unidad / FkIngredienteNavigation.Nombre según tus clases -->
+                            <!--  Ajusta Cantidad / Unidad / FkIngredienteNavigation.Nombre según tus clases -->
                             <li>@item.Cantidad @item.FkUnidadNavigation?.Nombre de @item.FkIngredienteNavigation?.Nombre</li>
                         }
                     </ul>
