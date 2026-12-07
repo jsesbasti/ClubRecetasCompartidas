@@ -2,6 +2,7 @@ using DAL.Datos;
 using Microsoft.EntityFrameworkCore;
 
 namespace DAL;
+
 public static class ConexionEf
 {
     public static ClubRecetasCompartidasContext CrearContexto()
