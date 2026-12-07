@@ -79,11 +79,14 @@ namespace ClubRecetasCompartidas.Controllers
             query = query.Include(r => r.FkUsuarioNavigation);
             query = query.Include(r => r.FkDificultadNavigation);
             query = query.Include(r => r.Foto);
-            query = query.Include(r => r.RecetaIngrediente)
+            query = query
+                .Include(r => r.RecetaIngrediente)
                     .ThenInclude(ri => ri.FkIngredienteNavigation);
-            query = query.Include(r => r.RecetaElectrodomestico)
+            query = query
+                .Include(r => r.RecetaElectrodomestico)
                     .ThenInclude(re => re.FkElectrodomesticoNavigation);
-            query = query.Include(r => r.RecetaTipoComida)
+            query = query
+                .Include(r => r.RecetaTipoComida)
                     .ThenInclude(rt => rt.FkTipoComidaNavigation);
             var receta = await query.FirstOrDefaultAsync(r => r.IdReceta == id);
             return (receta);
