@@ -20,7 +20,7 @@ namespace ClubRecetasCompartidas.Controllers
         }
         public async Task<IActionResult> Index()
         {
-            var username = HttpContext.Session.GetString("Usuario");
+            var username = HttpContext.Session.GetString("UserName");
             Usuario? user = null;
             try
             {

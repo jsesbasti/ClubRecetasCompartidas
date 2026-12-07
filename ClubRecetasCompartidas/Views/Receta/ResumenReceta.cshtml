@@ -7,4 +7,10 @@
 
 </div>
 @model IEnumerable<ClubRecetasCompartidas.Models.ResumenRecetaViewModel>
+<div>
+    @foreach (var receta in Model)
+    {
+        <partial name="_TarjetaRecetaPartial" model="receta" />
+    }
+</div>
 

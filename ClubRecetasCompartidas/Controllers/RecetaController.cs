@@ -15,11 +15,37 @@ namespace ClubRecetasCompartidas.Controllers
         public RecetaController(Context db) => _db = db;
         public async Task<IActionResult> CambiarFavorito(int id, string returnUrl)
         {
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserName")))
+            {
+                TempData["Error"] = "Debes iniciar sesión para marcar una receta como favorita.";
+                return RedirectToAction("Login", "Autentication");
+            }
+            Usuario? user = null;
             var receta = await _db.Receta.FindAsync(id);
             if (receta != null)
             {
-                //receta.EsFavorita = !receta.EsFavorita;
-                await _db.SaveChangesAsync();
+                 user = await _db.Usuario.Where(u => u.NickName == HttpContext.Session.GetString("UserName")).FirstOrDefaultAsync();
+
+                if (user != null)
+                {
+                    var favor = await _db.UsuarioFavorito
+                        .FirstOrDefaultAsync(f => f.FkUsuario == user.IdUsuario && f.FkReceta == receta.IdReceta);
+                    if (favor != null)
+                    {
+                        _db.UsuarioFavorito.Remove(favor);
+                    }
+                    else
+                    {
+                        var nuevoFavorito = new UsuarioFavorito
+                        {
+                            FkUsuario = user.IdUsuario,
+                            FkReceta = receta.IdReceta
+                        };
+                        _db.UsuarioFavorito.Add(nuevoFavorito);
+                    }
+                    //receta.EsFavorita = !receta.EsFavorita;
+                    await _db.SaveChangesAsync();
+                }
             }
 
             // Te devuelve exactamente a la vista/controlador desde donde hiciste clic

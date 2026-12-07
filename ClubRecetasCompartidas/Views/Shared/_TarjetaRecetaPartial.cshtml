@@ -2,8 +2,8 @@
 
 @if (Model != null)
 {
-    <div class="tarjeta-receta">
         <div class="tarjeta-receta">
+            
             <!-- Cabecera: Título a la izquierda + Corazón a la derecha -->
             <div class="tarjeta-cabecera">
                 <h3 class="tarjeta-titulo">@(Model.Nombre ?? "Sin título")</h3>
@@ -29,15 +29,13 @@
                     }
                 </div>
             </div>
-
-     
             <div class="tarjeta-pie">
                 <span>⏱️ @Model.TiempoElaboracion min</span>
                 @* <span>📊 @(Model.NombreDificultad switch { 1 => "Fácil", 2 => "Media", 3 => "Difícil", _ => "Sin especificar" })</span> *@
                 <span>📊 @(Model.NombreDificultad)</span>
             </div>
-        </div>
-    </div>
+            
+            </div>
 }
 
    
