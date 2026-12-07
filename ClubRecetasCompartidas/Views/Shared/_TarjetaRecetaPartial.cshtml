@@ -1,0 +1,44 @@
+﻿@model ClubRecetasCompartidas.Models.TarjetaRecetaViewModel
+
+@if (Model != null)
+{
+    <div class="tarjeta-receta">
+        <div class="tarjeta-receta">
+            <!-- Cabecera: Título a la izquierda + Corazón a la derecha -->
+            <div class="tarjeta-cabecera">
+                <h3 class="tarjeta-titulo">@(Model.Nombre ?? "Sin título")</h3>
+                <a asp-controller="Receta"
+                   asp-action="CambiarFavorito"
+                   asp-route-id="@Model.IdReceta"
+                   asp-route-returnUrl="@Context.Request.Path"
+                   class="corazon-favorito @(Model.EsFavorita ? "activo" : "")"
+                   title="Añadir a favoritos">
+                    &#9829;
+                </a>
+            </div>
+            <div class="detalle-fotos-grid">
+                <div class="detalle-imagen-contenedor">
+                    @if (Model.FotoPrincipal != null && Model.FotoPrincipal.Length > 0)
+                    {
+                        var imgSrc = $"data:image/jpeg;base64,{Convert.ToBase64String(Model.FotoPrincipal)}";
+                        <img src="@imgSrc" alt="@Model.Nombre" class="detalle-imagen" />
+                    }
+                    else
+                    {
+                        <div class="detalle-sin-imagen"><span>Sin fotos disponibles</span></div>
+                    }
+                </div>
+            </div>
+
+     
+            <div class="tarjeta-pie">
+                <span>⏱️ @Model.TiempoElaboracion min</span>
+                @* <span>📊 @(Model.NombreDificultad switch { 1 => "Fácil", 2 => "Media", 3 => "Difícil", _ => "Sin especificar" })</span> *@
+                <span>📊 @(Model.NombreDificultad)</span>
+            </div>
+        </div>
+    </div>
+}
+
+   
+

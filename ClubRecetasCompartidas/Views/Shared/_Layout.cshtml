@@ -26,7 +26,12 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
-                        @if (Context.Session.GetString("UserName") != null)
+                        
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Receta" asp-action="ListadoFavorito">Favoritos</a>
+                            </li>
+                          
+                         @if (Context.Session.GetString("UserName") != null)
                         {
                             <!-- Si HAY sesión iniciada: muestra el nombre y el botón de Salir -->
                             <li class="nav-item d-flex align-items-center me-2">
