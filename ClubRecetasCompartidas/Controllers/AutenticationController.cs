@@ -15,11 +15,17 @@ namespace ClubRecetasCompartidas.Controllers
             return View();
         }
         //funcion get para validar usuario
-        public ActionResult Login()
+
+        public IActionResult Login(string? origen = null)
         {
+            if (origen == "favoritos")
+            {
+                TempData["Error"] = "Debes iniciar sesión para ver tus recetas favoritas.";
+            }
             return View();
         }
         //funcion get para crear usuario 
+       
         public ActionResult SignUp()
         {
             return View();

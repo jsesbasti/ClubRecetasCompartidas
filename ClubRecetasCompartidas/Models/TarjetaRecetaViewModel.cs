@@ -5,7 +5,6 @@ namespace ClubRecetasCompartidas.Models
 {
     public class TarjetaRecetaViewModel
     {
-<<<<<<<< HEAD:ClubRecetasCompartidas/Models/TarjetaRecetaViewModel.cs
         public int IdReceta { get; set; }
 
         public string Nombre { get; set; }
@@ -15,7 +14,6 @@ namespace ClubRecetasCompartidas.Models
         public string Creador { get; set; }
 
         public string NombreDificultad { get; set; }
-        public bool EsFavorita { get; set; }
 
         public bool EsFavorita { get; set; } = false;
 
