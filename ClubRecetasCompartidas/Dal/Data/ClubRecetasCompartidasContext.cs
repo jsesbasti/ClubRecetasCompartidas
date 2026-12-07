@@ -234,8 +234,6 @@ public partial class ClubRecetasCompartidasContext : DbContext
                 .IsRequired()
                 .HasMaxLength(100)
                 .IsUnicode(false);
-            entity.Property(e => e.PasswordHash).IsRequired();
-            entity.Property(e => e.PasswordSalt).IsRequired();
 
             entity.HasOne(d => d.FkPaisNavigation).WithMany(p => p.Usuario)
                 .HasForeignKey(d => d.FkPais)

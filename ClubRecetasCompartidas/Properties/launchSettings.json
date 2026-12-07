@@ -7,7 +7,11 @@
       "launchBrowser": true,
       "applicationUrl": "http://localhost:5045",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "SERVIDOR_SQL": "**BORRADO**",
+        "DATABASE_NOMBRE": "**BORRADO**",
+        "USUARIO_SQL": "**BORRADO**",
+        "CLAVE_SQL": "**BORRADO**"
       }
     },
     "https": {
@@ -16,14 +20,12 @@
       "launchBrowser": true,
       "applicationUrl": "https://localhost:7069;http://localhost:5045",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "SERVIDOR_SQL": "**BORRADO**",
+        "DATABASE_NOMBRE": "**BORRADO**",
+        "USUARIO_SQL": "**BORRADO**",
+        "CLAVE_SQL": "**BORRADO**"
       }
-    },
-    "environmentVariables": {
-      "SERVIDOR_SQL": "**BORRADO**",
-      "DATABASE_NOMBRE": "**BORRADO**",
-      "USUARIO_SQL": "**BORRADO**",
-      "CLAVE_SQL": "**BORRADO**"
     }
   }
 }
