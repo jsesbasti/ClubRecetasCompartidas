@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using ClubRecetasCompartidas.Models;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 
 namespace ClubRecetasCompartidas.Controllers
@@ -29,17 +30,18 @@ namespace ClubRecetasCompartidas.Controllers
         }
         public async Task<IActionResult> ListadoFavorito()
         {
-            if (Context.Session.GetString("UserName") != null)
-            {
-                ListadoViewModel listadoFavorito = new ListadoViewModel();
-                //listadoFavorito = await _db.Receta.Where(r => r.EsFavorita).ToListAsync();
-                //listado de recetas favoritas de usuario logueado ACEPTADAS
-                return View(listadoFavorito);
-            }
-            else {
-                TempData["sucess"] = "Tienes que loginearte para ver tus favoritos";
-                return RedirectToAction("Login","Autentication");
-            }
+            //    if (Context.Session.GetString("UserName") != null)
+            //    {
+            //        ListadoViewModel listadoFavorito = new ListadoViewModel();
+            //        //listadoFavorito = await _db.Receta.Where(r => r.EsFavorita).ToListAsync();
+            //        //listado de recetas favoritas de usuario logueado ACEPTADAS
+            //        return View(listadoFavorito);
+            //    }
+            //    else {
+            //        TempData["sucess"] = "Tienes que loginearte para ver tus favoritos";
+            //        return RedirectToAction("Login","Autentication");
+            //    }
+            return View();
         }
 
         public async Task<IActionResult> DetalleReceta(int id)
