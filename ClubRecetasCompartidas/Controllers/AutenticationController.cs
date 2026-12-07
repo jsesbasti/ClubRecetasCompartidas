@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using ClubRecetasCompartidas.Dal.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 // Este Controller servirá para hacer Login y para Registrar (SignUp) a los usuarios de la aplicación.
@@ -13,17 +14,29 @@ namespace ClubRecetasCompartidas.Controllers
         {
             return View();
         }
-
+        //funcion get para validar usuario
+        public ActionResult Login()
+        {
+            return View();
+        }
+        //funcion get para crear usuario 
+        public ActionResult SignUp()
+        {
+            return View();
+        }
         // GET: AutenticationController/Details/5
         public ActionResult Details(int id)
         {
             return View();
         }
 
-        // GET: AutenticationController/Create
-        public ActionResult Create()
+        // GET: AutenticationController/Perfil
+        //formulario que mueestra  todos los datos del usuario y los puede modificar 
+        public ActionResult PerfilUserCreate()
         {
-            return View();
+            var usu = new Usuario();
+           // buscar por la id del usuario registrado y enviar el usuario entero a la vista
+            return View(usu);
         }
 
         // POST: AutenticationController/Create
@@ -82,11 +95,5 @@ namespace ClubRecetasCompartidas.Controllers
                 return View();
             }
         }
-
-        public ActionResult SignUp()
-        {
-            return View();
-        }
-
     }
 }
