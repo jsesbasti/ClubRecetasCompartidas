@@ -15,6 +15,8 @@ namespace ClubRecetasCompartidas.Models
         public string NombreDificultad { get; set; }
         public bool EsFavorita { get; set; }
 
+       // necesito solo la primera foto de la receta, no todas, para mostrarla en la tarjeta de la receta
+       //no se como ponerlo
         public virtual ICollection<Foto> Foto { get; set; } = new List<Foto>();
 
         public virtual ICollection<RecetaTipoComida> RecetaTipoComida { get; set; } = new List<RecetaTipoComida>();
