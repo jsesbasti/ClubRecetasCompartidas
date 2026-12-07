@@ -23,4 +23,4 @@ jobs:
         run: dotnet tool restore
 
       - name: Comprobar formato (C# y CSHTML)
-        run: dotnet csharpier check .\ClubRecetasCompartidas
+        run: dotnet csharpier check ./ClubRecetasCompartidas
