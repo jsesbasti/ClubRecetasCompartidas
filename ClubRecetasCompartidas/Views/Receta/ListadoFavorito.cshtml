@@ -5,7 +5,7 @@
 <div class="text-center">
     <h1 class="display-4">Mis Recetas Favoritas</h1>
    </div>
-@model IEnumerable<ClubRecetasCompartidas.Models.ListadoViewModel>
+@model IEnumerable<ClubRecetasCompartidas.Models.TarjetaRecetaViewModel>
 
 @if (Model == null || !Model.Any())
 {
@@ -19,7 +19,7 @@ else
     <div class="grid-recetas">
         @foreach (var receta in Model)
         {
-            <partial name="_TarjetaReceta" model="receta" />
+            <partial name="_TarjetaRecetaPartial" model="receta" />
         }
     </div>
 }
