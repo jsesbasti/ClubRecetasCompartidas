@@ -27,7 +27,37 @@ namespace ClubRecetasCompartidas.Controllers
 
             return RedirectToAction("Index", "Home");
         }
+        public async Task<IActionResult> ListadoFavorito()
+        {
+            ListadoViewModel listadoFavorito = new ListadoViewModel();
+            //listadoFavorito = await _db.Receta.Where(r => r.EsFavorita).ToListAsync();
+            //listado de recetas favoritas de usuario logueado ACEPTADAS
+            return View(listadoFavorito);
+        }
 
+        public async Task<IActionResult> DetalleReceta(int id)
+
+        {
+            //conectar a la base de datos y buscar la receta por id Y ACEPTADA
+           //esta hecho por encima, REPASAR
+            var receta = await _db.Receta
+    .Include(r => r.FkUsuarioNavigation)
+    .Include(r => r.FkDificultadNavigation)
+    .Include(r => r.Foto)
+    .Include(r => r.RecetaIngrediente)
+        .ThenInclude(ri => ri.FkIngredienteNavigation)
+    .Include(r => r.RecetaElectrodomestico)
+        .ThenInclude(re => re.FkElectrodomesticoNavigation)
+    .Include(r => r.RecetaTipoComida)
+        .ThenInclude(rt => rt.FkTipoComidaNavigation)
+    .FirstOrDefaultAsync(r => r.IdReceta == id);
+
+            if (receta == null)
+            {
+                return NotFound();
+            }
+            return View(receta);
+        }
         // GET: RecetaController
         public ActionResult Index()
         {
