@@ -1,6 +1,8 @@
 using Context = ClubRecetasCompartidas.Dal.Data.ClubRecetasCompartidasContext;
+using ClubRecetasCompartidas.Dal.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 using ClubRecetasCompartidas.Models;
 
 //Controlador para eventos en la pagina.
@@ -11,19 +13,25 @@ namespace ClubRecetasCompartidas.Controllers
     {
         private readonly Context _db;
         public HomeController(Context db) => _db = db;
-        public async Task<IActionResult> Index([FromQuery] FiltrosRecetasViewModel f)
+        public async Task<IActionResult> Index()
         {
-            var recetas = await BuscarRecetaAsync(f);
-            return View();
+            try
+            {
+                var recetas = await _db.Receta.AsNoTracking().ToListAsync();
+                return View(recetas);
+            }
+            catch
+            {
+                // Si falla la BD o está vacía/bloqueada, devuelve lista vacía al instante
+                return View(new List<Receta>());
+            }
+            ;
         }
 
-        public async Task<ListadoRecetasViewModel> BuscarRecetas(FiltrosRecetasViewModel f) {
-
-        }
-
+        [HttpGet]
         public IActionResult Privacy()
         {
-            return View();
+           return View();
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
