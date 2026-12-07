@@ -1,35 +1,45 @@
-﻿using ClubRecetasCompartidas.Dal.Models;
+﻿#nullable disable
+using ClubRecetasCompartidas.Dal.Models;
 
 namespace ClubRecetasCompartidas.Models
 {
     public class TarjetaRecetaViewModel
     {
+<<<<<<<< HEAD:ClubRecetasCompartidas/Models/TarjetaRecetaViewModel.cs
         public int IdReceta { get; set; }
 
         public string Nombre { get; set; }
 
         public int TiempoElaboracion { get; set; }
 
-        public int FkUsuario { get; set; }
+        public string Creador { get; set; }
 
         public string NombreDificultad { get; set; }
         public bool EsFavorita { get; set; }
 
-       // necesito solo la primera foto de la receta, no todas, para mostrarla en la tarjeta de la receta
-       //no se como ponerlo
-        public virtual ICollection<Foto> Foto { get; set; } = new List<Foto>();
+        public bool EsFavorita { get; set; } = false;
 
-        public virtual ICollection<RecetaTipoComida> RecetaTipoComida { get; set; } = new List<RecetaTipoComida>();
+        public byte[] FotoPrincipal { get; set; } = null;
 
-        public static TarjetaRecetaViewModel FromReceta(Receta a) => new()
+        public List<string> ListTipoComida { get; set; } = new List<string>();
+
+        public static TarjetaRecetaViewModel FromReceta(Receta r) => new TarjetaRecetaViewModel()
         {
-            IdReceta = a.IdReceta,
-            Nombre = a.Nombre,
-            TiempoElaboracion = a.TiempoElaboracion,
-            FkUsuario = a.FkUsuario,
-            NombreDificultad = a.FkDificultadNavigation.Nombre,
-            EsFavorita = a.UsuarioFavorito.Any()
+            IdReceta = r.IdReceta,
+            Nombre = r.Nombre,
+            TiempoElaboracion = r.TiempoElaboracion,
+            Creador = r.FkUsuarioNavigation.NickName,
+            NombreDificultad = r.FkDificultadNavigation.Nombre,
+            FotoPrincipal = r.Foto.FirstOrDefault()?.Imagen
         };
+
+        // necesito solo la primera foto de la receta, no todas, para mostrarla en la tarjeta de la receta
+        //no se como ponerlo
+        //public virtual ICollection<Foto> Foto { get; set; } = new List<Foto>();
+
+        //public virtual ICollection<RecetaTipoComida> RecetaTipoComida { get; set; } = new List<RecetaTipoComida>();
+
+        //public virtual ICollection<UsuarioFavorito> UsuarioFavorito { get; set; } = new List<UsuarioFavorito>();
     }
 }
 

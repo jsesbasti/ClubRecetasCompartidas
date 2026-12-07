@@ -1,10 +1,15 @@
 using ClubRecetasCompartidas.Dal.Data;
 using Microsoft.EntityFrameworkCore;
+using System.Text.RegularExpressions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var conexion = builder.Configuration.GetConnectionString("Club")
+var conexionPlantilla = builder.Configuration.GetConnectionString("Club")
 ?? throw new InvalidOperationException("Falta cadena de conexión");
+
+// .NET no expande los ${VARIABLE} de appsettings.json: se sustituyen aquí por variables de entorno.
+var conexion = Regex.Replace(conexionPlantilla, @"\$\{(\w+)\}",
+    m => Environment.GetEnvironmentVariable(m.Groups[1].Value) ?? "");
 
 // Add services to the container.
 builder.Services.AddDbContext<ClubRecetasCompartidasContext>(op =>

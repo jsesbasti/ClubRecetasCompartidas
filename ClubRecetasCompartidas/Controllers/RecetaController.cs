@@ -50,16 +50,16 @@ namespace ClubRecetasCompartidas.Controllers
             //conectar a la base de datos y buscar la receta por id Y ACEPTADA
            //esta hecho por encima, REPASAR
             var receta = await _db.Receta
-    .Include(r => r.FkUsuarioNavigation)
-    .Include(r => r.FkDificultadNavigation)
-    .Include(r => r.Foto)
-    .Include(r => r.RecetaIngrediente)
-        .ThenInclude(ri => ri.FkIngredienteNavigation)
-    .Include(r => r.RecetaElectrodomestico)
-        .ThenInclude(re => re.FkElectrodomesticoNavigation)
-    .Include(r => r.RecetaTipoComida)
-        .ThenInclude(rt => rt.FkTipoComidaNavigation)
-    .FirstOrDefaultAsync(r => r.IdReceta == id);
+                .Include(r => r.FkUsuarioNavigation)
+                .Include(r => r.FkDificultadNavigation)
+                .Include(r => r.Foto)
+                .Include(r => r.RecetaIngrediente)
+                    .ThenInclude(ri => ri.FkIngredienteNavigation)
+                .Include(r => r.RecetaElectrodomestico)
+                    .ThenInclude(re => re.FkElectrodomesticoNavigation)
+                .Include(r => r.RecetaTipoComida)
+                    .ThenInclude(rt => rt.FkTipoComidaNavigation)
+                .FirstOrDefaultAsync(r => r.IdReceta == id);
 
             if (receta == null)
             {
