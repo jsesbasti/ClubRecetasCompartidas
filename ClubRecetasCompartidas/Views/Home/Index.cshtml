@@ -1,4 +1,7 @@
-﻿@{
+﻿@using ClubRecetasCompartidas.Models
+@model ListadoViewModel
+
+@{
     ViewData["Title"] = "Home Page";
 }
 
@@ -6,3 +9,21 @@
     <h1 class="display-4">Welcome</h1>
     <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
 </div>
+
+@if (Model == null || Model.listaTarjetas is null || Model.listaTarjetas.Count == 0)
+{
+    <div style="text-align: center; padding: 50px; color: #666; border: 2px dashed #ccc; border-radius: 8px; margin-top: 20px;">
+        <h3>🍽️ Todavía no hay recetas publicadas</h3>
+        <p>Vuelve más tarde o sé el primero en subir una receta.</p>
+    </div>
+}
+else
+{
+    <div class="grid-recetas">
+        @foreach (var receta in Model.listaTarjetas)
+        {
+            <partial name="_TarjetaRecetaPartial" model="receta" />
+        }
+    </div>
+}
+

@@ -1,0 +1,13 @@
+﻿@model ClubRecetasCompartidas.Dal.Models.Receta
+@{
+    ViewData["Title"] = "Detalle Receta Page";
+}
+
+
+<div class="text-center">
+    <h1 class="display-4">Detalle de la Receta</h1>
+</div>
+
+<partial name="_DetalleRecetaPartial" model="Model" />
+
+<a asp-action="Index" class="btn btn-secondary mt-3">Volver al listado</a>

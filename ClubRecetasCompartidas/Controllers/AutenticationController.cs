@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using ClubRecetasCompartidas.Dal.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using ClubRecetasCompartidas.Dal.Data;
 using ClubRecetasCompartidas.Dal.Models;
@@ -24,10 +25,12 @@ namespace ClubRecetasCompartidas.Controllers
         {
             return View();
         }
+        //funcion get para validar usuario
         public ActionResult Login()
         {
             return View();
         }
+        //funcion get para crear usuario 
         public ActionResult SignUp()
         {
             return View();
@@ -95,10 +98,13 @@ namespace ClubRecetasCompartidas.Controllers
             return View();
         }
 
-        // GET: AutenticationController/Create
-        public ActionResult Create()
+        // GET: AutenticationController/Perfil
+        //formulario que mueestra  todos los datos del usuario y los puede modificar 
+        public ActionResult PerfilUserCreate()
         {
-            return View();
+            var usu = new Usuario();
+           // buscar por la id del usuario registrado y enviar el usuario entero a la vista
+            return View(usu);
         }
 
         // POST: AutenticationController/Create
