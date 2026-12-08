@@ -1,14 +1,14 @@
-﻿using ClubRecetasCompartidas.Dal.Models;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using ClubRecetasCompartidas.Dal.Data;
+﻿using ClubRecetasCompartidas.Dal.Data;
 using ClubRecetasCompartidas.Dal.Models;
 using ClubRecetasCompartidas.Models;
+using ClubRecetasCompartidas.Tools;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System;
 
 // Este Controller servirá para hacer Login y para Registrar (SignUp) a los usuarios de la aplicación.
-
 
 namespace ClubRecetasCompartidas.Controllers
 {
@@ -30,6 +30,35 @@ namespace ClubRecetasCompartidas.Controllers
         {
             return View();
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login(UsuarioViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+            var usuario = await _context.Usuario
+                .SingleOrDefaultAsync(u => u.NickName == model.NickName);
+            if (usuario == null)
+            {
+                ModelState.AddModelError(nameof(model.NickName),
+                    "El usuario no existe.");
+                return View(model);
+            }
+            if (!PasswordHelper.VerifyPasswordHash(
+                model.Password,
+                usuario.PasswordHash,
+                usuario.PasswordSalt))
+            {
+                ModelState.AddModelError(nameof(model.Password),
+                    "Contraseña incorrecta.");
+                return View(model);
+            }
+            HttpContext.Session.SetString("Usuario", usuario.NickName);
+            TempData["Success"] = "Inicio de sesión exitoso.";
+            return RedirectToAction("Index", "Home");
+        }
+
         //funcion get para crear usuario 
         public ActionResult SignUp()
         {
@@ -45,6 +74,21 @@ namespace ClubRecetasCompartidas.Controllers
 
             var nickName = model.NickName.Trim();
             var email = model.Email.Trim();
+            var nombre = model.Nombre.Trim();
+            var apellido = model.Apellido.Trim();
+            var fechaNacimiento = model.FechaNacimiento;
+
+            if (nombre.Length < 2 || nombre.Length > 50)
+                ModelState.AddModelError(nameof(model.Nombre),
+                    "El nombre debe tener entre 2 y 50 caracteres.");
+
+            if (apellido.Length < 2 || apellido.Length > 50)
+                ModelState.AddModelError(nameof(model.Apellido),
+                    "El apellido debe tener entre 2 y 50 caracteres.");
+
+            if (fechaNacimiento > DateTime.Now)
+                ModelState.AddModelError(nameof(model.FechaNacimiento),
+                    "La fecha de nacimiento no puede ser mayor a la fecha actual.");
 
             if (nickName.Length < 2 || nickName.Length > 20)
                 ModelState.AddModelError(nameof(model.NickName),
@@ -79,17 +123,31 @@ namespace ClubRecetasCompartidas.Controllers
             {
                 NickName = nickName,
                 Email = email,
-                FkPais = pais.IdPais
+                FkPais = pais.IdPais,
+                Nombre = nombre,
+                Apellido = apellido,
+                FechaNacimiento = DateOnly.FromDateTime(fechaNacimiento),
+                FechaRegistro = DateOnly.FromDateTime(DateTime.Today)
             };
 
-            usuario.Password = new PasswordHasher<Usuario>()
-                .HashPassword(usuario, model.Password);
+            PasswordHelper.CreatePasswordHash(
+                model.Password,
+                out byte[] passwordHash,
+                out byte[] passwordSalt);
+
+                usuario.PasswordHash = passwordHash;
+                usuario.PasswordSalt = passwordSalt;
+                usuario.Password = string.Empty;
 
             _context.Usuario.Add(usuario);
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Usuario creado correctamente.";
-            return RedirectToAction(nameof(SignUp));
+            // Sería interesante redirigir al usuario a la página de index
+
+            // return RedirectToAction(nameof(Login));
+            HttpContext.Session.SetString("NickNme", usuario.NickName);
+            return RedirectToAction("Index", "Home");
         }
 
         // GET: AutenticationController/Details/5
@@ -163,8 +221,5 @@ namespace ClubRecetasCompartidas.Controllers
                 return View();
             }
         }
-
-
-
     }
 }

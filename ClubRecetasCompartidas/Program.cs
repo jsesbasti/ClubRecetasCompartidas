@@ -9,7 +9,7 @@ var conexionPlantilla = builder.Configuration.GetConnectionString("Club")
 
 // .NET no expande los ${VARIABLE} de appsettings.json: se sustituyen aquí por variables de entorno.
 var conexion = Regex.Replace(conexionPlantilla, @"\$\{(\w+)\}",
-    m => Environment.GetEnvironmentVariable(m.Groups[1].Value) ?? "");
+   m => Environment.GetEnvironmentVariable(m.Groups[1].Value) ?? "");
 
 // Add services to the container.
 builder.Services.AddDbContext<ClubRecetasCompartidasContext>(op =>
@@ -45,6 +45,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();
