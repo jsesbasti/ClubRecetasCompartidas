@@ -25,6 +25,7 @@ namespace ClubRecetasCompartidas.Controllers
         {
             return View();
         }
+
         //funcion get para validar usuario
         public ActionResult Login()
         {
@@ -54,7 +55,7 @@ namespace ClubRecetasCompartidas.Controllers
                     "Contraseña incorrecta.");
                 return View(model);
             }
-            HttpContext.Session.SetString("Usuario", usuario.NickName);
+            HttpContext.Session.SetString("UserName", usuario.NickName);
             TempData["Success"] = "Inicio de sesión exitoso.";
             return RedirectToAction("Index", "Home");
         }
@@ -146,7 +147,7 @@ namespace ClubRecetasCompartidas.Controllers
             // Sería interesante redirigir al usuario a la página de index
 
             // return RedirectToAction(nameof(Login));
-            HttpContext.Session.SetString("NickNme", usuario.NickName);
+            HttpContext.Session.SetString("UserName", usuario.NickName);
             return RedirectToAction("Index", "Home");
         }
 
@@ -157,11 +158,11 @@ namespace ClubRecetasCompartidas.Controllers
         }
 
         // GET: AutenticationController/Perfil
-        //formulario que mueestra  todos los datos del usuario y los puede modificar 
+        //formulario que mueestra  todos los datos del usuario y los puede modificar
         public ActionResult PerfilUserCreate()
         {
             var usu = new Usuario();
-           // buscar por la id del usuario registrado y enviar el usuario entero a la vista
+            // buscar por la id del usuario registrado y enviar el usuario entero a la vista
             return View(usu);
         }
 
