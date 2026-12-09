@@ -1,118 +1,137 @@
 ﻿@model ClubRecetasCompartidas.Dal.Models.Receta
-@* partial para editar la receta para el editor o admin puede ser 
-    tengo que cambiar los label con cajas de texto,ya lo se*@
+
 @if (Model != null)
 {
-    <div class="detalle-receta">
-        <!-- 1. Cabecera: Título, autor y fecha -->
-        <div class="detalle-cabecera">
-            <h1>@Model.Nombre</h1>
-            <p class="text-muted">
-                Publicada el @Model.FechaCreacion.ToString("dd/MM/yyyy")
-                @if (Model.FkUsuarioNavigation != null)
-                {
-                    <span>por <strong>@Model.FkUsuarioNavigation.Nombre</strong></span>
-                }
-            </p>
-        </div>
+    <!-- enctype="multipart/form-data" es obligatorio para poder subir fotos nuevas -->
+    <form asp-controller="Receta" asp-action="Editar" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="IdReceta" />
+        <input type="hidden" asp-for="FkUsuario" />
+        <input type="hidden" asp-for="FechaCreacion" />
 
-        <!-- 2. Datos básicos (Comensales, Tiempo y Dificultad) -->
-        <div class="detalle-resumen" style="display: flex; gap: 20px; margin: 15px 0; padding: 12px; background: #f8f9fa; border-radius: 6px;">
-            <span>👥 <strong>Comensales:</strong> @Model.NumeroComensales</span>
-            <span>⏱️ <strong>Tiempo:</strong> @Model.TiempoElaboracion min</span>
-            <span>📊 <strong>Dificultad:</strong> @(Model.FkDificultadNavigation?.Nombre ?? $"Nivel {Model.FkDificultad}")</span>
-        </div>
-
-        <!-- 3. Lista de Fotos (ICollection<Foto>) -->
-        <div class="tarjeta-imagen-contenedor">
-
-            @{
-                if (Model.Foto != null)
-                {
-                    Byte[] image = Model.Foto.FirstOrDefault()?.Imagen;
-                    if (image != null && image.Length > 0)
+        <div class="detalle-receta">
+            <!-- 1. Cabecera: Input con el mismo tamaño visual que el H1 -->
+            <div class="detalle-cabecera">
+                <input asp-for="Nombre" class="form-control" style="font-size: 2rem; font-weight: bold; margin-bottom: 8px;" placeholder="Nombre de la receta" />
+                <p class="text-muted">
+                    Publicada el @Model.FechaCreacion.ToString("dd/MM/yyyy")
+                    @if (Model.FkUsuarioNavigation != null)
                     {
-                        var base64 = Convert.ToBase64String(image);
-                        var imgSrc = $"data:image/jpeg;base64,{base64}";
+                        <span>por <strong>@Model.FkUsuarioNavigation.Nombre</strong></span>
+                    }
+                </p>
+            </div>
+
+            <!-- 2. Datos básicos: Misma barra gris, ahora con cajas editables -->
+            <div class="detalle-resumen" style="display: flex; gap: 20px; flex-wrap: wrap; align-items: center; margin: 15px 0; padding: 12px; background: #f8f9fa; border-radius: 6px;">
+                <label style="display: flex; align-items: center; gap: 6px; margin: 0;">
+                    👥 <strong>Comensales:</strong>
+                    <input asp-for="NumeroComensales" type="number" min="1" class="form-control form-control-sm" style="width: 75px;" />
+                </label>
+
+                <label style="display: flex; align-items: center; gap: 6px; margin: 0;">
+                    ⏱️ <strong>Tiempo (min):</strong>
+                    <input asp-for="TiempoElaboracion" type="number" min="1" class="form-control form-control-sm" style="width: 85px;" />
+                </label>
+
+                <label style="display: flex; align-items: center; gap: 6px; margin: 0;">
+                    📊 <strong>Dificultad:</strong>
+                    <!-- El controlador debe pasar ViewBag.Dificultades (SelectList) -->
+                    <select asp-for="FkDificultad" asp-items="ViewBag.Dificultades" class="form-select form-select-sm" style="width: 140px;"></select>
+                </label>
+            </div>
+
+            <!-- 3. Foto actual + Selector para cambiarla -->
+            <div style="margin-bottom: 20px;">
+                <div class="tarjeta-imagen-contenedor">
+                    @{
+                        var primeraFoto = Model.Foto?.FirstOrDefault()?.Imagen;
+                    }
+                    @if (primeraFoto != null && primeraFoto.Length > 0)
+                    {
+                        var imgSrc = $"data:image/jpeg;base64,{Convert.ToBase64String(primeraFoto)}";
                         <img src="@imgSrc" alt="@Model.Nombre" class="tarjeta-imagen" />
                     }
-                }
-
-                else
-                {
-                    <div class="tarjeta-sin-imagen">
-                        <span>Sin imagen</span>
-                    </div>
-                }
-            }
-        </div>
-
-        <!-- 4. Listas: Ingredientes, Electrodomésticos y Tipos de Comida -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 20px;">
-
-            <!-- Ingredientes (ICollection<RecetaIngrediente>) -->
-            <div>
-                <h4>🥕 Ingredientes</h4>
-                @if (Model.RecetaIngrediente != null && Model.RecetaIngrediente.Any())
-                {
-                    <ul>
-                        @foreach (var item in Model.RecetaIngrediente)
-                        {
-                            <!--  Ajusta Cantidad / Unidad / FkIngredienteNavigation.Nombre según tus clases -->
-                            <li>@item.Cantidad @item.FkUnidadNavigation?.Nombre de @item.FkIngredienteNavigation?.Nombre</li>
-                        }
-                    </ul>
-                }
-                else
-                {
-                    <p>No se han especificado ingredientes.</p>
-                }
+                    else
+                    {
+                        <div class="tarjeta-sin-imagen">
+                            <span>Sin imagen</span>
+                        </div>
+                    }
+                </div>
+                <div style="margin-top: 8px; max-width: 350px;">
+                    <label class="form-label" style="font-size: 0.9rem;">📷 Cambiar foto:</label>
+                    <input type="file" name="nuevaFoto" accept="image/*" class="form-control form-control-sm" />
+                </div>
             </div>
 
-            <!-- Electrodomésticos (ICollection<RecetaElectrodomestico>) -->
-            <div>
-                <h4>🍳 Electrodomésticos</h4>
-                @if (Model.RecetaElectrodomestico != null && Model.RecetaElectrodomestico.Any())
-                {
-                    <ul>
-                        @foreach (var item in Model.RecetaElectrodomestico)
+            <!-- 4. Listas en 3 columnas (misma estructura visual) -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 20px;">
+
+                <!-- Ingredientes -->
+                <div>
+                    <h4>🥕 Ingredientes</h4>
+                    @if (Model.RecetaIngrediente != null && Model.RecetaIngrediente.Any())
+                    {
+                        var ingredientesLista = Model.RecetaIngrediente.ToList();
+                        for (int i = 0; i < ingredientesLista.Count; i++)
                         {
-                            <li>@item.FkElectrodomesticoNavigation?.Nombre</li>
+                            <div style="display: flex; gap: 5px; margin-bottom: 6px; align-items: center;">
+                                <input type="hidden" name="RecetaIngrediente[@i].IdRecetaIngrediente" value="@ingredientesLista[i].IdRecetaIngrediente" />
+                                <input type="number" step="0.1" name="RecetaIngrediente[@i].Cantidad" value="@ingredientesLista[i].Cantidad" class="form-control form-control-sm" style="width: 65px;" />
+                                <span style="font-size: 0.9rem;">@ingredientesLista[i].FkUnidadNavigation?.Nombre de <strong>@ingredientesLista[i].FkIngredienteNavigation?.Nombre</strong></span>
+                            </div>
                         }
-                    </ul>
-                }
-                else
-                {
-                    <p>No requiere electrodomésticos especiales.</p>
-                }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No hay ingredientes registrados.</p>
+                    }
+                </div>
+
+                <!-- Electrodomésticos (Checkboxes para marcar/desmarcar) -->
+                <div>
+                    <h4>🍳 Electrodomésticos</h4>
+                    @if (ViewBag.TodosElectrodomesticos != null)
+                    {
+                        foreach (var electro in ViewBag.TodosElectrodomesticos)
+                        {
+                            bool estaMarcado = Model.RecetaElectrodomestico?.Any(re => re.FkElectrodomestico == electro.IdElectrodomestico) ?? false;
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="electrodomesticosSeleccionados" value="@electro.IdElectrodomestico" checked="@estaMarcado" />
+                                <label class="form-check-label">@electro.Nombre</label>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <!-- Categorías / Tipos de Comida (Checkboxes) -->
+                <div>
+                    <h4>🍽️ Categorías</h4>
+                    @if (ViewBag.TodosTiposComida != null)
+                    {
+                        foreach (var tipo in ViewBag.TodosTiposComida)
+                        {
+                            bool estaMarcado = Model.RecetaTipoComida?.Any(rt => rt.FkTipoComida == tipo.IdTipoComida) ?? false;
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="tiposComidaSeleccionados" value="@tipo.IdTipoComida" checked="@estaMarcado" />
+                                <label class="form-check-label">@tipo.Nombre</label>
+                            </div>
+                        }
+                    }
+                </div>
             </div>
 
-            <!-- Tipos de Comida (ICollection<RecetaTipoComida>) -->
-            <div>
-                <h4>🍽️ Categorías</h4>
-                @if (Model.RecetaTipoComida != null && Model.RecetaTipoComida.Any())
-                {
-                    <ul>
-                        @foreach (var item in Model.RecetaTipoComida)
-                        {
-                            <li>@item.FkTipoComidaNavigation?.Nombre</li>
-                        }
-                    </ul>
-                }
-                else
-                {
-                    <p>Sin categoría asignada.</p>
-                }
+            <!-- 5. Elaboración editable -->
+            <div class="detalle-elaboracion">
+                <h4>👨‍🍳 Elaboración</h4>
+                <textarea asp-for="Elaboracion" rows="6" class="form-control" placeholder="Escribe los pasos de la receta..."></textarea>
+            </div>
+
+            <!-- Botones de acción -->
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                <a asp-action="Detalle" asp-route-id="@Model.IdReceta" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-success">💾 Guardar cambios</button>
             </div>
         </div>
-
-        <!-- 5. Pasos de Elaboración -->
-        <div class="detalle-elaboracion">
-            <h4>👨‍🍳 Elaboración</h4>
-            <p style="white-space: pre-line;">@Model.Elaboracion</p>
-        </div>
-    </div>
+    </form>
 }
-
-
-

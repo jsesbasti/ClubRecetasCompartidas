@@ -1,0 +1,18 @@
+﻿@model IEnumerable<ClubRecetasCompartidas.Models.ListadoViewModel>
+
+@if (Model == null || !Model.Any())
+{
+    <div style="text-align: center; padding: 50px; color: #666; border: 2px dashed #ccc; border-radius: 8px; margin-top: 20px;">
+        <h3>🍽️ No se han encontrado recetas</h3>
+        <p>Prueba con otro nombre o ingrediente distinto.</p>
+    </div>
+}
+else
+{
+    <div class="grid-recetas">
+        @foreach (var receta in Model)
+        {
+            <partial name="_TarjetaRecetaPartial" model="receta" />
+        }
+    </div>
+}
