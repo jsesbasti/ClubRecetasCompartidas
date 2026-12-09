@@ -1,0 +1,17 @@
+<script>
+    initModalLista({
+        lista: "lista-ingredientes",
+        modal: "modal-ingrediente",
+        form: "form-ingrediente",
+        error: "modal-ingrediente-error",
+        prefijo: "Ingredientes",
+        campos: [
+            { campo: "FkIngrediente", id: "FkIngrediente" },
+            { campo: "CantidadIngrediente", id: "CantidadIngrediente" },
+            { campo: "FkUnidad", id: "FkUnidad" }
+        ],
+        texto: v => `${v.FkIngrediente.texto} - ${v.CantidadIngrediente.texto} ${v.FkUnidad.texto}`,
+        unico: "FkIngrediente",
+        mensajeRepetido: "Ese ingrediente ya está en la receta."
+    });
+</script>

@@ -1,0 +1,15 @@
+<script>
+    initModalLista({
+        lista: "lista-tipos-comida",
+        modal: "modal-tipo-comida",
+        form: "form-tipo-comida",
+        error: "modal-tipo-comida-error",
+        prefijo: "TiposComida",
+        campos: [
+            { campo: "FkTipoComida", id: "FkTipoComida" }
+        ],
+        texto: v => v.FkTipoComida.texto,
+        unico: "FkTipoComida",
+        mensajeRepetido: "Ese tipo de comida ya está en la receta."
+    });
+</script>
