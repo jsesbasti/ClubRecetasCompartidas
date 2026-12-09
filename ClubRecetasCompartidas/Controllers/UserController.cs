@@ -38,6 +38,11 @@ namespace ClubRecetasCompartidas.Controllers
             return (View());
         }
 
+        public async Task<IActionResult> ChangeUsername(ConfigViewModel user)
+        {
+            
+        }
+
         private async Task<Usuario?>  GetUserAsync(string username)
         {
             var query = _db.Usuario.AsQueryable();

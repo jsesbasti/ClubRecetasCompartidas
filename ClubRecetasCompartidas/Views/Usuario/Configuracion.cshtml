@@ -4,11 +4,40 @@
 @using ClubRecetasCompartidas.Models.Users
 @model ConfigViewModel
 @{
+    ViewData["Title"] = "Configuración";
     var sesion = Context.Session.GetString("username");
 }
 
 <div>
     <div>
-
+        <h3>Cambiar nombre de usuario</h3>
+        <form asp-action="ChangeUsername" asp-controller="User" method="post">
+            <span asp-validation-for="IdUsuario" class="d-none"></span>
+            <label asp-for="@Model.Username" name="Username"></label>
+            <input asp-for="@Model.Username" class="form-control" value="@Model.Username"/>
+            <span asp-validation-for="@Model.Username" class="text-danger"></span>
+        </form>
+    </div>
+    <div>
+        <h3>Cambiar email</h3>
+        <form>
+            <span asp-validation-for="IdUsuario" class="d-none"></span>
+            <div>
+                <label asp-for="@Model.Email" name="Email"></label>
+                <input asp-for="@Model.Email" class="form-control" />
+                <span asp-validation-for="@Model.Email"></span>
+            </div>
+            <div>
+                <label asp-for="@Model.Password" name="Password"></label>
+                <input asp-for="@Model.Password" class="form-control" />
+                <span asp-validation-for="@Model.Password"></span>
+            </div>
+        </form>
     </div>
 </div>
+
+@section Scripts {
+@{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
