@@ -4,7 +4,7 @@
         <div class="modal-content" style="background-color: aquamarine;">
             <div class="modal-body">
 
-            <form asp-action="Crear" method="post" asp-antiforgery="true">
+            <form asp-action="SignUp" method="post" asp-antiforgery="true">
                    <h2>Crear Nuevo Usuario</h2>
                @{
                     var successMessage = TempData["Success"] as string;
@@ -55,7 +55,7 @@
                         <a asp-action="Index" asp-controller="Home" class="btn btn-secondary">Cancelar</a>
                     </div>
                 <div class="form-group">
-                    Ya tienes una cuenta? <a asp-action="Login" asp-controller="Autentication">Inicia sesión</a>
+                    ¿Ya tienes una cuenta? <a asp-action="Login" asp-controller="Autentication">Inicia sesión</a>
                 </div>
             </form>
            </div>

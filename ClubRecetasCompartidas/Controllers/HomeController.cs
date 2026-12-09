@@ -12,22 +12,53 @@ namespace ClubRecetasCompartidas.Controllers
     public class HomeController : Controller
     {
         private readonly Context _db;
-        public HomeController(Context db) => _db = db;
+        private readonly ILogger<HomeController> _logger;
+        public HomeController(Context db, ILogger<HomeController> logger)
+        {
+            _db = db;
+            _logger = logger;
+        }
         public async Task<IActionResult> Index()
         {
+            var username = HttpContext.Session.GetString("UserName");
+            Usuario? user = null;
             try
             {
-               // var recetas = await _db.Receta.AsNoTracking().ToListAsync();
-                var lista =new List<ListadoViewModel>();
-                return View(lista);
+                if (!string.IsNullOrEmpty(username))
+                    user = await _db.Usuario.Where(u => u.NickName == username).FirstOrDefaultAsync();
+                var query = _db.Receta.AsQueryable();
+                query = query.Include(r => r.FkUsuarioNavigation);
+                query = query.Include(r => r.FkDificultadNavigation);
+                query = query.Include(r => r.Foto);
+                query = query.Include(r => r.RecetaIngrediente)
+                    .ThenInclude(ri => ri.FkIngredienteNavigation);
+                query = query.Include(r => r.RecetaElectrodomestico)
+                        .ThenInclude(re => re.FkElectrodomesticoNavigation);
+                query = query.Include(r => r.RecetaTipoComida)
+                    .ThenInclude(rt => rt.FkTipoComidaNavigation);
+                var recetas = await query.AsSplitQuery().ToListAsync();
+                ListadoViewModel listado = new ListadoViewModel();
+                foreach (Receta r in recetas)
+                {
+                    var tarjeta = TarjetaRecetaViewModel.FromReceta(r);
+
+                    if (user != null)
+                        tarjeta.EsFavorita = await _db.UsuarioFavorito
+                            .Where(f => f.FkUsuario == user.IdUsuario && f.FkReceta == r.IdReceta)
+                            .FirstOrDefaultAsync() != null ? true : false;
+
+                    foreach (var item in r.RecetaTipoComida)
+                        tarjeta.ListTipoComida.Add(item.FkTipoComidaNavigation.Nombre);
+                    listado.listaTarjetas.Add(tarjeta);
+                }
+                return View(listado);
             }
-            catch
+            catch (Exception ex)
             {
-                // Si falla la BD o está vacía/bloqueada, devuelve lista vacía al instante
-                var lista = new List<ListadoViewModel>();
-                return View(lista);
+                // Si falla la BD o está vacía/bloqueada, devuelve un listado vacío al instante
+                _logger.LogError(ex, "Error al cargar el listado de recetas");
+                return View(new ListadoViewModel());
             }
-            ;
         }
 
 

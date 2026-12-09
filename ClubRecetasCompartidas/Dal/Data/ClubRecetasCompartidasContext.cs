@@ -140,7 +140,6 @@ public partial class ClubRecetasCompartidasContext : DbContext
 
             entity.HasOne(d => d.FkRecetaNavigation).WithMany(p => p.RecetaElectrodomestico)
                 .HasForeignKey(d => d.FkReceta)
-                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_RecetaElectrodomestico_Receta");
         });
 

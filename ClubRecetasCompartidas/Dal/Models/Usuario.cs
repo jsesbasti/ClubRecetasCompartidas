@@ -15,9 +15,9 @@ public partial class Usuario
     // El campo Password será eliminado en el futuro. Está para pruebas de Philippe
     public string Password { get; set; }
 
-    public string PasswordHash { get; set; }
+    public byte[] PasswordHash { get; set; }
 
-    public string PasswordSalt { get; set; }
+    public byte[] PasswordSalt { get; set; }
 
     public string Nombre { get; set; }
 
