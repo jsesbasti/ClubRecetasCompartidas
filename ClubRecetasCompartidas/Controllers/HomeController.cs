@@ -17,13 +17,15 @@ namespace ClubRecetasCompartidas.Controllers
         {
             try
             {
-                var recetas = await _db.Receta.AsNoTracking().ToListAsync();
-                return View(recetas);
+               // var recetas = await _db.Receta.AsNoTracking().ToListAsync();
+                var lista =new List<ListadoViewModel>();
+                return View(lista);
             }
             catch
             {
                 // Si falla la BD o está vacía/bloqueada, devuelve lista vacía al instante
-                return View(new List<Receta>());
+                var lista = new List<ListadoViewModel>();
+                return View(lista);
             }
             ;
         }
