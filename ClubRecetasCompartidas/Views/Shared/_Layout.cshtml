@@ -23,23 +23,31 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
                         
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Receta" asp-action="ListadoFavorito">Favoritos</a>
-                            </li>
-                          
-                         @if (Context.Session.GetString("UserName") != null)
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Receta" asp-action="ListadoFavorito">Favoritos</a>
+                        </li>
+
+                        @if (Context.Session.GetString("UserName") != null)
                         {
                             <!-- Si HAY sesión iniciada: muestra el nombre y el botón de Salir -->
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Receta" asp-action="CrearReceta">Crear Receta</a>
+                            </li>
+
                             <li class="nav-item d-flex align-items-center me-2">
                                 <span class="navbar-text text-dark">Hola, @Context.Session.GetString("UserName")</span>
                             </li>
-                            <li class="nav-item">
-                                <a class="btn btn-outline-danger" asp-controller="Authentication" asp-action="Logout">Salir de sesión</a>
-                            </li>
+
+                            <form asp-controller="Autentication" asp-action="Logout" method="post" asp-antiforgery="true"> 
+                                <button type="submit" class="btn btn-outline-danger">
+                                            Salir de sesión
+                                </button>
+                            </form>
                         }
                         else
                         {
