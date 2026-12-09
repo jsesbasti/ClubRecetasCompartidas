@@ -17,6 +17,7 @@ namespace ClubRecetasCompartidas.Models
 
         [Required(ErrorMessage = "Introduce el número de comensales.")]
         [Range(1, 10, ErrorMessage = "El número de comensales debe estar entre 1 y 10.")]
+        [Display]
         public int NumeroComensales { get; set; }
 
         [Required(ErrorMessage = "Introduce el tiempo de elaboración, en minutos.")]
@@ -26,15 +27,17 @@ namespace ClubRecetasCompartidas.Models
         [Required(ErrorMessage = "Introduce la descripción de tu receta.")]
         [StringLength(
             500,
-            ErrorMessage = "No puedes poner más de 500 caracteres.",
+            ErrorMessage = "La elaoración ha de tener un largo de 10 - 500 caracteres.",
             MinimumLength = 10
         )]
         public string Elaboracion { get; set; }
         public int? FkDificultad { get; set; }
-        public int? FkTipoComida { get; set; }
-        public int? FkElectrodomestico { get; set; }
-        public int? FkIngrediente { get; set; }
-        public double? CantidadIngrediente { get; set; }
-        public int? FkUnidad { get; set; }
+
+        [MinLength(1, ErrorMessage = "Añade al menos un tipo de comida.")]
+        public List<TipoComidaViewModel> TiposComida { get; set; } = new List<TipoComidaViewModel>();
+
+        public List<ElectrodomesticoViewModel> Electrodomesticos { get; set; } = new List<ElectrodomesticoViewModel>();
+
+        public List<IngredienteViewModel> Ingredientes { get; set; } = new List<IngredienteViewModel>();
     }
 }

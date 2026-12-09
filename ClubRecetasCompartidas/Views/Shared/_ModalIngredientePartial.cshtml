@@ -1,0 +1,44 @@
+@model ClubRecetasCompartidas.Models.IngredienteViewModel
+
+@* Este form es independiente del de la receta (no se pueden anidar): el script lo intercepta y no se envía al servidor *@
+<div class="modal fade" id="modal-ingrediente" tabindex="-1" aria-labelledby="modal-ingrediente-titulo" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="form-ingrediente" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-ingrediente-titulo">Agregar ingrediente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="modal-ingrediente-error" class="text-danger mb-2"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="FkIngrediente" class="form-label"></label>
+                        <select asp-for="FkIngrediente" asp-items="ViewBag.Ingredientes" class="form-select">
+                            <option value="">Selecciona un ingrediente</option>
+                        </select>
+                        <span asp-validation-for="FkIngrediente" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CantidadIngrediente" class="form-label"></label>
+                        <input asp-for="CantidadIngrediente" type="number" step="any" class="form-control" />
+                        <span asp-validation-for="CantidadIngrediente" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="FkUnidad" class="form-label"></label>
+                        <select asp-for="FkUnidad" asp-items="ViewBag.Unidades" class="form-select">
+                            <option value="">Selecciona una unidad</option>
+                        </select>
+                        <span asp-validation-for="FkUnidad" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Añadir</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

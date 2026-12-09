@@ -1,0 +1,30 @@
+@model ClubRecetasCompartidas.Models.TipoComidaViewModel
+
+@* Este form es independiente del de la receta (no se pueden anidar): el script lo intercepta y no se envía al servidor *@
+<div class="modal fade" id="modal-tipo-comida" tabindex="-1" aria-labelledby="modal-tipo-comida-titulo" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="form-tipo-comida" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-tipo-comida-titulo">Agregar tipo de comida</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="modal-tipo-comida-error" class="text-danger mb-2"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="FkTipoComida" class="form-label"></label>
+                        <select asp-for="FkTipoComida" asp-items="ViewBag.TiposComida" class="form-select">
+                            <option value="">Selecciona un tipo de comida</option>
+                        </select>
+                        <span asp-validation-for="FkTipoComida" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Añadir</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
