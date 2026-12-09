@@ -1,4 +1,4 @@
-﻿namespace ClubRecetasCompartidas.Models
+﻿namespace ClubRecetasCompartidas.Models.Recetas
 {
     public class ResumenRecetaViewModel
     {
