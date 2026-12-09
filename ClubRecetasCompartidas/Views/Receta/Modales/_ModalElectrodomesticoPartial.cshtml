@@ -1,0 +1,30 @@
+@model ClubRecetasCompartidas.Models.Recetas.ElectrodomesticoViewModel
+
+@* Este form es independiente del de la receta (no se pueden anidar): el script lo intercepta y no se envía al servidor *@
+<div class="modal fade" id="modal-electrodomestico" tabindex="-1" aria-labelledby="modal-electrodomestico-titulo" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="form-electrodomestico" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-electrodomestico-titulo">Agregar electrodoméstico</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="modal-electrodomestico-error" class="text-danger mb-2"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="FkElectrodomestico" class="form-label"></label>
+                        <select asp-for="FkElectrodomestico" asp-items="ViewBag.Electrodomesticos" class="form-select">
+                            <option value="">Selecciona un electrodoméstico</option>
+                        </select>
+                        <span asp-validation-for="FkElectrodomestico" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Añadir</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

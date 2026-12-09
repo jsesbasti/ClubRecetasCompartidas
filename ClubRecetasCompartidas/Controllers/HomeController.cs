@@ -1,9 +1,9 @@
-using Context = ClubRecetasCompartidas.Dal.Data.ClubRecetasCompartidasContext;
-using ClubRecetasCompartidas.Dal.Models;
-using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
-using Microsoft.EntityFrameworkCore;
+using ClubRecetasCompartidas.Dal.Models;
 using ClubRecetasCompartidas.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Context = ClubRecetasCompartidas.Dal.Data.ClubRecetasCompartidasContext;
 
 //Controlador para eventos en la pagina.
 
@@ -13,45 +13,25 @@ namespace ClubRecetasCompartidas.Controllers
     {
         private readonly Context _db;
         private readonly ILogger<HomeController> _logger;
+
         public HomeController(Context db, ILogger<HomeController> logger)
         {
             _db = db;
             _logger = logger;
         }
-        public async Task<IActionResult> Index()
+
+        public async Task<IActionResult> Index([FromQuery] FiltrosRecetasViewModel f)
         {
             var username = HttpContext.Session.GetString("UserName");
             Usuario? user = null;
             try
             {
                 if (!string.IsNullOrEmpty(username))
-                    user = await _db.Usuario.Where(u => u.NickName == username).FirstOrDefaultAsync();
-                var query = _db.Receta.AsQueryable();
-                query = query.Include(r => r.FkUsuarioNavigation);
-                query = query.Include(r => r.FkDificultadNavigation);
-                query = query.Include(r => r.Foto);
-                query = query.Include(r => r.RecetaIngrediente)
-                    .ThenInclude(ri => ri.FkIngredienteNavigation);
-                query = query.Include(r => r.RecetaElectrodomestico)
-                        .ThenInclude(re => re.FkElectrodomesticoNavigation);
-                query = query.Include(r => r.RecetaTipoComida)
-                    .ThenInclude(rt => rt.FkTipoComidaNavigation);
-                var recetas = await query.AsSplitQuery().ToListAsync();
-                ListadoViewModel listado = new ListadoViewModel();
-                foreach (Receta r in recetas)
-                {
-                    var tarjeta = TarjetaRecetaViewModel.FromReceta(r);
-
-                    if (user != null)
-                        tarjeta.EsFavorita = await _db.UsuarioFavorito
-                            .Where(f => f.FkUsuario == user.IdUsuario && f.FkReceta == r.IdReceta)
-                            .FirstOrDefaultAsync() != null ? true : false;
-
-                    foreach (var item in r.RecetaTipoComida)
-                        tarjeta.ListTipoComida.Add(item.FkTipoComidaNavigation.Nombre);
-                    listado.listaTarjetas.Add(tarjeta);
-                }
-                return View(listado);
+                    user = await _db
+                        .Usuario.Where(u => u.NickName == username)
+                        .FirstOrDefaultAsync();
+                ListadoViewModel lVm = await BuscarRecetaAsync(f, user);
+                return View(lVm);
             }
             catch (Exception ex)
             {
@@ -59,6 +39,47 @@ namespace ClubRecetasCompartidas.Controllers
                 _logger.LogError(ex, "Error al cargar el listado de recetas");
                 return View(new ListadoViewModel());
             }
+        }
+
+        public async Task<ListadoViewModel> BuscarRecetaAsync(
+            FiltrosRecetasViewModel f,
+            Usuario? user
+        )
+        {
+            var query = _db.Receta.AsQueryable();
+            query = query.Include(r => r.FkUsuarioNavigation);
+            query = query.Include(r => r.FkDificultadNavigation);
+            query = query.Include(r => r.Foto);
+            query = query
+                .Include(r => r.RecetaIngrediente)
+                    .ThenInclude(ri => ri.FkIngredienteNavigation);
+            query = query
+                .Include(r => r.RecetaElectrodomestico)
+                    .ThenInclude(re => re.FkElectrodomesticoNavigation);
+            query = query
+                .Include(r => r.RecetaTipoComida)
+                    .ThenInclude(rt => rt.FkTipoComidaNavigation);
+            var recetas = await query.AsSplitQuery().ToListAsync();
+            ListadoViewModel listado = new ListadoViewModel();
+            foreach (Receta r in recetas)
+            {
+                var tarjeta = TarjetaRecetaViewModel.FromReceta(r);
+
+                if (user != null)
+                    tarjeta.EsFavorita =
+                        await _db
+                            .UsuarioFavorito.Where(f =>
+                                f.FkUsuario == user.IdUsuario && f.FkReceta == r.IdReceta
+                            )
+                            .FirstOrDefaultAsync() != null
+                            ? true
+                            : false;
+
+                foreach (var item in r.RecetaTipoComida)
+                    tarjeta.ListTipoComida.Add(item.FkTipoComidaNavigation.Nombre);
+                listado.listaTarjetas.Add(tarjeta);
+            }
+            return listado;
         }
 
 
@@ -101,13 +122,18 @@ namespace ClubRecetasCompartidas.Controllers
         [HttpGet]
         public IActionResult Privacy()
         {
-           return View();
+            return View();
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            return View(
+                new ErrorViewModel
+                {
+                    RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier,
+                }
+            );
         }
     }
 }
