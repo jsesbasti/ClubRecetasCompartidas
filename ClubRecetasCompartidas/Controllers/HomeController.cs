@@ -82,6 +82,7 @@ namespace ClubRecetasCompartidas.Controllers
             return listado;
         }
 
+
         [HttpGet]
         public IActionResult Privacy()
         {
