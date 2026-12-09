@@ -179,6 +179,68 @@ namespace ClubRecetasCompartidas.Controllers
             );
         }
 
+        // Rellena los nombres que la vista muestra en las líneas de las listas al repintar el formulario
+        private async Task CompletarNombresAsync(CrearRecetaViewModel model)
+        {
+            var nombresIngredientes = await _db.Ingrediente.ToDictionaryAsync(i => i.IdIngrediente, i => i.Nombre);
+            var nombresUnidades = await _db.Unidad.ToDictionaryAsync(u => u.IdUnidad, u => u.Nombre);
+            var nombresTiposComida = await _db.TipoComida.ToDictionaryAsync(t => t.IdtipoComida, t => t.Nombre);
+            var nombresElectrodomesticos = await _db.Electrodomestico.ToDictionaryAsync(e => e.IdElectrodomestico, e => e.Nombre);
+
+            foreach (var ingrediente in model.Ingredientes)
+            {
+                ingrediente.NombreIngrediente = nombresIngredientes.GetValueOrDefault(ingrediente.FkIngrediente.GetValueOrDefault()) ?? "";
+                ingrediente.NombreUnidad = nombresUnidades.GetValueOrDefault(ingrediente.FkUnidad.GetValueOrDefault()) ?? "";
+            }
+
+            foreach (var tipoComida in model.TiposComida)
+                tipoComida.NombreTipoComida = nombresTiposComida.GetValueOrDefault(tipoComida.FkTipoComida.GetValueOrDefault()) ?? "";
+
+            foreach (var electrodomestico in model.Electrodomesticos)
+                electrodomestico.NombreElectrodomestico = nombresElectrodomesticos.GetValueOrDefault(electrodomestico.FkElectrodomestico.GetValueOrDefault()) ?? "";
+        }
+
+        // Comprueba que los ids de las listas existen y no se repiten; los errores van al ModelState
+        private async Task ValidarListasRecetaAsync(CrearRecetaViewModel model)
+        {
+            var idsIngredientes = (await _db.Ingrediente.Select(i => i.IdIngrediente).ToListAsync()).ToHashSet();
+            var idsUnidades = (await _db.Unidad.Select(u => u.IdUnidad).ToListAsync()).ToHashSet();
+            var idsTiposComida = (await _db.TipoComida.Select(t => t.IdtipoComida).ToListAsync()).ToHashSet();
+            var idsElectrodomesticos = (await _db.Electrodomestico.Select(e => e.IdElectrodomestico).ToListAsync()).ToHashSet();
+
+            for (var i = 0; i < model.Ingredientes.Count; i++)
+            {
+                var ingrediente = model.Ingredientes[i];
+
+                if (!idsIngredientes.Contains(ingrediente.FkIngrediente.GetValueOrDefault()))
+                    ModelState.AddModelError($"Ingredientes[{i}].FkIngrediente", "Selecciona un ingrediente válido.");
+
+                if (!idsUnidades.Contains(ingrediente.FkUnidad.GetValueOrDefault()))
+                    ModelState.AddModelError($"Ingredientes[{i}].FkUnidad", "Selecciona una unidad válida.");
+            }
+
+            for (var i = 0; i < model.TiposComida.Count; i++)
+            {
+                if (!idsTiposComida.Contains(model.TiposComida[i].FkTipoComida.GetValueOrDefault()))
+                    ModelState.AddModelError($"TiposComida[{i}].FkTipoComida", "Selecciona un tipo de comida válido.");
+            }
+
+            for (var i = 0; i < model.Electrodomesticos.Count; i++)
+            {
+                if (!idsElectrodomesticos.Contains(model.Electrodomesticos[i].FkElectrodomestico.GetValueOrDefault()))
+                    ModelState.AddModelError($"Electrodomesticos[{i}].FkElectrodomestico", "Selecciona un electrodoméstico válido.");
+            }
+
+            if (model.Ingredientes.GroupBy(i => i.FkIngrediente).Any(g => g.Count() > 1))
+                ModelState.AddModelError(nameof(model.Ingredientes), "Hay ingredientes repetidos.");
+
+            if (model.TiposComida.GroupBy(t => t.FkTipoComida).Any(g => g.Count() > 1))
+                ModelState.AddModelError(nameof(model.TiposComida), "Hay tipos de comida repetidos.");
+
+            if (model.Electrodomesticos.GroupBy(e => e.FkElectrodomestico).Any(g => g.Count() > 1))
+                ModelState.AddModelError(nameof(model.Electrodomesticos), "Hay electrodomésticos repetidos.");
+        }
+
         private async Task CargarDificultadesAsync()
         {
             // Dificultades ordenadas en el combo de fácil a difícil, por el IdDificultad (1, 2, 3)
@@ -210,80 +272,15 @@ namespace ClubRecetasCompartidas.Controllers
             var elaboracion = model.Elaboracion?.Trim() ?? "";
             var idDificultad = model.FkDificultad.GetValueOrDefault();
 
-            if (nombre.Length < 2 || nombre.Length > 200)
-            {
-                ModelState.AddModelError(
-                    nameof(model.Nombre),
-                    "El nombre debe tener entre 2 y 200 caracteres."
-                );
-            }
-
-            if (model.NumeroComensales < 1 || model.NumeroComensales > 10)
-            {
-                ModelState.AddModelError(
-                    nameof(model.NumeroComensales),
-                    "Los comensales deben ser entre 1 y 10."
-                );
-            }
-
-            if (model.TiempoElaboracion < 1 || model.TiempoElaboracion > 200)
-            {
-                ModelState.AddModelError(
-                    nameof(model.TiempoElaboracion),
-                    "El tiempo de elaboración debe estar entre 1 y 200 minutos."
-                );
-            }
-
-            if (elaboracion.Length < 10 || elaboracion.Length > 500)
-            {
-                ModelState.AddModelError(
-                    nameof(model.Elaboracion),
-                    "La descripción debe tener entre 10 y 500 caracteres."
-                );
-            }
-
-            if (
-                idDificultad <= 0
-                || !await _db.Dificultad.AnyAsync(d => d.IdDificultad == idDificultad)
-            )
-            {
-                ModelState.AddModelError(
-                    nameof(model.FkDificultad),
-                    "Selecciona una dificultad válida."
-                );
-            }
-
-            var idTipoComida = model.FkTipoComida.GetValueOrDefault();
-            if (
-                idTipoComida <= 0
-                || !await _db.TipoComida.AnyAsync(t => t.IdtipoComida == idTipoComida)
-            )
-            {
-                ModelState.AddModelError(
-                    nameof(model.FkTipoComida),
-                    "Selecciona un tipo de comida válido."
-                );
-            }
-
-            var idElectrodomestico = model.FkElectrodomestico.GetValueOrDefault();
-            if (
-                idElectrodomestico <= 0
-                || !await _db.Electrodomestico.AnyAsync(e =>
-                    e.IdElectrodomestico == idElectrodomestico
-                )
-            )
-            {
-                ModelState.AddModelError(
-                    nameof(model.FkElectrodomestico),
-                    "Selecciona un electrodoméstico válido."
-                );
-            }
+            await ValidarListasRecetaAsync(model);
 
             if (!ModelState.IsValid)
             {
                 await CargarDificultadesAsync();
                 await CargarTiposComidaAsync();
                 await CargarElectrodomesticosAsync();
+                await CargarOpcionesIngredienteAsync();
+                await CompletarNombresAsync(model);
                 return View(model);
             }
 
@@ -299,48 +296,31 @@ namespace ClubRecetasCompartidas.Controllers
                 FkDificultad = idDificultad,
             };
 
-            receta.RecetaTipoComida.Add(new RecetaTipoComida { FkTipoComida = idTipoComida });
-
-            receta.RecetaElectrodomestico.Add(
-                new RecetaElectrodomestico { FkElectrodomestico = idElectrodomestico }
-            );
-
-            var idIngrediente = model.FkIngrediente.GetValueOrDefault();
-            var cantidad = model.CantidadIngrediente.GetValueOrDefault();
-            var idUnidad = model.FkUnidad.GetValueOrDefault();
-
-            if (
-                idIngrediente <= 0
-                || !await _db.Ingrediente.AnyAsync(i => i.IdIngrediente == idIngrediente)
-            )
+            foreach (var tipoComida in model.TiposComida)
             {
-                ModelState.AddModelError(
-                    nameof(model.FkIngrediente),
-                    "Selecciona un ingrediente válido."
+                receta.RecetaTipoComida.Add(
+                    new RecetaTipoComida { FkTipoComida = tipoComida.FkTipoComida.GetValueOrDefault() }
                 );
             }
 
-            if (!double.IsFinite(cantidad) || cantidad <= 0)
+            foreach (var electrodomestico in model.Electrodomesticos)
             {
-                ModelState.AddModelError(
-                    nameof(model.CantidadIngrediente),
-                    "Introduce una cantidad mayor que cero."
+                receta.RecetaElectrodomestico.Add(
+                    new RecetaElectrodomestico { FkElectrodomestico = electrodomestico.FkElectrodomestico.GetValueOrDefault() }
                 );
             }
 
-            if (idUnidad <= 0 || !await _db.Unidad.AnyAsync(u => u.IdUnidad == idUnidad))
+            foreach (var ingrediente in model.Ingredientes)
             {
-                ModelState.AddModelError(nameof(model.FkUnidad), "Selecciona una unidad válida.");
+                receta.RecetaIngrediente.Add(
+                    new RecetaIngrediente
+                    {
+                        FkIngrediente = ingrediente.FkIngrediente.GetValueOrDefault(),
+                        Cantidad = ingrediente.CantidadIngrediente.GetValueOrDefault(),
+                        FkUnidad = ingrediente.FkUnidad.GetValueOrDefault(),
+                    }
+                );
             }
-
-            receta.RecetaIngrediente.Add(
-                new RecetaIngrediente
-                {
-                    FkIngrediente = idIngrediente,
-                    Cantidad = cantidad,
-                    FkUnidad = idUnidad,
-                }
-            );
 
             _db.Receta.Add(receta);
             await _db.SaveChangesAsync();
