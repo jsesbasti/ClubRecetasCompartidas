@@ -9,7 +9,7 @@ namespace ClubRecetasCompartidas.Models
         List<Receta> ListadoRecetas { get; set; }
         List<TipoUsuario> TiposUsuarios { get; set; }
         FiltrosRecetasViewModel Filtros { get; set; }
-        string      Username { get; set; }
-        int         TipoUsuario { get; set; }
+        string Username { get; set; }
+        int TipoUsuario { get; set; }
     }
 }
