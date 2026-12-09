@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ClubRecetasCompartidas.Models
+namespace ClubRecetasCompartidas.Models.Recetas
 {
     public class IngredienteViewModel
     {
