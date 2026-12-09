@@ -37,14 +37,14 @@ namespace DAL.Services
         public static async Task<bool> ModificarAsync(int id, ModificarUsuarioDto dto)
         {
             Validar.Id(id);
-            if (dto.NickName is not null)        Validar.Texto(dto.NickName, 20, true);
-            if (dto.Password is not null)        Validar.Texto(dto.Password, 100, true);
-            if (dto.Nombre is not null)          Validar.Texto(dto.Nombre, 50, false);
-            if (dto.Apellido is not null)        Validar.Texto(dto.Apellido, 50, false);
-            if (dto.Email is not null)           Validar.Texto(dto.Email, 50, true);
+            if (dto.NickName is not null) Validar.Texto(dto.NickName, 20, true);
+            if (dto.Password is not null) Validar.Texto(dto.Password, 100, true);
+            if (dto.Nombre is not null) Validar.Texto(dto.Nombre, 50, false);
+            if (dto.Apellido is not null) Validar.Texto(dto.Apellido, 50, false);
+            if (dto.Email is not null) Validar.Texto(dto.Email, 50, true);
             if (dto.FechaNacimiento is not null) Validar.Fecha(dto.FechaNacimiento, false);
-            if (dto.FkPais is not null)          Validar.Id(dto.FkPais.Value);
-            if (dto.FkTipoUsuario is not null)   Validar.Id(dto.FkTipoUsuario.Value);
+            if (dto.FkPais is not null) Validar.Id(dto.FkPais.Value);
+            if (dto.FkTipoUsuario is not null) Validar.Id(dto.FkTipoUsuario.Value);
             return await UsuarioDato.ModificarAsync(id, dto);
         }
 

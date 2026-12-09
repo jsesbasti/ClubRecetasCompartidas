@@ -40,14 +40,14 @@ namespace DAL.Services
         public static async Task<bool> ModificarAsync(int id, ModificarRecetaDto dto)
         {
             Validar.Id(id);
-            if (dto.Nombre is not null)            Validar.Texto(dto.Nombre, 200, true);
-            if (dto.Elaboracion is not null)       Validar.Texto(dto.Elaboracion, int.MaxValue, true);
-            if (dto.NumeroComensales is not null)  Validar.Positivo(dto.NumeroComensales.Value, "El número de comensales");
+            if (dto.Nombre is not null) Validar.Texto(dto.Nombre, 200, true);
+            if (dto.Elaboracion is not null) Validar.Texto(dto.Elaboracion, int.MaxValue, true);
+            if (dto.NumeroComensales is not null) Validar.Positivo(dto.NumeroComensales.Value, "El número de comensales");
             if (dto.TiempoElaboracion is not null) Validar.Positivo(dto.TiempoElaboracion.Value, "El tiempo de elaboración");
-            if (dto.FkDificultad is not null)      Validar.Id(dto.FkDificultad.Value);
-            if (dto.Ingredientes is not null)      Validar.LineasIngrediente(dto.Ingredientes);
+            if (dto.FkDificultad is not null) Validar.Id(dto.FkDificultad.Value);
+            if (dto.Ingredientes is not null) Validar.LineasIngrediente(dto.Ingredientes);
             if (dto.Electrodomesticos is not null) Validar.Ids(dto.Electrodomesticos, "electrodoméstico");
-            if (dto.TiposComida is not null)       Validar.Ids(dto.TiposComida, "tipo de comida");
+            if (dto.TiposComida is not null) Validar.Ids(dto.TiposComida, "tipo de comida");
             return await RecetaDato.ModificarAsync(id, dto);
         }
 

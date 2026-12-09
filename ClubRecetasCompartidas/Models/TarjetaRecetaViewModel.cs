@@ -32,8 +32,6 @@ namespace ClubRecetasCompartidas.Models
                 FotoPrincipal = r.Foto.FirstOrDefault()?.Imagen,
             };
 
-        // --> FALTA PONER EN LA TARJETA EL NICKNAME DEL CREADOR
-
         // necesito solo la primera foto de la receta, no todas, para mostrarla en la tarjeta de la receta
         //no se como ponerlo
         //public virtual ICollection<Foto> Foto { get; set; } = new List<Foto>();

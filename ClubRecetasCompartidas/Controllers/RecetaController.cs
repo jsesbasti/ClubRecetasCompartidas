@@ -1,31 +1,27 @@
-﻿using System;
-using System.Diagnostics;
-using ClubRecetasCompartidas.Dal.Data;
+﻿using System.Diagnostics;
 using ClubRecetasCompartidas.Dal.Models;
 using ClubRecetasCompartidas.Models;
-//using ClubRecetasCompartidas.Tools;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Context = ClubRecetasCompartidas.Dal.Data.ClubRecetasCompartidasContext;
 
-//using Microsoft.EntityFrameworkCore.Metadata.Internal;
-//using Context = ClubRecetasCompartidas.Dal.Data.ClubRecetasCompartidasContext;
 
 namespace ClubRecetasCompartidas.Controllers
 {
     public class RecetaController : Controller
     {
         // private readonly Context _db;
-        private readonly ClubRecetasCompartidasContext _db;
+        private readonly Context _db;
 
-        public RecetaController(ClubRecetasCompartidasContext db)
+        public RecetaController(Context db)
         {
             _db = db;
         }
 
         // public RecetaController(Context db) => _db = db;
+
 
         public async Task<IActionResult> CambiarFavorito(int id, string returnUrl)
         {
@@ -63,17 +59,7 @@ namespace ClubRecetasCompartidas.Controllers
         {
             //conectar a la base de datos y buscar la receta por id Y ACEPTADA
             //esta hecho por encima, REPASAR
-            var receta = await _db
-                .Receta.Include(r => r.FkUsuarioNavigation)
-                .Include(r => r.FkDificultadNavigation)
-                .Include(r => r.Foto)
-                .Include(r => r.RecetaIngrediente)
-                    .ThenInclude(ri => ri.FkIngredienteNavigation)
-                .Include(r => r.RecetaElectrodomestico)
-                    .ThenInclude(re => re.FkElectrodomesticoNavigation)
-                .Include(r => r.RecetaTipoComida)
-                    .ThenInclude(rt => rt.FkTipoComidaNavigation)
-                .FirstOrDefaultAsync(r => r.IdReceta == id);
+            var receta = await BuscarRecetaAsync(id);
 
             if (receta == null)
             {
@@ -86,17 +72,7 @@ namespace ClubRecetasCompartidas.Controllers
         {
             //conectar a la base de datos y buscar la receta por id
             //esta hecho por encima, REPASAR
-            var receta = await _db
-                .Receta.Include(r => r.FkUsuarioNavigation)
-                .Include(r => r.FkDificultadNavigation)
-                .Include(r => r.Foto)
-                .Include(r => r.RecetaIngrediente)
-                    .ThenInclude(ri => ri.FkIngredienteNavigation)
-                .Include(r => r.RecetaElectrodomestico)
-                    .ThenInclude(re => re.FkElectrodomesticoNavigation)
-                .Include(r => r.RecetaTipoComida)
-                    .ThenInclude(rt => rt.FkTipoComidaNavigation)
-                .FirstOrDefaultAsync(r => r.IdReceta == id);
+            var receta = await BuscarRecetaAsync(id);
 
             if (receta == null)
             {
@@ -105,15 +81,35 @@ namespace ClubRecetasCompartidas.Controllers
             return View(receta);
         }
 
+        private async Task<Receta?> BuscarRecetaAsync(int id)
+        {
+            var query = _db.Receta.AsQueryable();
+
+            query = query.Include(r => r.FkUsuarioNavigation);
+            query = query.Include(r => r.FkDificultadNavigation);
+            query = query.Include(r => r.Foto);
+            query = query
+                .Include(r => r.RecetaIngrediente)
+                    .ThenInclude(ri => ri.FkIngredienteNavigation);
+            query = query
+                .Include(r => r.RecetaElectrodomestico)
+                    .ThenInclude(re => re.FkElectrodomesticoNavigation);
+            query = query
+                .Include(r => r.RecetaTipoComida)
+                    .ThenInclude(rt => rt.FkTipoComidaNavigation);
+            var receta = await query.FirstOrDefaultAsync(r => r.IdReceta == id);
+            return (receta);
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult ModificarReceta(Receta receta)
         {
-            //si se puede modificar rellenar el tempdata  sucess con ok
-            //y si no rellenar el tempdata error con error, si podemos saber el porque,se especifica
-            return View(receta);
+        //si se puede modificar rellenar el tempdata  sucess con ok
+        //y si no rellenar el tempdata error con error, si podemos saber el porque,se especifica
+             return View(receta);
+           
         }
-
         // GET: RecetaController
         public ActionResult Index()
         {
@@ -195,7 +191,7 @@ namespace ClubRecetasCompartidas.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CrearReceta(CrearRecetaViewModel model)
         {
-            var nickName = HttpContext.Session.GetString("Usuario");
+            var nickName = HttpContext.Session.GetString("UserName");
 
             if (string.IsNullOrEmpty(nickName))
             {
@@ -206,7 +202,7 @@ namespace ClubRecetasCompartidas.Controllers
 
             if (usuario is null)
             {
-                HttpContext.Session.Remove("Usuario");
+                HttpContext.Session.Remove("UserName");
                 return RedirectToAction("Login", "Authentication");
             }
 

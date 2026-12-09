@@ -1,6 +1,6 @@
-﻿using System.Security.Cryptography;
+﻿using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
-using System.Linq;
 
 namespace ClubRecetasCompartidas.Tools
 {
@@ -9,26 +9,22 @@ namespace ClubRecetasCompartidas.Tools
         public static void CreatePasswordHash(
             string password,
             out byte[] passwordHash,
-            out byte[] passwordSalt)
+            out byte[] passwordSalt
+        )
         {
             using (var hmac = new HMACSHA512())
             {
                 passwordSalt = hmac.Key;
 
-                passwordHash = hmac.ComputeHash(
-                    Encoding.UTF8.GetBytes(password));
+                passwordHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(password));
             }
         }
 
-        public static bool VerifyPasswordHash(
-            string password,
-            byte[] storedHash,
-            byte[] storedSalt)
+        public static bool VerifyPasswordHash(string password, byte[] storedHash, byte[] storedSalt)
         {
             using (var hmac = new HMACSHA512(storedSalt))
             {
-                var computedHash = hmac.ComputeHash(
-                    Encoding.UTF8.GetBytes(password));
+                var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(password));
 
                 return computedHash.SequenceEqual(storedHash);
             }
