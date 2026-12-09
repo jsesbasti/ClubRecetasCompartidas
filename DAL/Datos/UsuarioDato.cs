@@ -138,14 +138,14 @@ namespace DAL.Datos
                     && await db.Usuario.AnyAsync(x => x.NickName == dto.NickName && x.IdUsuario != id))
                     throw new ValorDuplicadoException($"Ya existe un usuario con el NickName '{dto.NickName}'");
 
-                if (dto.NickName is not null)        u.NickName = dto.NickName;
-                if (dto.Password is not null)        u.Password = dto.Password;
-                if (dto.Nombre is not null)          u.Nombre = dto.Nombre;
-                if (dto.Apellido is not null)        u.Apellido = dto.Apellido;
-                if (dto.Email is not null)           u.Email = dto.Email;
+                if (dto.NickName is not null) u.NickName = dto.NickName;
+                if (dto.Password is not null) u.Password = dto.Password;
+                if (dto.Nombre is not null) u.Nombre = dto.Nombre;
+                if (dto.Apellido is not null) u.Apellido = dto.Apellido;
+                if (dto.Email is not null) u.Email = dto.Email;
                 if (dto.FechaNacimiento is not null) u.FechaNacimiento = dto.FechaNacimiento;
-                if (dto.FkPais is not null)          u.FkPais = dto.FkPais.Value;
-                if (dto.FkTipoUsuario is not null)   u.FkTipoUsuario = dto.FkTipoUsuario.Value;
+                if (dto.FkPais is not null) u.FkPais = dto.FkPais.Value;
+                if (dto.FkTipoUsuario is not null) u.FkTipoUsuario = dto.FkTipoUsuario.Value;
 
                 await db.SaveChangesAsync();
                 return true;

@@ -59,7 +59,7 @@ namespace ClubRecetasCompartidas.Controllers
                 ModelState.AddModelError(nameof(model.Password), "Contraseña incorrecta.");
                 return View(model);
             }
-            HttpContext.Session.SetString("Usuario", usuario.NickName);
+            HttpContext.Session.SetString("UserName", usuario.NickName);
             TempData["Success"] = "Inicio de sesión exitoso.";
             return RedirectToAction("Index", "Home");
         }
@@ -136,8 +136,8 @@ namespace ClubRecetasCompartidas.Controllers
                 return View(model);
             }
 
-            var nombrePais = model.Pais.Trim();
-            var pais = await _context.Pais.SingleOrDefaultAsync(p => p.Nombre == nombrePais);
+            var idpais = model.Pais;
+            var pais = await _context.Pais.SingleOrDefaultAsync(p => p.IdPais == idpais);
 
             if (pais == null)
             {
@@ -176,7 +176,7 @@ namespace ClubRecetasCompartidas.Controllers
             // Sería interesante redirigir al usuario a la página de index
 
             // return RedirectToAction(nameof(Login));
-            HttpContext.Session.SetString("NickNme", usuario.NickName);
+            HttpContext.Session.SetString("UserName", usuario.NickName);
             return RedirectToAction("Index", "Home");
         }
 

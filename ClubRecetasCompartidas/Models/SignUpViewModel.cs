@@ -52,8 +52,7 @@ namespace ClubRecetasCompartidas.Models
         public string Email { get; set; }
 
         [Required(ErrorMessage = "Introduce un país.")]
-        [DataType(DataType.Text)]
         [Display(Name = "País")]
-        public string Pais { get; set; }
+        public int Pais { get; set; }
     }
 }

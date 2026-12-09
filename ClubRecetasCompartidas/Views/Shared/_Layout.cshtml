@@ -32,7 +32,7 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Receta" asp-action="ListadoFavorito">Favoritos</a>
                         </li>
 
-                        @if (Context.Session.GetString("Usuario") != null)
+                        @if (Context.Session.GetString("UserName") != null)
                         {
                             <!-- Si HAY sesión iniciada: muestra el nombre y el botón de Salir -->
                             <li class="nav-item">
@@ -40,7 +40,7 @@
                             </li>
 
                             <li class="nav-item d-flex align-items-center me-2">
-                                <span class="navbar-text text-dark">Hola, @Context.Session.GetString("Usuario")</span>
+                                <span class="navbar-text text-dark">Hola, @Context.Session.GetString("UserName")</span>
                             </li>
 
                             <form asp-controller="Autentication" asp-action="Logout" method="post" asp-antiforgery="true"> 
