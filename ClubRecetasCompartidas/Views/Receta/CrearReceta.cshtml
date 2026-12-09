@@ -1,4 +1,6 @@
-﻿@model ClubRecetasCompartidas.Models.CrearRecetaViewModel
+﻿@using ClubRecetasCompartidas.Models.Recetas
+@model CrearRecetaViewModel
+
 <div class="container py-4">
     <h1 class="display-4 text-center mb-4">Crear nueva receta</h1>
         <form asp-action="CrearReceta" asp-controller="Receta" method="post" asp-antiforgery="true">
@@ -104,7 +106,7 @@
 @section Scripts {
     @{  await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
     <script src="~/js/modal-lista.js" asp-append-version="true"></script>
-    @{  await Html.RenderPartialAsync("_IngredientesModalScriptsPartial"); }
-    @{  await Html.RenderPartialAsync("_TiposComidaModalScriptsPartial"); }
-    @{  await Html.RenderPartialAsync("_ElectrodomesticosModalScriptsPartial"); }
+    @{  await Html.RenderPartialAsync("Modales/_IngredientesModalScriptsPartial"); }
+    @{  await Html.RenderPartialAsync("Modales/_TiposComidaModalScriptsPartial"); }
+    @{  await Html.RenderPartialAsync("Modales/_ElectrodomesticosModalScriptsPartial"); }
 }

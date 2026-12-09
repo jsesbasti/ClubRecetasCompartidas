@@ -1,11 +1,11 @@
 ﻿using System.Diagnostics;
 using ClubRecetasCompartidas.Dal.Models;
-using ClubRecetasCompartidas.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Context = ClubRecetasCompartidas.Dal.Data.ClubRecetasCompartidasContext;
+using ClubRecetasCompartidas.Models.Recetas;
 
 
 namespace ClubRecetasCompartidas.Controllers
