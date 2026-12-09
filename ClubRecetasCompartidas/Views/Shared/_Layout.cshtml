@@ -24,6 +24,7 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
@@ -44,6 +45,10 @@
                         @if (Context.Session.GetString("UserName") != null)
                         {
                             <!-- Si HAY sesión iniciada: muestra el nombre y el botón de Salir -->
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Receta" asp-action="CrearReceta">Crear Receta</a>
+                            </li>
+
                             <li class="nav-item d-flex align-items-center me-2">
                                 <span class="navbar-text text-dark">Hola, @Context.Session.GetString("UserName")</span>
                             </li>

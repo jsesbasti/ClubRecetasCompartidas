@@ -1,19 +1,19 @@
+using System.Text.RegularExpressions;
 using ClubRecetasCompartidas.Dal.Data;
 using Microsoft.EntityFrameworkCore;
-using System.Text.RegularExpressions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 var conexionPlantilla = builder.Configuration.GetConnectionString("Club")
-?? throw new InvalidOperationException("Falta cadena de conexión");
+    ?? throw new InvalidOperationException("Falta cadena de conexión");
 
 // .NET no expande los ${VARIABLE} de appsettings.json: se sustituyen aquí por variables de entorno.
-var conexion = Regex.Replace(conexionPlantilla, @"\$\{(\w+)\}",
-    m => Environment.GetEnvironmentVariable(m.Groups[1].Value) ?? "");
+var conexion = Regex.Replace(conexionPlantilla, @"\$\{(\w+)\}", m =>
+    Environment.GetEnvironmentVariable(m.Groups[1].Value) ?? ""
+);
 
 // Add services to the container.
-builder.Services.AddDbContext<ClubRecetasCompartidasContext>(op =>
-op.UseSqlServer(conexion));
+builder.Services.AddDbContext<ClubRecetasCompartidasContext>(op => op.UseSqlServer(conexion));
 
 builder.Services.AddControllersWithViews();
 
@@ -41,10 +41,7 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();

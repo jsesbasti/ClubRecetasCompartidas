@@ -1,0 +1,112 @@
+﻿@using ClubRecetasCompartidas.Models.Recetas
+@model CrearRecetaViewModel
+
+<div class="container py-4">
+    <h1 class="display-4 text-center mb-4">Crear nueva receta</h1>
+        <form asp-action="CrearReceta" asp-controller="Receta" method="post" asp-antiforgery="true">
+
+            <div asp-validation-summary="All" class="text-danger"></div>
+                
+            <div class="form-group">
+                <label asp-for="Nombre" name="Nombre" class="control-label"></label>
+                    <input asp-for="Nombre" name="Nombre" class="form-control" />
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+                
+            <div class="form-group">
+                <label asp-for="NumeroComensales" name="NumeroComensales" class="control-label"></label>
+                    <input asp-for="NumeroComensales" name="NumeroComensales" class="form-control" />
+                    <span asp-validation-for="NumeroComensales" class="text-danger"></span>
+            </div>
+                
+            <div class="form-group">
+                <label asp-for="TiempoElaboracion" name="TiempoElaboracion" class="control-label"></label>
+                    <input asp-for="TiempoElaboracion" name="TiempoElaboracion" class="form-control" />
+                    <span asp-validation-for="TiempoElaboracion" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Elaboracion" name="Elaboracion" class="control-label"></label>
+                    <input asp-for="Elaboracion" name="Elaboracion" class="form-control" />
+                    <span asp-validation-for="Elaboracion" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="FkDificultad" class="form-label">Dificultad</label>
+                    <select asp-for="FkDificultad" asp-items="ViewBag.Dificultades" class="form-select">
+                        <option value="">Selecciona una dificultad</option>
+                    </select>
+                    <span asp-validation-for="FkDificultad" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Tipos de comida</label>
+                <div id="lista-tipos-comida" class="mb-2">
+                    @for (var i = 0; i < Model.TiposComida.Count; i++)
+                    {
+                        var tipoComida = Model.TiposComida[i];
+
+                        <span class="badge bg-light text-dark border me-2 mb-2 p-2 lista-item">
+                            <span>@tipoComida.NombreTipoComida</span>
+                            <input type="hidden" data-campo="FkTipoComida" name="TiposComida[@i].FkTipoComida" value="@tipoComida.FkTipoComida" />
+                            <button type="button" class="btn-close ms-2 btn-quitar-item" aria-label="Quitar"></button>
+                        </span>
+                    }
+                </div>
+                <button type="button" class="btn btn-secondary" id="btn-tipo-comida" data-bs-toggle="modal" data-bs-target="#modal-tipo-comida">+ Agregar Tipo de comida</button>
+                <span asp-validation-for="TiposComida" class="text-danger d-block"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Electrodomésticos</label>
+                <div id="lista-electrodomesticos" class="mb-2">
+                    @for (var i = 0; i < Model.Electrodomesticos.Count; i++)
+                    {
+                        var electrodomestico = Model.Electrodomesticos[i];
+
+                        <span class="badge bg-light text-dark border me-2 mb-2 p-2 lista-item">
+                            <span>@electrodomestico.NombreElectrodomestico</span>
+                            <input type="hidden" data-campo="FkElectrodomestico" name="Electrodomesticos[@i].FkElectrodomestico" value="@electrodomestico.FkElectrodomestico" />
+                            <button type="button" class="btn-close ms-2 btn-quitar-item" aria-label="Quitar"></button>
+                        </span>
+                    }
+                </div>
+                <button type="button" class="btn btn-secondary" id="btn-electrodomestico" data-bs-toggle="modal" data-bs-target="#modal-electrodomestico">+ Agregar Electrodoméstico</button>
+            </div>
+
+
+            <div class="mb-3">
+                <label class="form-label">Ingredientes</label>
+                <div id="lista-ingredientes" class="mb-2">
+                    @for (var i = 0; i < Model.Ingredientes.Count; i++)
+                    {
+                        var ingrediente = Model.Ingredientes[i];
+
+                        <span class="badge bg-light text-dark border me-2 mb-2 p-2 lista-item">
+                            <span>@ingrediente.NombreIngrediente - @ingrediente.CantidadIngrediente @ingrediente.NombreUnidad</span>
+                            <input type="hidden" data-campo="FkIngrediente" name="Ingredientes[@i].FkIngrediente" value="@ingrediente.FkIngrediente" />
+                            <input type="hidden" data-campo="CantidadIngrediente" name="Ingredientes[@i].CantidadIngrediente" value="@ingrediente.CantidadIngrediente" />
+                            <input type="hidden" data-campo="FkUnidad" name="Ingredientes[@i].FkUnidad" value="@ingrediente.FkUnidad" />
+                            <button type="button" class="btn-close ms-2 btn-quitar-item" aria-label="Quitar"></button>
+                        </span>
+                    }
+                </div>
+                <button type="button" class="btn btn-secondary" id="btn-ingrediente" data-bs-toggle="modal" data-bs-target="#modal-ingrediente">+ Agregar Ingrediente</button>
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-3">Guardar receta</button>
+        </form>
+
+        @* Va fuera del form de la receta: los forms no se pueden anidar *@
+        <partial name="Modales/_ModalIngredientePartial" model="new IngredienteViewModel()" />
+        <partial name="Modales/_ModalTipoComidaPartial" model="new TipoComidaViewModel()" />
+        <partial name="Modales/_ModalElectrodomesticoPartial" model="new ElectrodomesticoViewModel()" />
+</div>
+
+@section Scripts {
+    @{  await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script src="~/js/modal-lista.js" asp-append-version="true"></script>
+    @{  await Html.RenderPartialAsync("Modales/_IngredientesModalScriptsPartial"); }
+    @{  await Html.RenderPartialAsync("Modales/_TiposComidaModalScriptsPartial"); }
+    @{  await Html.RenderPartialAsync("Modales/_ElectrodomesticosModalScriptsPartial"); }
+}

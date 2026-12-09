@@ -141,12 +141,12 @@ namespace DAL.Datos
                 await ComprobarReferenciasAsync(db, null, dto.FkDificultad,
                     dto.Ingredientes, dto.Electrodomesticos, dto.TiposComida);
 
-                if (dto.Nombre is not null)            receta.Nombre = dto.Nombre;
-                if (dto.EstaAceptada is not null)      receta.EstaAceptada = dto.EstaAceptada.Value;
-                if (dto.NumeroComensales is not null)  receta.NumeroComensales = dto.NumeroComensales.Value;
+                if (dto.Nombre is not null) receta.Nombre = dto.Nombre;
+                if (dto.EstaAceptada is not null) receta.EstaAceptada = dto.EstaAceptada.Value;
+                if (dto.NumeroComensales is not null) receta.NumeroComensales = dto.NumeroComensales.Value;
                 if (dto.TiempoElaboracion is not null) receta.TiempoElaboracion = dto.TiempoElaboracion.Value;
-                if (dto.Elaboracion is not null)       receta.Elaboracion = dto.Elaboracion;
-                if (dto.FkDificultad is not null)      receta.FkDificultad = dto.FkDificultad.Value;
+                if (dto.Elaboracion is not null) receta.Elaboracion = dto.Elaboracion;
+                if (dto.FkDificultad is not null) receta.FkDificultad = dto.FkDificultad.Value;
 
                 if (dto.Ingredientes is not null)
                 {

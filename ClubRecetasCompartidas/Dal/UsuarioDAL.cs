@@ -1,6 +1,4 @@
 ﻿namespace ClubRecetasCompartidas.Dal
 {
-    public class UsuarioDAL
-    {
-    }
+    public class UsuarioDAL { }
 }

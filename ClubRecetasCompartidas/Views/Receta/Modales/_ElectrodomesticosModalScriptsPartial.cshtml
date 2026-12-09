@@ -1,0 +1,15 @@
+<script>
+    initModalLista({
+        lista: "lista-electrodomesticos",
+        modal: "modal-electrodomestico",
+        form: "form-electrodomestico",
+        error: "modal-electrodomestico-error",
+        prefijo: "Electrodomesticos",
+        campos: [
+            { campo: "FkElectrodomestico", id: "FkElectrodomestico" }
+        ],
+        texto: v => v.FkElectrodomestico.texto,
+        unico: "FkElectrodomestico",
+        mensajeRepetido: "Ese electrodoméstico ya está en la receta."
+    });
+</script>

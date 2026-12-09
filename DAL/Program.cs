@@ -441,7 +441,7 @@ static class Program
         Console.WriteLine("Ingredientes (al menos uno):");
         foreach (var l in await LeerLineasIngredienteAsync())
             receta.RecetaIngrediente.Add(new RecetaIngrediente
-                { FkIngrediente = l.IdIngrediente, FkUnidad = l.IdUnidad, Cantidad = l.Cantidad });
+            { FkIngrediente = l.IdIngrediente, FkUnidad = l.IdUnidad, Cantidad = l.Cantidad });
 
         Console.WriteLine("Electrodomésticos que necesita:");
         foreach (var id in await ElegirElectrodomesticosAsync())
