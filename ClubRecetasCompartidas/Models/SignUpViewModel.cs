@@ -5,6 +5,29 @@ namespace ClubRecetasCompartidas.Models
 {
     public class SignUpViewModel
     {
+        [Required(ErrorMessage = "Introduce un nombre.")]
+        [StringLength(
+            50,
+            ErrorMessage = "El nombre si lo pones debe tener un mínimo de 2 letras, hasta 50.",
+            MinimumLength = 2
+        )]
+        public string Nombre { get; set; }
+
+        [Required(ErrorMessage = "Introduce un apellido.")]
+        [StringLength(
+            50,
+            ErrorMessage = "El apellido si lo pones debe tener un mínimo de 2 letras, hasta 50.",
+            MinimumLength = 2
+        )]
+        public string Apellido { get; set; }
+
+        [Required(ErrorMessage = "Introduce tu fecha de nacimiento en formato dd/mm/yyyy.")]
+        [DataType(DataType.Date)]
+        public DateTime FechaNacimiento { get; set; }
+
+        [DataType(DataType.Date)]
+        public DateTime FechaRegistro { get; set; }
+
         [Required(ErrorMessage = "Introduce un NickName.")]
         [StringLength(
             100,
@@ -29,8 +52,7 @@ namespace ClubRecetasCompartidas.Models
         public string Email { get; set; }
 
         [Required(ErrorMessage = "Introduce un país.")]
-        [DataType(DataType.Text)]
         [Display(Name = "País")]
-        public string Pais { get; set; }
+        public int Pais { get; set; }
     }
 }
