@@ -2,6 +2,9 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
+// Este Controller servirá para hacer Login y para Registrar (SignUp) a los usuarios de la aplicación.
+
+
 namespace ClubRecetasCompartidas.Controllers
 {
     public class AutenticationController : Controller
@@ -12,11 +15,17 @@ namespace ClubRecetasCompartidas.Controllers
             return View();
         }
         //funcion get para validar usuario
-        public ActionResult Login()
+
+        public IActionResult Login(string? origen = null)
         {
+            if (origen == "favoritos")
+            {
+                TempData["Error"] = "Debes iniciar sesión para ver tus recetas favoritas.";
+            }
             return View();
         }
         //funcion get para crear usuario 
+       
         public ActionResult SignUp()
         {
             return View();
