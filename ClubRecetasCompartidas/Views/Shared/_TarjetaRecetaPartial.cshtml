@@ -3,7 +3,7 @@
 @if (Model != null)
 {
     <!-- Al clicar en la tarjeta va al Detalle de la receta -->
-    <div class="tarjeta-receta" onclick="window.location.href='@Url.Action("Detalle", "Receta", new { id = Model.IdReceta })'">
+    <div class="tarjeta-receta" onclick="window.location.href='@Url.Action("DetalleReceta", "Receta", new { id = Model.IdReceta })'">
 
         <!-- Cabecera: Título a la izquierda + Corazón a la derecha -->
         <div class="tarjeta-cabecera">

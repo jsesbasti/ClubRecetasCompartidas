@@ -112,8 +112,8 @@ namespace ClubRecetasCompartidas.Controllers
 
         public async Task<IActionResult> DetalleReceta(int id)
         {
-            //conectar a la base de datos y buscar la receta por id Y ACEPTADA
-            //esta hecho por encima, REPASAR
+            //conectar a la base de datos y buscar la receta por id 
+            
             var receta = await BuscarRecetaAsync(id);
 
             if (receta == null)
