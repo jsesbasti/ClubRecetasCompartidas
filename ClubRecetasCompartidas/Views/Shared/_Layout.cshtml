@@ -28,7 +28,7 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
-                         @if (Context.Session.GetString("UserName") != null)
+                         @if (!string.IsNullOrEmpty(Context.Session.GetString("UserName")))
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Receta" asp-action="ListadoFavorito">Favoritos</a>
@@ -57,10 +57,6 @@
                                 <span class="navbar-text text-dark">Hola, @Context.Session.GetString("UserName")</span>
                             </li>
                             
-                            <li class="nav-item">
-
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Autentication" asp-action="Login" asp-route-origen="layout">Favoritos</a>
-                            </li>
                             <!-- Botón de Salir -->
                             @* ------------------------------------------------------*@
                                 <details style="position: relative; display: inline-block; cursor: pointer;">

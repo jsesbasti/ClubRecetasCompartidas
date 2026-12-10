@@ -20,47 +20,7 @@ namespace ClubRecetasCompartidas.Controllers
             _logger = logger;
         }
 
-        //public async Task<IActionResult> Index()
-        //{
-        //    // 1. Si hay usuario logueado, sacamos los IDs de sus recetas favoritas en una sola consulta
-        //    HashSet<int> idsFavoritas = new HashSet<int>();
-        //    var username = HttpContext.Session.GetString("UserName");
-
-        //    if (!string.IsNullOrEmpty(username))
-        //    {
-        //        var idUsuario = await _db.Usuario
-        //            .Where(u => u.NickName == username)
-        //            .Select(u => (int?)u.IdUsuario)
-        //            .FirstOrDefaultAsync();
-
-        //        if (idUsuario != null)
-        //        {
-        //            var favs = await _db.UsuarioFavorito
-        //                .Where(uf => uf.FkUsuario == idUsuario)
-        //                .Select(uf => uf.FkReceta)
-        //                .ToListAsync();
-
-        //            idsFavoritas = new HashSet<int>(favs);
-        //        }
-        //    }
-
-        //    // 2. Traemos todas las recetas aceptadas y marcamos cuáles tienen el corazón rojo
-        //    var recetas = await _db.Receta
-        //        .AsNoTracking()
-        //        .Where(r => r.EstaAceptada)
-        //        .Select(r => new TarjetaRecetaViewModel
-        //        {
-        //            IdReceta = r.IdReceta,
-        //            Nombre = r.Nombre,
-        //            TiempoElaboracion = r.TiempoElaboracion,
-        //            NombreDificultad = r.FkDificultadNavigation.Nombre,
-        //            FotoPrincipal = r.Foto.FirstOrDefault().Imagen,
-        //            EsFavorita = idsFavoritas.Contains(r.IdReceta)
-        //        })
-        //        .ToListAsync(); 
-        //    return View(recetas);
-        //}
-
+        
        
 public async Task<IActionResult> Index([FromQuery] FiltrosRecetasViewModel f)
         {
@@ -131,8 +91,8 @@ public async Task<IActionResult> Index([FromQuery] FiltrosRecetasViewModel f)
         [HttpGet]
         // Endpoint para buscar recetas por nombre o ingrediente, devuelve un PartialView con los resultados
         [HttpGet]
-        [ActionName("BuscarRecetasAsync")]
-        public async Task<IActionResult> BuscarRecetasAsync(string q)
+        
+        public async Task<IActionResult> BuscarReceta(string q)
         {
                 
             // 1. Obtener el ID del usuario logueado (si hay sesión activa)
@@ -148,8 +108,8 @@ public async Task<IActionResult> Index([FromQuery] FiltrosRecetasViewModel f)
 
             // 2. Partir solo de las recetas aceptadas
             var query = _db.Receta
-                .AsNoTracking()
-                .Where(r => r.EstaAceptada);
+                .AsNoTracking();
+                //.Where(r => r.EstaAceptada);
 
             // 3. Buscar en los 5 sitios a la vez si hay texto escrito
             if (!string.IsNullOrWhiteSpace(q))

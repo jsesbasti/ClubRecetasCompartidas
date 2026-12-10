@@ -1,5 +1,6 @@
 ﻿using ClubRecetasCompartidas.Dal.Models;
 using ClubRecetasCompartidas.Models;
+using ClubRecetasCompartidas.Models.Recetas;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -65,24 +66,8 @@ namespace ClubRecetasCompartidas.Controllers
 
             var viewModel = new DetalleRecetaViewModel
             {
-                IdReceta = r.IdReceta,
-                Nombre = r.Nombre,
-                EstaAceptada = r.EstaAceptada,
-                NumeroComensales = r.NumeroComensales,
-                TiempoElaboracion = r.TiempoElaboracion,
-                FechaCreacion = r.FechaCreacion,
-                Elaboracion = r.Elaboracion,
-                FkUsuario = r.FkUsuario,
-                FkDificultad = r.FkDificultad,
-                FkDificultadNavigation = r.FkDificultadNavigation,
-                FkUsuarioNavigation = r.FkUsuarioNavigation,
-                Foto = r.Foto,
-                RecetaElectrodomestico = r.RecetaElectrodomestico,
-                RecetaIngrediente = r.RecetaIngrediente,
-                RecetaTipoComida = r.RecetaTipoComida,
-                UsuarioFavorito = r.UsuarioFavorito
+                RecetaDetalle = r
             };
-
 
             int? tipoUsuario = null;
             var username = HttpContext.Session.GetString("UserName");
@@ -160,20 +145,7 @@ namespace ClubRecetasCompartidas.Controllers
 
             var viewModel = new DetalleRecetaViewModel
             {
-                IdReceta = r.IdReceta,
-                Nombre = r.Nombre,
-                EstaAceptada = r.EstaAceptada,
-                NumeroComensales = r.NumeroComensales,
-                TiempoElaboracion = r.TiempoElaboracion,
-                FechaCreacion = r.FechaCreacion,
-                Elaboracion = r.Elaboracion,
-                FkUsuario = r.FkUsuario,
-                FkDificultad = r.FkDificultad,
-                FkUsuarioNavigation = r.FkUsuarioNavigation,
-                Foto = r.Foto,
-                RecetaIngrediente = r.RecetaIngrediente,
-                RecetaElectrodomestico = r.RecetaElectrodomestico,
-                RecetaTipoComida = r.RecetaTipoComida
+                RecetaDetalle = r
             };
 
             return View(viewModel);
@@ -186,7 +158,7 @@ namespace ClubRecetasCompartidas.Controllers
                 .Include(r => r.RecetaIngrediente)
                 .Include(r => r.RecetaElectrodomestico)
                 .Include(r => r.RecetaTipoComida)
-                .FirstOrDefaultAsync(r => r.IdReceta == model.IdReceta);
+                .FirstOrDefaultAsync(r => r.IdReceta == model.RecetaDetalle.IdReceta);
 
             if (recetaDb == null) return NotFound();
 
@@ -194,11 +166,11 @@ namespace ClubRecetasCompartidas.Controllers
             if (recetaDb.EstaAceptada) return Forbid();
 
             // 1. Actualizar campos básicos
-            recetaDb.Nombre = model.Nombre;
-            recetaDb.NumeroComensales = model.NumeroComensales;
-            recetaDb.TiempoElaboracion = model.TiempoElaboracion;
-            recetaDb.FkDificultad = model.FkDificultad;
-            recetaDb.Elaboracion = model.Elaboracion;
+            recetaDb.Nombre = model.RecetaDetalle.Nombre;
+            recetaDb.NumeroComensales = model.RecetaDetalle.NumeroComensales;
+            recetaDb.TiempoElaboracion = model.RecetaDetalle.TiempoElaboracion;
+            recetaDb.FkDificultad = model.RecetaDetalle.FkDificultad;
+            recetaDb.Elaboracion = model.RecetaDetalle.Elaboracion;
 /*
             // 2. Si subió una foto nueva, la convertimos a byte[] y sustituimos la anterior
             if (nuevaFoto != null && nuevaFoto.Length > 0)
@@ -219,9 +191,9 @@ namespace ClubRecetasCompartidas.Controllers
             }
 */
             // 3. Actualizar cantidades de ingredientes existentes
-            if (model.RecetaIngrediente != null)
+            if (model.RecetaDetalle.RecetaIngrediente != null)
             {
-                foreach (var ingEditado in model.RecetaIngrediente)
+                foreach (var ingEditado in model.RecetaDetalle.RecetaIngrediente)
                 {
                     var ingDb = recetaDb.RecetaIngrediente
                         .FirstOrDefault(ri => ri.IdRecetaIngrediente == ingEditado.IdRecetaIngrediente);
