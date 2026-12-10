@@ -1,8 +1,9 @@
-﻿@model ClubRecetasCompartidas.Dal.Models.Receta
+﻿@model ClubRecetasCompartidas.Models.DetalleRecetaViewModel
+@using Microsoft.AspNetCore.Http
 @{
     ViewData["Title"] = "Detalle Receta Page";
+   
 }
-
 
 <div class="text-center">
     <h1 class="display-4">Detalle de la Receta</h1>
@@ -10,4 +11,7 @@
 
 <partial name="_DetalleRecetaPartial" model="Model" />
 
-<a asp-action="Index" class="btn btn-secondary mt-3">Volver al listado</a>
+<div class="d-flex justify-content-between align-items-center mt-4" style="max-width: 900px; margin: 0 auto;">
+    <a asp-action="Index" class="btn btn-secondary">← Volver al listado</a>
+  
+</div>

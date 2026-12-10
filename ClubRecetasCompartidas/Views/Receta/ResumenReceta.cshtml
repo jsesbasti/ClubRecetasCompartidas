@@ -1,0 +1,16 @@
+﻿@{
+    ViewData["Title"] = "Resumen de Recetas";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Resumen de Recetas</h1>
+
+</div>
+@model IEnumerable<ClubRecetasCompartidas.Models.Recetas.ResumenRecetaViewModel>
+<div>
+    @foreach (var receta in Model)
+    {
+        <partial name="_TarjetaRecetaPartial" model="receta" />
+    }
+</div>
+
