@@ -19,7 +19,7 @@ namespace ClubRecetasCompartidas.Controllers
             _db = db;
             _logger = logger;
         }
-        // GET: EditorController
+        //GET: EditorController
         public ActionResult EditorDetalleReceta()
         {
             return View();
@@ -47,7 +47,7 @@ namespace ClubRecetasCompartidas.Controllers
             return View(recetasPendientes);//RedirectToAction("ListadoEditor",recetasPendientes);
         }
         //public async Task<IActionResult> EditorDetalleRecetaAsync(int id)
-        public async Task<IActionResult> EditorDetalleReceta(int id)
+        public async Task<IActionResult> DetalleRecetaEditor(int id)
         {
             var r = await _db.Receta
                 .AsNoTracking()
@@ -138,7 +138,7 @@ namespace ClubRecetasCompartidas.Controllers
             await _db.SaveChangesAsync();
 
             // 3. Volver a la vista de detalle (ya sin el botón de aceptar)
-            return RedirectToAction("EditorDetalleReceta", new { id = id });
+            return RedirectToAction("DetalleRecetaEditor", new { id = id });
         }
         [HttpGet]
         public async Task<IActionResult> ModificarRecetaEditor(int id)
@@ -158,7 +158,7 @@ namespace ClubRecetasCompartidas.Controllers
             // Seguridad: Si ya está aceptada, no se puede editar
             if (r.EstaAceptada)
             {
-                return RedirectToAction("EditorDetalleReceta", new { id = r.IdReceta });
+                return RedirectToAction("DetalleRecetaEditor", new { id = r.IdReceta });
             }
 
             // Listas para los desplegables y checkboxes de la vista
@@ -271,7 +271,7 @@ namespace ClubRecetasCompartidas.Controllers
             await _db.SaveChangesAsync();
 
             // Volvemos a la ficha de detalle ya actualizada
-            return RedirectToAction("EditorDetalleReceta", new { id = recetaDb.IdReceta });
+            return RedirectToAction("DetalleRecetaEditor", new { id = recetaDb.IdReceta });
         }
 
 
