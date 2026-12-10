@@ -1,9 +1,9 @@
-﻿@model ClubRecetasCompartidas.Dal.Models.Receta
+﻿@model ClubRecetasCompartidas.Models.DetalleRecetaViewModel
 
 @if (Model != null)
 {
     <!-- enctype="multipart/form-data" es obligatorio para poder subir fotos nuevas -->
-    <form asp-controller="Receta" asp-action="Editar" method="post" enctype="multipart/form-data">
+    <form asp-controller="Editor" asp-action="ModificarRecetaEditor" method="post" enctype="multipart/form-data">
         <input type="hidden" asp-for="IdReceta" />
         <input type="hidden" asp-for="FkUsuario" />
         <input type="hidden" asp-for="FechaCreacion" />
