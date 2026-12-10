@@ -41,6 +41,10 @@
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Autentication" asp-action="Login" asp-route-origen="layout">Favoritos</a>
                             </li>
                         }
+                        <li class="nav-item">
+
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Editor" asp-action="EditorRecetasPendientes">Listado</a>
+                        </li>
                        
                         @if (Context.Session.GetString("UserName") != null)
                         {
@@ -51,6 +55,11 @@
 
                             <li class="nav-item d-flex align-items-center me-2">
                                 <span class="navbar-text text-dark">Hola, @Context.Session.GetString("UserName")</span>
+                            </li>
+                            
+                            <li class="nav-item">
+
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Autentication" asp-action="Login" asp-route-origen="layout">Favoritos</a>
                             </li>
                             <!-- Botón de Salir -->
                             @* ------------------------------------------------------*@
