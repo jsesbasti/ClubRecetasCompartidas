@@ -59,19 +59,6 @@
                             
                             <!-- Botón de Salir -->
                             @* ------------------------------------------------------*@
-                                <details style="position: relative; display: inline-block; cursor: pointer;">
-                                <!-- Dibujo de usuario (sin aspecto de botón) -->
-                                    <summary style="list-style: none; font-size: 24px;" title="Mi cuenta">
-                                        👤
-                                    </summary>
-
-                                    <!-- Desplegable -->
-                                    <div style="position: absolute; right: 0; background: white; border: 1px solid #ccc; border-radius: 6px; padding: 8px; min-width: 140px; z-index: 1000;">
-                                        <a asp-controller="Autentication" asp-action="Perfil" style="display: block; padding: 4px 8px; text-decoration: none; color: black;">Ver perfil</a>
-                                        <hr style="margin: 4px 0;">
-                                        <a asp-controller="Autentication" asp-action="Logout" style="display: block; padding: 4px 8px; text-decoration: none; color: red;">Cerrar sesión</a>
-                                    </div>
-                                </details>
 
                            @* ----------------------------------------------------- *@
 
@@ -84,11 +71,23 @@
                     <div class="d-flex align-items-center gap-2">
                         @if (userName != null)
                         {
+                                <details style="position: relative; display: inline-block; cursor: pointer;">
+                                <!-- Dibujo de usuario (sin aspecto de botón) -->
+                                    <summary style="list-style: none; font-size: 24px;" title="@userName">
+                                        @userName 👤
+                                    </summary>
+
+                                    <!-- Desplegable -->
+                                    <div style="position: absolute; right: 0; background: white; border: 1px solid #ccc; border-radius: 6px; padding: 8px; min-width: 140px; z-index: 1000;">
+                                        <a asp-controller="Usuario" asp-action="Configuracion" style="display: block; padding: 4px 8px; text-decoration: none; color: black;">Ajustes</a>
+                                        <hr style="margin: 4px 0;">
+                                        <form asp-controller="Autentication" asp-action="Logout" method="post" asp-antiforgery="true" class="mb-0">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Cerrar sesión</button>
+                                        </form>
+                                    </div>
+                                </details>
                             <!-- Si HAY sesión iniciada: muestra el nombre y el botón de Salir -->
-                            <a href="/Usuario/Configuracion" class="navbar-text text-light text-decoration-none me-2">Hola, <strong>@userName</strong></a>
-                            <form asp-controller="Autentication" asp-action="Logout" method="post" asp-antiforgery="true" class="mb-0">
-                                <button type="submit" class="btn btn-outline-light btn-sm">Salir de sesión</button>
-                            </form>
+                            @* <a href="/Usuario/Configuracion" class="navbar-text text-light text-decoration-none me-2">Hola, <strong>@userName</strong></a> *@
                         }
                         else
                         {
