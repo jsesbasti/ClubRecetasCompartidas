@@ -65,6 +65,7 @@ namespace ClubRecetasCompartidas.Controllers
                 return View(model);
             }
             HttpContext.Session.SetString("UserName", usuario.NickName);
+            HttpContext.Session.SetInt32("TipoUsuario", usuario.FkTipoUsuario);
             TempData["Success"] = "Inicio de sesión exitoso.";
             return RedirectToAction("Index", "Home");
         }
