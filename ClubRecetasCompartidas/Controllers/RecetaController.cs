@@ -208,6 +208,10 @@ namespace ClubRecetasCompartidas.Controllers
         [HttpGet]
         public async Task<IActionResult> CrearReceta()
         {
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserName")))
+            {
+                return RedirectToAction("Login", "Autentication");
+            }
             await CargarDificultadesAsync();
             await CargarTiposComidaAsync();
             await CargarElectrodomesticosAsync();
@@ -383,7 +387,7 @@ namespace ClubRecetasCompartidas.Controllers
 
             if (string.IsNullOrEmpty(nickName))
             {
-                return RedirectToAction("Login", "Authentication");
+                return RedirectToAction("Login", "Autentication");
             }
 
             var usuario = await _db.Usuario.SingleOrDefaultAsync(u => u.NickName == nickName);

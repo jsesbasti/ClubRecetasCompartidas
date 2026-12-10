@@ -20,10 +20,17 @@ namespace ClubRecetasCompartidas.Controllers
             _logger = logger;
         }
         // GET: EditorController
-        public ActionResult Index()
+        public ActionResult EditorDetalleReceta()
         {
             return View();
         }
+
+        //public ActionResult EditorDetalleReceta()
+        //{
+        //    return View();
+        //}
+
+
         public async Task<IActionResult> ListadoEditor()
         {
             var recetasPendientes = await _db.Receta
@@ -39,7 +46,8 @@ namespace ClubRecetasCompartidas.Controllers
                 .ToListAsync();
             return View(recetasPendientes);//RedirectToAction("ListadoEditor",recetasPendientes);
         }
-        public async Task<IActionResult> EditorDetalleRecetaAsync(int id)
+        //public async Task<IActionResult> EditorDetalleRecetaAsync(int id)
+        public async Task<IActionResult> EditorDetalleReceta(int id)
         {
             var r = await _db.Receta
                 .AsNoTracking()
