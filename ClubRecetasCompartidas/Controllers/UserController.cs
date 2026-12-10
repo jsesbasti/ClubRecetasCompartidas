@@ -1,18 +1,20 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 using ClubRecetasCompartidas.Dal.Models;
-using ClubRecetasCompartidas.Models.Users;
 using Context = ClubRecetasCompartidas.Dal.Data.ClubRecetasCompartidasContext;
+using ClubRecetasCompartidas.Tools;
+using ClubRecetasCompartidas.Models.Users.ConfigModels;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace ClubRecetasCompartidas.Controllers
 {
-    public class UserController : Controller
+    public class UsuarioController : Controller
     {
         private readonly Context _db;
-        private readonly ILogger<UserController> _logger;
+        private readonly ILogger<UsuarioController> _logger;
 
-        public UserController(Context db, ILogger<UserController> logger)
+        public UsuarioController(Context db, ILogger<UsuarioController> logger)
         {
             _db = db;
             _logger = logger;
@@ -23,25 +25,151 @@ namespace ClubRecetasCompartidas.Controllers
         {
             var username = HttpContext.Session.GetString("UserName");
             if (string.IsNullOrEmpty(username))
-                return (View("Login", "Autentication"));
+                return (RedirectToAction("Login", "Autentication"));
             var user = await GetUserAsync(username);
             if (user == null)
-                return (View("Index", "Home"));
+                return (RedirectToAction("Index", "Home"));
 
-            ConfigViewModel vm = new ConfigViewModel()
+            return (View(BuildConfig(user)));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangeUsername(int idUsuario,
+            [Bind(Prefix = nameof(ConfigViewModel.UserConf))] UserConfigViewModel userConf)
+        {
+            var user = await GetUserAsync(idUsuario);
+            if (user == null)
+                return RedirectToAction("Logout", "Autentication");
+
+            if (!ModelState.IsValid)
+                return View("Configuracion", BuildConfig(user));
+
+            if (!PasswordHelper.VerifyPasswordHash(userConf.Password, user.PasswordHash, user.PasswordSalt))
+            {
+                ModelState.AddModelError($"{nameof(ConfigViewModel.UserConf)}.{nameof(UserConfigViewModel.Password)}", "Password incorrecta");
+                return View("Configuracion", BuildConfig(user));
+            }
+
+            user.NickName = userConf.Username;
+            _db.Usuario.Update(user);
+            await _db.SaveChangesAsync();
+            HttpContext.Session.SetString("UserName", user.NickName);
+            TempData["SuccessUser"] = "Usuario cambiado correctamente";
+            return RedirectToAction("Configuracion");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangeEmail(int idUsuario,
+            [Bind(Prefix = nameof(ConfigViewModel.EmailConf))] EmailConfViewModel emailConf)
+        {
+            var user = await GetUserAsync(idUsuario);
+            if (user == null)
+                return RedirectToAction("Logout", "Autentication");
+
+            if (!ModelState.IsValid)
+                return View("Configuracion", BuildConfig(user));
+
+            if (!PasswordHelper.VerifyPasswordHash(emailConf.Password, user.PasswordHash, user.PasswordSalt))
+            {
+                ModelState.AddModelError($"{nameof(ConfigViewModel.EmailConf)}.{nameof(EmailConfViewModel.Password)}", "Password incorrecta");
+                return View("Configuracion", BuildConfig(user));
+            }
+
+            user.Email = emailConf.Email;
+            _db.Usuario.Update(user);
+            await _db.SaveChangesAsync();
+            TempData["SuccessEmail"] = "Email cambiado correctamente";
+            return RedirectToAction("Configuracion");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePasswd(int idUsuario,
+            [Bind(Prefix = nameof(ConfigViewModel.PasswdConf))] PasswordConfViewModel passwdConf)
+        {
+            var user = await GetUserAsync(idUsuario);
+            if (user == null)
+                return RedirectToAction("Logout", "Autentication");
+
+            if (!ModelState.IsValid)
+                return View("Configuracion", BuildConfig(user));
+
+            if (!PasswordHelper.VerifyPasswordHash(passwdConf.Password, user.PasswordHash, user.PasswordSalt))
+            {
+                ModelState.AddModelError($"{nameof(ConfigViewModel.PasswdConf)}.{nameof(PasswordConfViewModel.Password)}", "Password incorrecta");
+                return View("Configuracion", BuildConfig(user));
+            }
+
+            PasswordHelper.CreatePasswordHash(passwdConf.NewPassword, out byte[] PasswordHash, out byte[] PasswordSalt);
+            user.PasswordHash = PasswordHash;
+            user.PasswordSalt = PasswordSalt;
+            _db.Usuario.Update(user);
+            await _db.SaveChangesAsync();
+            TempData["SuccessPass"] = "Password cambiada correctamente";
+            return RedirectToAction("Configuracion");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteAccount(int idUsuario,
+            [Bind(Prefix = nameof(ConfigViewModel.DeleteConf))] DeleteAccountViewModel deleteConf)
+        {
+            var user = await GetUserAsync(idUsuario);
+            if (user == null || user.NickName != HttpContext.Session.GetString("UserName"))
+                return RedirectToAction("Logout", "Autentication");
+
+            if (!ModelState.IsValid)
+                return View("Configuracion", BuildConfig(user));
+
+            if (!PasswordHelper.VerifyPasswordHash(deleteConf.Password, user.PasswordHash, user.PasswordSalt))
+            {
+                ModelState.AddModelError($"{nameof(ConfigViewModel.DeleteConf)}.{nameof(DeleteAccountViewModel.Password)}", "Password incorrecta");
+                return View("Configuracion", BuildConfig(user));
+            }
+
+            await using var transaction = await _db.Database.BeginTransactionAsync();
+            // Los favoritos que otros usuarios tienen sobre sus recetas no tienen cascade hacia Receta
+            await _db.UsuarioFavorito
+                .Where(f => _db.Receta.Any(r => r.IdReceta == f.FkReceta && r.FkUsuario == user.IdUsuario))
+                .ExecuteDeleteAsync();
+            _db.Usuario.Remove(user);
+            await _db.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            HttpContext.Session.Clear();
+            TempData["Success"] = "Tu cuenta ha sido eliminada.";
+            return RedirectToAction("Index", "Home");
+        }
+
+        private static ConfigViewModel BuildConfig(Usuario user)
+        {
+            return new ConfigViewModel()
             {
                 IdUsuario = user.IdUsuario,
-                Email = user.Email,
-                Username = user.NickName
+                DeleteConf = new(),
+                PasswdConf = new(),
+                EmailConf = new() { Email = user.Email },
+                UserConf = new() { Username = user.NickName }
             };
-
-            return (View());
         }
 
         private async Task<Usuario?>  GetUserAsync(string username)
         {
             var query = _db.Usuario.AsQueryable();
             query = query.Where(u => u.NickName == username);
+
+            var user = await query.FirstOrDefaultAsync();
+            if (user == null)
+                TempData["error"] = "No existe el usuario";
+            return (user);
+        }
+
+        private async Task<Usuario?> GetUserAsync(int id)
+        {
+            var query = _db.Usuario.AsQueryable();
+            query = query.Where(u => u.IdUsuario == id);
 
             var user = await query.FirstOrDefaultAsync();
             if (user == null)
