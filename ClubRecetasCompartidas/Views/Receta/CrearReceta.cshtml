@@ -6,38 +6,42 @@
         <form asp-action="CrearReceta" asp-controller="Receta" method="post" asp-antiforgery="true">
 
             <div asp-validation-summary="All" class="text-danger"></div>
-                
-            <div class="form-group">
-                <label asp-for="Nombre" name="Nombre" class="control-label"></label>
-                    <input asp-for="Nombre" name="Nombre" class="form-control" />
-                    <span asp-validation-for="Nombre" class="text-danger"></span>
-            </div>
-                
-            <div class="form-group">
-                <label asp-for="NumeroComensales" name="NumeroComensales" class="control-label"></label>
-                    <input asp-for="NumeroComensales" name="NumeroComensales" class="form-control" />
-                    <span asp-validation-for="NumeroComensales" class="text-danger"></span>
-            </div>
-                
-            <div class="form-group">
-                <label asp-for="TiempoElaboracion" name="TiempoElaboracion" class="control-label"></label>
-                    <input asp-for="TiempoElaboracion" name="TiempoElaboracion" class="form-control" />
-                    <span asp-validation-for="TiempoElaboracion" class="text-danger"></span>
+
+        <div class="mb-3">
+            <label asp-for="Nombre" class="form-label">Nombre de la receta</label>
+            <input asp-for="Nombre" class="form-control" />
+            <span asp-validation-for="Nombre" class="text-danger"></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-md-4">
+                <label asp-for="NumeroComensales" class="form-label">Número de comensales</label>
+                <input asp-for="NumeroComensales" class="form-control" />
+                <span asp-validation-for="NumeroComensales" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="Elaboracion" name="Elaboracion" class="control-label"></label>
-                    <input asp-for="Elaboracion" name="Elaboracion" class="form-control" />
-                    <span asp-validation-for="Elaboracion" class="text-danger"></span>
+            <div class="col-12 col-md-4">
+                <label asp-for="TiempoElaboracion" class="form-label">Tiempo de elaboración (min)</label>
+                <input asp-for="TiempoElaboracion" class="form-control" />
+                <span asp-validation-for="TiempoElaboracion" class="text-danger"></span>
             </div>
 
-            <div class="mb-3">
+            <div class="col-12 col-md-4">
                 <label asp-for="FkDificultad" class="form-label">Dificultad</label>
-                    <select asp-for="FkDificultad" asp-items="ViewBag.Dificultades" class="form-select">
-                        <option value="">Selecciona una dificultad</option>
-                    </select>
-                    <span asp-validation-for="FkDificultad" class="text-danger"></span>
+                <select asp-for="FkDificultad"
+                        asp-items="ViewBag.Dificultades"
+                        class="form-select">
+                    <option value="">Selecciona una dificultad</option>
+                </select>
+                <span asp-validation-for="FkDificultad" class="text-danger"></span>
             </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Elaboracion" class="form-label">Elaboración</label>
+            <textarea asp-for="Elaboracion" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Elaboracion" class="text-danger"></span>
+        </div>
 
             <div class="mb-3">
                 <label class="form-label">Tipos de comida</label>
@@ -74,7 +78,6 @@
                 <button type="button" class="btn btn-secondary" id="btn-electrodomestico" data-bs-toggle="modal" data-bs-target="#modal-electrodomestico">+ Agregar Electrodoméstico</button>
             </div>
 
-
             <div class="mb-3">
                 <label class="form-label">Ingredientes</label>
                 <div id="lista-ingredientes" class="mb-2">
@@ -94,7 +97,12 @@
                 <button type="button" class="btn btn-secondary" id="btn-ingrediente" data-bs-toggle="modal" data-bs-target="#modal-ingrediente">+ Agregar Ingrediente</button>
             </div>
 
-            <button type="submit" class="btn btn-primary mt-3">Guardar receta</button>
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary">Guardar receta</button>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+                    Cancelar
+                </a>
+            </div>
         </form>
 
         @* Va fuera del form de la receta: los forms no se pueden anidar *@
