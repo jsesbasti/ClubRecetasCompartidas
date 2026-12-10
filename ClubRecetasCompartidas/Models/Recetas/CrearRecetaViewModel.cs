@@ -26,8 +26,8 @@ namespace ClubRecetasCompartidas.Models.Recetas
 
         [Required(ErrorMessage = "Introduce la descripción de tu receta.")]
         [StringLength(
-            500,
-            ErrorMessage = "La elaoración ha de tener un largo de 10 - 500 caracteres.",
+            15000,
+            ErrorMessage = "La elaoración ha de tener un largo de 10 - 15000 caracteres.",
             MinimumLength = 10
         )]
         public string Elaboracion { get; set; }
