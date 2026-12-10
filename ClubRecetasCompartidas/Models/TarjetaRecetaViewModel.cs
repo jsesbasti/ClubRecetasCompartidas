@@ -41,3 +41,4 @@ namespace ClubRecetasCompartidas.Models
         //public virtual ICollection<UsuarioFavorito> UsuarioFavorito { get; set; } = new List<UsuarioFavorito>();
     }
 }
+

@@ -1,0 +1,53 @@
+﻿@using Microsoft.AspNetCore.Http
+@model ClubRecetasCompartidas.Models.ResumenRecetaViewModel
+@{
+    ViewData["Title"] = "Detalle Receta Page";
+}
+
+
+<div class="text-center">
+    <h1 class="display-4">Detalle de la Receta</h1>
+</div>
+
+
+
+@{
+    ViewData["Title"] = "Detalle Receta para poder modificar si quiere o aceptar";
+    var username = Context.Session.GetString("UserName");
+    int? tipoUsuario = ViewBag.TipoUsuario;
+   
+}
+
+<div class="text-center">
+    <h1 class="display-4">Detalle de la Receta</h1>
+</div>
+
+<partial name="_DetalleRecetaPartial" model="Model" />
+
+<div class="d-flex justify-content-between align-items-center mt-4" style="max-width: 900px; margin: 0 auto;">
+  
+
+    <div class="d-flex gap-2">
+        @* Tipo 2 (Escritor): Puede modificar SOLO si aún no ha sido aceptada *@
+        @if (tipoUsuario == 2 && !Model.EstaAceptada)
+        {
+            <a asp-controller="Editor"
+               asp-action="Editar"
+               asp-route-id="@Model.IdReceta"
+               class="btn btn-warning">
+                ✏️ Modificar receta
+            </a>
+        }
+
+        @* Tipo 1 (Administrador): Puede aceptarla si aún está pendiente *@
+        @if (tipoUsuario == 1 && !Model.EstaAceptada)
+        {
+            <form asp-controller="Editor" asp-action="AceptarReceta" asp-route-id="@Model.IdReceta" method="post" class="d-inline">
+                <button type="submit" class="btn btn-success">
+                    ✅ Aceptar receta
+                </button>
+            </form>
+        }
+    </div>
+</div>
+<a asp-action="Index" class="btn btn-secondary">← Volver al listado</a>

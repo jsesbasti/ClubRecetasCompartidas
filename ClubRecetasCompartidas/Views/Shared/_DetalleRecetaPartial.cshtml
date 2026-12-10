@@ -1,10 +1,10 @@
-﻿@model ClubRecetasCompartidas.Dal.Models.Receta
-
+﻿@model ClubRecetasCompartidas.Models.DetalleRecetaViewModel
+@* partial para editar la receta para el editor o admin puede ser 
+    tengo que cambiar los label con cajas de texto,ya lo se*@
 @if (Model != null)
 {
     <div class="detalle-receta">
-        <!-- 1. Visualizar toda la receta en una ficha
-        -->
+        <!-- 1. Cabecera: Título, autor y fecha -->
         <div class="detalle-cabecera">
             <h1>@Model.Nombre</h1>
             <p class="text-muted">
@@ -22,30 +22,28 @@
             <span>⏱️ <strong>Tiempo:</strong> @Model.TiempoElaboracion min</span>
             <span>📊 <strong>Dificultad:</strong> @(Model.FkDificultadNavigation?.Nombre ?? $"Nivel {Model.FkDificultad}")</span>
         </div>
-      
-        <!-- 3. Lista de Fotos (ICollection<Foto>) -->
-        <div class="tarjeta-imagen-contenedor">
-           
-        @{
 
-                if (Model.Foto != null)
-                {
-                    Byte[] image = Model.Foto.FirstOrDefault()?.Imagen;
-                    if (image != null && image.Length > 0)
-                    {
-                        var base64 = Convert.ToBase64String(image);
-                        var imgSrc = $"data:image/jpeg;base64,{base64}";
-                        <img src="@imgSrc" alt="@Model.Nombre" class="tarjeta-imagen" />
-                    }
-                }
-                else
-                {
-                    <div class="tarjeta-sin-imagen">
-                        <span>Sin imagen</span>
-                    </div>
-                }
+        <!-- 3. Lista de Fotos (ICollection<Foto>) -->
+
+        <div class="tarjeta-imagen-contenedor">
+            @{
+                var primeraFoto = Model.Foto?.FirstOrDefault()?.Imagen;
+            }
+
+            @if (primeraFoto != null && primeraFoto.Length > 0)
+            {
+                var base64 = Convert.ToBase64String(primeraFoto);
+                var imgSrc = $"data:image/jpeg;base64,{base64}";
+                <img src="@imgSrc" alt="@Model.Nombre" class="tarjeta-imagen" />
+            }
+            else
+            {
+                <div class="tarjeta-sin-imagen">
+                    <span>Sin imagen</span>
+                </div>
             }
         </div>
+
 
         <!-- 4. Listas: Ingredientes, Electrodomésticos y Tipos de Comida -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 20px;">
@@ -113,4 +111,6 @@
         </div>
     </div>
 }
+
+
 

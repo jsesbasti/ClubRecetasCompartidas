@@ -51,7 +51,7 @@ body {
     }
 }
 
-/* Tarjeta con borde finito negro */
+/* Tarjeta con borde finito negro y efecto clicable */
 .tarjeta-receta {
     border: 1px solid #000000;
     border-radius: 6px;
@@ -60,7 +60,14 @@ body {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease;
 }
+
+    .tarjeta-receta:hover {
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
 
 /* Fila superior: Título a la izquierda y corazón a la derecha */
 .tarjeta-cabecera {
@@ -74,14 +81,14 @@ body {
     margin: 0;
     font-size: 1.15rem;
 }
-
-/* Corazón gris que pasa a rojo (sin estilo de botón) */
+/* Corazón gris que pasa a rojo (sin estilo de botón ni subrayado) */
 .corazon-favorito {
     font-size: 1.5rem;
     line-height: 1;
-    color: #cccccc; /* Gris por defecto */
-    cursor: pointer; /* Mano al pasar el ratón por encima */
-    user-select: none; /* Evita que se seleccione el texto al clicar rápido */
+    color: #cccccc;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
     transition: color 0.2s ease, transform 0.1s ease;
 }
 
@@ -90,8 +97,9 @@ body {
     }
 
     .corazon-favorito.activo {
-        color: #e60000; /* Rojo al activarse */
+        color: #e60000 !important;
     }
+
 
 /* Rectángulo de imagen o fondo gris */
 .tarjeta-imagen-contenedor {
