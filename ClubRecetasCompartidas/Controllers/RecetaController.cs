@@ -23,11 +23,37 @@ namespace ClubRecetasCompartidas.Controllers
 
         public async Task<IActionResult> CambiarFavorito(int id, string returnUrl)
         {
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserName")))
+            {
+                TempData["Error"] = "Debes iniciar sesión para marcar una receta como favorita.";
+                return RedirectToAction("Login", "Autentication");
+            }
+            Usuario? user = null;
             var receta = await _db.Receta.FindAsync(id);
             if (receta != null)
             {
-                //receta.EsFavorita = !receta.EsFavorita;
-                await _db.SaveChangesAsync();
+                 user = await _db.Usuario.Where(u => u.NickName == HttpContext.Session.GetString("UserName")).FirstOrDefaultAsync();
+
+                if (user != null)
+                {
+                    var favor = await _db.UsuarioFavorito
+                        .FirstOrDefaultAsync(f => f.FkUsuario == user.IdUsuario && f.FkReceta == receta.IdReceta);
+                    if (favor != null)
+                    {
+                        _db.UsuarioFavorito.Remove(favor);
+                    }
+                    else
+                    {
+                        var nuevoFavorito = new UsuarioFavorito
+                        {
+                            FkUsuario = user.IdUsuario,
+                            FkReceta = receta.IdReceta
+                        };
+                        _db.UsuarioFavorito.Add(nuevoFavorito);
+                    }
+                    //receta.EsFavorita = !receta.EsFavorita;
+                    await _db.SaveChangesAsync();
+                }
             }
 
             // Te devuelve exactamente a la vista/controlador desde donde hiciste clic
@@ -39,31 +65,61 @@ namespace ClubRecetasCompartidas.Controllers
 
         public async Task<IActionResult> ListadoFavorito()
         {
-            //    if (Context.Session.GetString("UserName") != null)
-            //    {
-            //        ListadoViewModel listadoFavorito = new ListadoViewModel();
-            //        //listadoFavorito = await _db.Receta.Where(r => r.EsFavorita).ToListAsync();
-            //        //listado de recetas favoritas de usuario logueado ACEPTADAS
-            //        return View(listadoFavorito);
-            //    }
-            //    else {
-            //        TempData["sucess"] = "Tienes que loginearte para ver tus favoritos";
-            //        return RedirectToAction("Login","Autentication");
-            //    }
+            if (HttpContext.Session.GetString("UserName") != null)
+            {
+                var user = await _db.Usuario.Where(u => u.NickName == HttpContext.Session.GetString("UserName")).FirstOrDefaultAsync();
+
+                ListadoViewModel listadoFavorito = new ListadoViewModel();
+                var favor = await _db.UsuarioFavorito
+                    .Where(f => f.FkUsuario == user.IdUsuario)
+                    .Select(f => f.FkReceta)
+                    .ToListAsync();
+
+                var resultados = new List<TarjetaRecetaViewModel>();
+
+                if (favor.Any())
+                {
+                    resultados = await _db.Receta
+                        .Where(r => favor.Contains(r.IdReceta))
+                        .Select(r => new TarjetaRecetaViewModel
+                        {
+                            IdReceta = r.IdReceta,
+                            Nombre = r.Nombre,
+                            TiempoElaboracion = r.TiempoElaboracion,
+                            NombreDificultad = r.FkDificultadNavigation.Nombre,
+                            FotoPrincipal = r.Foto.FirstOrDefault().Imagen,
+                            EsFavorita = true
+                        })
+                        .ToListAsync();
+                }
+
+
+                listadoFavorito.listaTarjetas = resultados;
+                //listado de recetas favoritas de usuario logueado ACEPTADAS
+                return View(listadoFavorito);
+            }
+            else
+            {
+                TempData["sucess"] = "Tienes que loginearte para ver tus favoritos";
+                return RedirectToAction("Login", "Autentication");
+            }
             return View();
         }
 
         public async Task<IActionResult> DetalleReceta(int id)
         {
-            //conectar a la base de datos y buscar la receta por id Y ACEPTADA
-            //esta hecho por encima, REPASAR
+            //conectar a la base de datos y buscar la receta por id 
+            
             var receta = await BuscarRecetaAsync(id);
 
             if (receta == null)
             {
                 return NotFound();
             }
-            return View(receta);
+            DetalleRecetaViewModel re = new DetalleRecetaViewModel() { 
+                RecetaDetalle = receta
+            };
+            return View(re);
         }
 
         public async Task<IActionResult> ModificarReceta(int id)
@@ -101,11 +157,65 @@ namespace ClubRecetasCompartidas.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ModificarReceta(Receta receta)
+        public async  Task<IActionResult> ModificarReceta(Receta receta)
         {
             //si se puede modificar rellenar el tempdata  sucess con ok
             //y si no rellenar el tempdata error con error, si podemos saber el porque,se especifica
             return View(receta);
+        }
+        
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EliminarReceta(int id)
+        {
+            var receta = await _db.Receta.FindAsync(id);
+            if (receta == null)
+            {
+                return NotFound();
+            }
+            _db.Receta.Remove(receta);
+            await _db.SaveChangesAsync();
+            TempData["Success"] = "Receta eliminada correctamente.";
+            return RedirectToAction("Index", "Home");
+        }
+        
+        public async Task<IActionResult> ResumenReceta()
+        { //si el usuario esta logueado y s un creador,
+          //mostrarle un resumen de sus recetas, con la posibilidad de modificar o eliminar
+          //si es administrador, mostrar resumen de las recetas de todos los usuarios
+          //que aun no estan aceptadas, con la posibilidad de modificar o eliminar
+            var usuario = await _db.Usuario.FirstOrDefaultAsync(u => u.NickName == HttpContext.Session.GetString("UserName"));
+            if (usuario.FkTipoUsuario== 2) 
+            {
+               
+                var resumenRecetas = await _db.Receta
+                      .Where(r => r.FkUsuario == usuario.IdUsuario && r.EstaAceptada == false )
+                        .Select(r => new ResumenRecetaViewModel
+                        {
+                            IdReceta = r.IdReceta,
+                            Nombre = r.Nombre
+                        })
+                        .ToListAsync();
+                return View(resumenRecetas);
+
+            }
+            else if (usuario.FkTipoUsuario == 1)
+            {
+                var resumenRecetas = await _db.Receta
+                      .Where(r => r.EstaAceptada == false)
+                        .Select(r => new ResumenRecetaViewModel
+                        {
+                            IdReceta = r.IdReceta,
+                            Nombre = r.Nombre
+                        })
+                        .ToListAsync();
+                return View(resumenRecetas);
+            }
+            else
+            {
+                TempData["Error"] = "No tienes permisos para ver este resumen.";
+                return RedirectToAction("Index", "Home");
+            }
         }
 
         // GET: RecetaController
@@ -119,12 +229,6 @@ namespace ClubRecetasCompartidas.Controllers
         {
             return View();
         }
-
-        //// GET: RecetaController/CrearReceta
-        //public ActionResult CrearReceta()
-        //{
-        //    return View();
-        //}
 
         [HttpGet]
         public async Task<IActionResult> CrearReceta()

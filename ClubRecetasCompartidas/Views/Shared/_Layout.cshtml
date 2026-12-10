@@ -34,14 +34,50 @@
                         <li class="nav-item">
                             <a class="nav-link @Active("Home", "Index")" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
+                        @if (!string.IsNullOrEmpty(Context.Session.GetString("UserName")))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Active("Receta", "ListadoFavorito")" asp-area="" asp-controller="Receta" asp-action="ListadoFavorito">Favoritos</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                
+                                <a class="nav-link @Active("Receta", "ListadoFavorito")" asp-area="" asp-controller="Autentication" asp-action="Login" asp-route-origen="layout">Favoritos</a>
+                            </li>
+                        }
                         <li class="nav-item">
-                            <a class="nav-link @Active("Receta", "ListadoFavorito")" asp-area="" asp-controller="Receta" asp-action="ListadoFavorito">Favoritos</a>
+                            <a class="nav-link @Active("Editor", "EditorRecetasPendientes")" asp-area="" asp-controller="Editor" asp-action="EditorRecetasPendientes">Listado</a>
                         </li>
-                        @if (userName != null)
+                       
+                        @if (Context.Session.GetString("UserName") != null)
                         {
                             <li class="nav-item">
                                 <a class="nav-link @Active("Receta", "CrearReceta")" asp-area="" asp-controller="Receta" asp-action="CrearReceta">Crear Receta</a>
                             </li>
+                            
+                            <!-- Botón de Salir -->
+                            @* ------------------------------------------------------*@
+                                <details style="position: relative; display: inline-block; cursor: pointer;">
+                                <!-- Dibujo de usuario (sin aspecto de botón) -->
+                                    <summary style="list-style: none; font-size: 24px;" title="Mi cuenta">
+                                        👤
+                                    </summary>
+
+                                    <!-- Desplegable -->
+                                    <div style="position: absolute; right: 0; background: white; border: 1px solid #ccc; border-radius: 6px; padding: 8px; min-width: 140px; z-index: 1000;">
+                                        <a asp-controller="Autentication" asp-action="Perfil" style="display: block; padding: 4px 8px; text-decoration: none; color: black;">Ver perfil</a>
+                                        <hr style="margin: 4px 0;">
+                                        <a asp-controller="Autentication" asp-action="Logout" style="display: block; padding: 4px 8px; text-decoration: none; color: red;">Cerrar sesión</a>
+                                    </div>
+                                </details>
+
+                           @* ----------------------------------------------------- *@
+
+                          @*    <li class="nav-item">
+                                <a class="btn btn-outline-danger" asp-controller="Authentication" asp-action="Logout">Salir de sesión</a>
+                            </li> *@
                         }
                     </ul>
 

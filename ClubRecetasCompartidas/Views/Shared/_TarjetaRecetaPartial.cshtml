@@ -2,43 +2,49 @@
 
 @if (Model != null)
 {
-    <div class="tarjeta-receta">
-        <div class="tarjeta-receta">
-            <!-- Cabecera: Título a la izquierda + Corazón a la derecha -->
-            <div class="tarjeta-cabecera">
-                <h3 class="tarjeta-titulo">@(Model.Nombre ?? "Sin título")</h3>
-                <a asp-controller="Receta"
-                   asp-action="CambiarFavorito"
-                   asp-route-id="@Model.IdReceta"
-                   asp-route-returnUrl="@Context.Request.Path"
-                   class="corazon-favorito @(Model.EsFavorita ? "activo" : "")"
-                   title="Añadir a favoritos">
-                    &#9829;
-                </a>
-            </div>
-            <div class="detalle-fotos-grid">
-                <div class="detalle-imagen-contenedor">
-                    @if (Model.FotoPrincipal != null && Model.FotoPrincipal.Length > 0)
-                    {
-                        var imgSrc = $"data:image/jpeg;base64,{Convert.ToBase64String(Model.FotoPrincipal)}";
-                        <img src="@imgSrc" alt="@Model.Nombre" class="detalle-imagen" />
-                    }
-                    else
-                    {
-                        <div class="detalle-sin-imagen"><span>Sin fotos disponibles</span></div>
-                    }
-                </div>
-            </div>
+    <!-- Al clicar en la tarjeta va al Detalle de la receta -->
+    <div class="tarjeta-receta" onclick="window.location.href='@Url.Action("DetalleReceta", "Receta", new { id = Model.IdReceta })'">
 
-     
-            <div class="tarjeta-pie">
-                <span>⏱️ @Model.TiempoElaboracion min</span>
-                @* <span>📊 @(Model.NombreDificultad switch { 1 => "Fácil", 2 => "Media", 3 => "Difícil", _ => "Sin especificar" })</span> *@
-                <span>📊 @(Model.NombreDificultad)</span>
-            </div>
+        <!-- Cabecera: Título a la izquierda + Corazón a la derecha -->
+        <div class="tarjeta-cabecera">
+            <h3 class="tarjeta-titulo">@(Model.Nombre ?? "Sin título")</h3>
+
+            <!-- event.stopPropagation() evita que al clicar el corazón se abra el detalle -->
+            <a asp-controller="Receta"
+               asp-action="CambiarFavorito"
+               asp-route-id="@Model.IdReceta"
+               asp-route-returnUrl="@Context.Request.Path"
+               onclick="event.stopPropagation();"
+               class="corazon-favorito @(Model.EsFavorita ? "activo" : "")"
+               title="Añadir a favoritos">
+                ♥
+            </a>
+        </div>
+
+        <!-- Fotos o cuadrado gris -->
+        <div class="detalle-fotos-grid">
+            @if (Model.FotoPrincipal != null && Model.FotoPrincipal.Length > 0)
+            {
+                <div class="detalle-imagen-contenedor">
+                    <img src="@Model.FotoPrincipal" alt="@Model.Nombre" class="detalle-imagen" />
+                </div>
+            }
+            else
+            {
+                <div class="detalle-imagen-contenedor">
+                    <div class="detalle-sin-imagen">
+                        <span>Sin fotos disponibles</span>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pie con tiempo y dificultad -->
+        <div class="tarjeta-pie">
+            <span>⏱️ @Model.TiempoElaboracion min</span>
+            <span>📊 @Model.NombreDificultad</span>
         </div>
     </div>
 }
 
-   
-
+                
