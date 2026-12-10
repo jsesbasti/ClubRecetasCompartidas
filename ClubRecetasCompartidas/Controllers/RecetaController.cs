@@ -1,11 +1,13 @@
-﻿using System.Diagnostics;
-using ClubRecetasCompartidas.Dal.Models;
+﻿using ClubRecetasCompartidas.Dal.Models;
+using ClubRecetasCompartidas.Models;
+using ClubRecetasCompartidas.Models.Recetas;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Diagnostics;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using Context = ClubRecetasCompartidas.Dal.Data.ClubRecetasCompartidasContext;
-using ClubRecetasCompartidas.Models.Recetas;
 
 
 namespace ClubRecetasCompartidas.Controllers
@@ -67,17 +69,44 @@ namespace ClubRecetasCompartidas.Controllers
 
         public async Task<IActionResult> ListadoFavorito()
         {
-            //    if (Context.Session.GetString("UserName") != null)
-            //    {
-            //        ListadoViewModel listadoFavorito = new ListadoViewModel();
-            //        //listadoFavorito = await _db.Receta.Where(r => r.EsFavorita).ToListAsync();
-            //        //listado de recetas favoritas de usuario logueado ACEPTADAS
-            //        return View(listadoFavorito);
-            //    }
-            //    else {
-            //        TempData["sucess"] = "Tienes que loginearte para ver tus favoritos";
-            //        return RedirectToAction("Login","Autentication");
-            //    }
+            if (HttpContext.Session.GetString("UserName") != null)
+            {
+                var user = await _db.Usuario.Where(u => u.NickName == HttpContext.Session.GetString("UserName")).FirstOrDefaultAsync();
+
+                ListadoViewModel listadoFavorito = new ListadoViewModel();
+                var favor = await _db.UsuarioFavorito
+                    .Where(f => f.FkUsuario == user.IdUsuario)
+                    .Select(f => f.FkReceta)
+                    .ToListAsync();
+
+                var resultados = new List<TarjetaRecetaViewModel>();
+
+                if (favor.Any())
+                {
+                    resultados = await _db.Receta
+                        .Where(r => favor.Contains(r.IdReceta))
+                        .Select(r => new TarjetaRecetaViewModel
+                        {
+                            IdReceta = r.IdReceta,
+                            Nombre = r.Nombre,
+                            TiempoElaboracion = r.TiempoElaboracion,
+                            NombreDificultad = r.FkDificultadNavigation.Nombre,
+                            FotoPrincipal = r.Foto.FirstOrDefault().Imagen,
+                            EsFavorita = true
+                        })
+                        .ToListAsync();
+                }
+
+
+                listadoFavorito.listaTarjetas = resultados;
+                //listado de recetas favoritas de usuario logueado ACEPTADAS
+                return View(listadoFavorito);
+            }
+            else
+            {
+                TempData["sucess"] = "Tienes que loginearte para ver tus favoritos";
+                return RedirectToAction("Login", "Autentication");
+            }
             return View();
         }
 
@@ -91,7 +120,10 @@ namespace ClubRecetasCompartidas.Controllers
             {
                 return NotFound();
             }
-            return View(receta);
+            DetalleRecetaViewModel re = new DetalleRecetaViewModel() { 
+                RecetaDetalle = receta
+            };
+            return View(re);
         }
 
         public async Task<IActionResult> ModificarReceta(int id)
