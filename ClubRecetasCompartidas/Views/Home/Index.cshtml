@@ -1,29 +1,42 @@
 ﻿@using ClubRecetasCompartidas.Models
-@model ListadoViewModel
+@model ClubRecetasCompartidas.Models.ListadoViewModel
 
 @{
     ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">Gongsdrullendo building Web apps with ASP.NET Core</a>.</p>
+<!-- Caja de búsqueda -->
+<div class="input-group mb-4">
+    <input type="text"
+           id="inputBusqueda"
+           class="form-control border-end-0"
+           placeholder="Buscar recetas por nombre o ingrediente...">
+    <span class="input-group-text bg-white border-start-0">🔍</span>
 </div>
 
-@if (Model == null || Model.listaTarjetas is null || Model.listaTarjetas.Count == 0)
-{
-    <div style="text-align: center; padding: 50px; color: #666; border: 2px dashed #ccc; border-radius: 8px; margin-top: 20px;">
-        <h3>🍽️ Todavía no hay recetas publicadas</h3>
-        <p>Vuelve más tarde o sé el primero en subir una receta.</p>
-    </div>
-}
-else
-{
-    <div class="grid-recetas">
-        @foreach (var receta in Model.listaTarjetas)
-        {
-            <partial name="_TarjetaRecetaPartial" model="receta" />
-        }
-    </div>
-}
+<!-- Contenedor que se actualizará por AJAX -->
+<div id="contenedorRecetas">
+    <partial name="_GridRecetasPartial" model="Model" />
+</div>
 
+
+<script>
+    const input = document.getElementById('inputBusqueda');
+    const contenedor = document.getElementById('contenedorRecetas');
+    let temporizador;
+
+    input.addEventListener('input', () => {
+        clearTimeout(temporizador);
+        const texto = input.value.trim();
+
+        temporizador = setTimeout(() => {
+            // Si el usuario borra la caja (texto vacío), traerá todas de nuevo
+            fetch(`@Url.Action("BuscarRecetasAsync", "Home")?q=${encodeURIComponent(texto)}`)
+                .then(res => res.text()) // OJO: ahora esperamos HTML (.text), no .json
+                .then(html => {
+                    contenedor.innerHTML = html;
+                })
+                .catch(err => console.error('Error al filtrar recetas:', err));
+        }, 300);
+    });
+</script>
