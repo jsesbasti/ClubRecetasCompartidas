@@ -1,4 +1,8 @@
-﻿using System.Diagnostics;
+﻿using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Processing;
+using SixLabors.ImageSharp.Formats.Jpeg;
+
+using System.Diagnostics;
 using ClubRecetasCompartidas.Models.Recetas;
 using ClubRecetasCompartidas.Dal.Models;
 using ClubRecetasCompartidas.Models;
@@ -480,13 +484,54 @@ namespace ClubRecetasCompartidas.Controllers
                     }
                 );
             }
+            //@*---------------------------------------------------------------------------------------------------------------*@
 
+            if (model.FotosSubidas != null && model.FotosSubidas.Count > 0)
+            {
+                foreach (var archivo in model.FotosSubidas)
+                {
+                    if (archivo.Length > 0)
+                    {
+                        var bytesReducidos = await ProcesarYReducirFotoAsync(archivo);
+
+                        receta.Foto.Add(new Foto
+                        {
+                            Nombre = Path.GetFileName(archivo.FileName),
+                            Imagen = bytesReducidos
+                        });
+                    }
+                }
+            }
+
+            //@*---------------------------------------------------------------------------------------------------------------*@
             _db.Receta.Add(receta);
             await _db.SaveChangesAsync();
 
             return RedirectToAction("Index", "Home");
         }
 
+        //@*---------------------------------------------------------------------------------------------------------------*@
+        private async Task<byte[]> ProcesarYReducirFotoAsync(IFormFile archivo)
+        {
+            using var streamEntrada = archivo.OpenReadStream();
+            using var imagen = await Image.LoadAsync(streamEntrada);
+
+            if (imagen.Width > 800 || imagen.Height > 800)
+            {
+                imagen.Mutate(x => x.Resize(new ResizeOptions
+                {
+                    Size = new Size(800, 800),
+                    Mode = ResizeMode.Max
+                }));
+            }
+
+            using var streamSalida = new MemoryStream();
+            await imagen.SaveAsJpegAsync(streamSalida, new JpegEncoder { Quality = 75 });
+
+            return streamSalida.ToArray();
+        }
+
+        //@*---------------------------------------------------------------------------------------------------------------*@
         // GET: RecetaController/Create
         public ActionResult Create()
         {

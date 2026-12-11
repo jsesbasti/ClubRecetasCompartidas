@@ -12,6 +12,12 @@
 <partial name="_DetalleRecetaPartial" model="Model" />
 
 <div class="d-flex justify-content-between align-items-center mt-4" style="max-width: 900px; margin: 0 auto;">
-    <a asp-action="Index" class="btn btn-secondary">← Volver al listado</a>
+    <a asp-controller="Home"
+       asp-action="Index"
+       onclick="if (document.referrer) { history.back(); return false; }"
+       class="btn btn-secondary">
+        ← Volver al listado
+    </a>
+
   
 </div>
