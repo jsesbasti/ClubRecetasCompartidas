@@ -48,7 +48,8 @@ public async Task<IActionResult> Index([FromQuery] FiltrosRecetasViewModel f)
             Usuario? user
         )
         {
-            var query = _db.Receta.AsQueryable();
+            //var query = _db.Receta.AsQueryable();
+            var query = _db.Receta.Where(r => r.EstaAceptada);
             query = query.Include(r => r.FkUsuarioNavigation);
             query = query.Include(r => r.FkDificultadNavigation);
             query = query.Include(r => r.Foto);
@@ -108,8 +109,8 @@ public async Task<IActionResult> Index([FromQuery] FiltrosRecetasViewModel f)
 
             // 2. Partir solo de las recetas aceptadas
             var query = _db.Receta
-                .AsNoTracking();
-                //.Where(r => r.EstaAceptada);
+                .AsNoTracking()
+                .Where(r => r.EstaAceptada == true);
 
             // 3. Buscar en los 5 sitios a la vez si hay texto escrito
             if (!string.IsNullOrWhiteSpace(q))
