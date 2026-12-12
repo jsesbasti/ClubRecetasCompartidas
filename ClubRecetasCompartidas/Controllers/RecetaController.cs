@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
-using ClubRecetasCompartidas.Dal.Models;
 using ClubRecetasCompartidas.Models.Recetas;
+using ClubRecetasCompartidas.Dal.Models;
+using ClubRecetasCompartidas.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -65,31 +66,61 @@ namespace ClubRecetasCompartidas.Controllers
 
         public async Task<IActionResult> ListadoFavorito()
         {
-            //    if (Context.Session.GetString("UserName") != null)
-            //    {
-            //        ListadoViewModel listadoFavorito = new ListadoViewModel();
-            //        //listadoFavorito = await _db.Receta.Where(r => r.EsFavorita).ToListAsync();
-            //        //listado de recetas favoritas de usuario logueado ACEPTADAS
-            //        return View(listadoFavorito);
-            //    }
-            //    else {
-            //        TempData["sucess"] = "Tienes que loginearte para ver tus favoritos";
-            //        return RedirectToAction("Login","Autentication");
-            //    }
+            if (HttpContext.Session.GetString("UserName") != null)
+            {
+                var user = await _db.Usuario.Where(u => u.NickName == HttpContext.Session.GetString("UserName")).FirstOrDefaultAsync();
+
+                ListadoViewModel listadoFavorito = new ListadoViewModel();
+                var favor = await _db.UsuarioFavorito
+                    .Where(f => f.FkUsuario == user.IdUsuario)
+                    .Select(f => f.FkReceta)
+                    .ToListAsync();
+
+                var resultados = new List<TarjetaRecetaViewModel>();
+
+                if (favor.Any())
+                {
+                    resultados = await _db.Receta
+                        .Where(r => favor.Contains(r.IdReceta))
+                        .Select(r => new TarjetaRecetaViewModel
+                        {
+                            IdReceta = r.IdReceta,
+                            Nombre = r.Nombre,
+                            TiempoElaboracion = r.TiempoElaboracion,
+                            NombreDificultad = r.FkDificultadNavigation.Nombre,
+                            FotoPrincipal = r.Foto.FirstOrDefault().Imagen,
+                            EsFavorita = true
+                        })
+                        .ToListAsync();
+                }
+
+
+                listadoFavorito.listaTarjetas = resultados;
+                //listado de recetas favoritas de usuario logueado ACEPTADAS
+                return View(listadoFavorito);
+            }
+            else
+            {
+                TempData["sucess"] = "Tienes que loginearte para ver tus favoritos";
+                return RedirectToAction("Login", "Autentication");
+            }
             return View();
         }
 
         public async Task<IActionResult> DetalleReceta(int id)
         {
-            //conectar a la base de datos y buscar la receta por id Y ACEPTADA
-            //esta hecho por encima, REPASAR
+            //conectar a la base de datos y buscar la receta por id 
+            
             var receta = await BuscarRecetaAsync(id);
 
             if (receta == null)
             {
                 return NotFound();
             }
-            return View(receta);
+            DetalleRecetaViewModel re = new DetalleRecetaViewModel() { 
+                RecetaDetalle = receta
+            };
+            return View(re);
         }
 
         public async Task<IActionResult> ModificarReceta(int id)
@@ -133,7 +164,7 @@ namespace ClubRecetasCompartidas.Controllers
             //y si no rellenar el tempdata error con error, si podemos saber el porque,se especifica
             return View(receta);
         }
-
+        
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EliminarReceta(int id)
@@ -148,6 +179,7 @@ namespace ClubRecetasCompartidas.Controllers
             TempData["Success"] = "Receta eliminada correctamente.";
             return RedirectToAction("Index", "Home");
         }
+        
         public async Task<IActionResult> ResumenReceta()
         { //si el usuario esta logueado y s un creador,
           //mostrarle un resumen de sus recetas, con la posibilidad de modificar o eliminar
@@ -198,12 +230,6 @@ namespace ClubRecetasCompartidas.Controllers
         {
             return View();
         }
-
-        //// GET: RecetaController/CrearReceta
-        //public ActionResult CrearReceta()
-        //{
-        //    return View();
-        //}
 
         [HttpGet]
         public async Task<IActionResult> CrearReceta()
