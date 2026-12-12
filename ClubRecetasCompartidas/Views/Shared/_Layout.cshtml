@@ -52,7 +52,7 @@
                                 <a class="nav-link @Active("Receta", "CrearReceta")" asp-area="" asp-controller="Receta" asp-action="CrearReceta">Crear Receta</a>
                             </li>
                             @* ESTO LO ESTA TOCANDO PHIL. NO TOCAR BAJO PENA DE ASESINAMIENTO CRUEL *@
-                            <li class="nav-item">
+                            @* <li class="nav-item">
                                 <a class="nav-link " asp-area="" asp-controller="Editor" asp-action="DetalleRecetaEditor">DetalleRecetaEditor</a>
                             </li>
                             <li class="nav-item">
@@ -60,13 +60,34 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link " asp-area="" asp-controller="Editor" asp-action="ModificarRecetaEditor">ModificarRecetaEditor</a>
-                            </li>
+                            </li> *@
                             @* ESTO LO ESTA TOCANDO PHIL. NO TOCAR BAJO PENA DE ASESINAMIENTO CRUEL*@
                         }
-                        <li class="nav-item">
+                        @* <li class="nav-item">
                             <a class="nav-link @Active("Editor", "EditorRecetasPendientes")" asp-area="" asp-controller="Editor" asp-action="EditorRecetasPendientes">Listado</a>
-                        </li>
+                        </li> *@
                        
+                        @if (userName != null)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Active("Receta", "MisRecetas")"
+                                   asp-area=""
+                                   asp-controller="Receta"
+                                   asp-action="MisRecetas">Mis recetas</a>
+                            </li>
+                        }
+
+                        @if (userName != null && Context.Session.GetInt32("TipoUsuario") == 1)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Active("Editor", "ListadoEditor")"
+                                   asp-controller="Editor"
+                                   asp-action="ListadoEditor">
+                                    Validar recetas
+                                </a>
+                            </li>
+                        }
+
                         @if (Context.Session.GetString("UserName") != null)
                         {
                             <li class="nav-item">
