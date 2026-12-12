@@ -23,26 +23,33 @@
             <span>📊 <strong>Dificultad:</strong> @(Model.RecetaDetalle.FkDificultadNavigation?.Nombre ?? $"Nivel {Model.RecetaDetalle.FkDificultad}")</span>
         </div>
 
+       
         <!-- 3. Lista de Fotos (ICollection<Foto>) -->
-
-        <div class="tarjeta-imagen-contenedor">
-            @{
-                var primeraFoto = Model.RecetaDetalle.Foto?.FirstOrDefault()?.Imagen;
-            }
-
-            @if (primeraFoto != null && primeraFoto.Length > 0)
+        <div class="detalle-fotos-grid">
+            @if (Model.RecetaDetalle.Foto != null && Model.RecetaDetalle.Foto.Any())
             {
-                var base64 = Convert.ToBase64String(primeraFoto);
-                var imgSrc = $"data:image/jpeg;base64,{base64}";
-                <img src="@imgSrc" alt="@Model.RecetaDetalle.Nombre" class="tarjeta-imagen" />
+                foreach (var foto in Model.RecetaDetalle.Foto)
+                {
+                    if (foto.Imagen != null && foto.Imagen.Length > 0)
+                    {
+                        var base64 = Convert.ToBase64String(foto.Imagen);
+                        var imgSrc = $"data:image/jpeg;base64,{base64}";
+                        <div class="detalle-imagen-contenedor">
+                            <img src="@imgSrc" alt="@Model.RecetaDetalle.Nombre" class="detalle-imagen" />
+                        </div>
+                    }
+                }
             }
             else
             {
-                <div class="tarjeta-sin-imagen">
-                    <span>Sin imagen</span>
+                <div class="detalle-imagen-contenedor">
+                    <div class="detalle-sin-imagen">
+                        <span>Sin imagen</span>
+                    </div>
                 </div>
             }
         </div>
+
 
 
         <!-- 4. Listas: Ingredientes, Electrodomésticos y Tipos de Comida -->

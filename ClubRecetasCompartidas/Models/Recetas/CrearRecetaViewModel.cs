@@ -39,5 +39,8 @@ namespace ClubRecetasCompartidas.Models.Recetas
         public List<ElectrodomesticoViewModel> Electrodomesticos { get; set; } = new List<ElectrodomesticoViewModel>();
 
         public List<IngredienteViewModel> Ingredientes { get; set; } = new List<IngredienteViewModel>();
+
+
+        public List<IFormFile>? FotosSubidas { get; set; }
     }
 }
