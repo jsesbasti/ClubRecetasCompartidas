@@ -3,7 +3,8 @@
 
 <div class="container py-4">
     <h1 class="display-4 text-center mb-4">Crear nueva receta</h1>
-        <form asp-action="CrearReceta" asp-controller="Receta" method="post" asp-antiforgery="true">
+       <form asp-action="CrearReceta" asp-controller="Receta" method="post" asp-antiforgery="true" enctype="multipart/form-data">
+
 
             <div asp-validation-summary="All" class="text-danger"></div>
 
@@ -96,7 +97,19 @@
                 </div>
                 <button type="button" class="btn btn-secondary" id="btn-ingrediente" data-bs-toggle="modal" data-bs-target="#modal-ingrediente">+ Agregar Ingrediente</button>
             </div>
-
+            @* @-------------------------------------------------------------------------------------@ *@
+            <div class="mb-3">
+                <label asp-for="FotosSubidas" class="form-label">Fotos de la receta</label>
+                <input asp-for="FotosSubidas"
+                       type="file"
+                       class="form-control"
+                       accept=".jpg,.jpeg,.png,.webp"
+                       multiple />
+                <div class="form-text">
+                    Formatos permitidos: JPG, PNG o WebP (puedes seleccionar una o varias fotos).
+                </div>
+            </div>  
+            @* @----------------------------------------------------------------------------------------------------@ *@
             <div class="d-flex gap-2 mt-3">
                 <button type="submit" class="btn btn-primary">Guardar receta</button>
                 <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
