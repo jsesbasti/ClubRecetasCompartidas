@@ -31,7 +31,7 @@
 
         temporizador = setTimeout(() => {
             // Si el usuario borra la caja (texto vacío), traerá todas de nuevo
-            fetch(`@Url.Action("BuscarRecetasAsync", "Home")?q=${encodeURIComponent(texto)}`)
+            fetch(`@Url.Action("BuscarReceta", "Home")?q=${encodeURIComponent(texto)}`)
                 .then(res => res.text()) // OJO: ahora esperamos HTML (.text), no .json
                 .then(html => {
                     contenedor.innerHTML = html;
