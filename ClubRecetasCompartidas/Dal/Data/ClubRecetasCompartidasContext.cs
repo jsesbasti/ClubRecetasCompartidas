@@ -221,6 +221,7 @@ public partial class ClubRecetasCompartidasContext : DbContext
                 .IsRequired()
                 .HasMaxLength(50)
                 .IsUnicode(false);
+            entity.Property(e => e.FechaRegistro).HasDefaultValueSql("(getdate())", "DF_Usuario_FechaRegistro");
             entity.Property(e => e.FkTipoUsuario).HasDefaultValue(3, "DF__Usuario__FkTipoU__76619304");
             entity.Property(e => e.NickName)
                 .IsRequired()
@@ -229,10 +230,6 @@ public partial class ClubRecetasCompartidasContext : DbContext
                 .UseCollation("Modern_Spanish_CI_AI");
             entity.Property(e => e.Nombre)
                 .HasMaxLength(50)
-                .IsUnicode(false);
-            entity.Property(e => e.Password)
-                .IsRequired()
-                .HasMaxLength(100)
                 .IsUnicode(false);
 
             entity.HasOne(d => d.FkPaisNavigation).WithMany(p => p.Usuario)
