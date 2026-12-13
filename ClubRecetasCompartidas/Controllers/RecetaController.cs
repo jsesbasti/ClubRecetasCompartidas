@@ -77,7 +77,9 @@ namespace ClubRecetasCompartidas.Controllers
 
                 if (user == null)
                 {
-                    return RedirectToAction("Logut", "Autentication");
+                    // La sesión apunta a un usuario que ya no existe: se cierra y se pide login.
+                    HttpContext.Session.Clear();
+                    return RedirectToAction("Login", "Autentication", new { origen = "favoritos" });
                 }
                 ListadoViewModel listadoFavorito = new ListadoViewModel();
                 var favor = await _db.UsuarioFavorito
