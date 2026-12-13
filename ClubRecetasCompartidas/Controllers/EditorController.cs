@@ -1,4 +1,8 @@
-﻿using ClubRecetasCompartidas.Dal.Models;
+﻿using System.Globalization;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Processing;
+using ClubRecetasCompartidas.Dal.Models;
 using ClubRecetasCompartidas.Models;
 using ClubRecetasCompartidas.Models.Recetas;
 using Microsoft.AspNetCore.Http;
@@ -20,27 +24,52 @@ namespace ClubRecetasCompartidas.Controllers
             _db = db;
             _logger = logger;
         }
-        // GET: EditorController
-        public ActionResult Index()
+        //GET: EditorController
+        public ActionResult EditorDetalleReceta()
         {
             return View();
         }
+
+        //public ActionResult EditorDetalleReceta()
+        //{
+        //    return View();
+        //}
+
+        private async Task<bool> EsAdministradorAsync()
+        {
+            var nick = HttpContext.Session.GetString("UserName");
+
+            return !string.IsNullOrEmpty(nick) &&
+                await _db.Usuario.AnyAsync(u =>
+                    u.NickName == nick &&
+                    u.FkTipoUsuario == 1);
+        }
+
+        [HttpGet]
         public async Task<IActionResult> ListadoEditor()
         {
+            // Comprobar si el usuario es administrador
+            if (!await EsAdministradorAsync())
+            {
+                return StatusCode(403);
+            }
+
+            // Obtener todas las recetas pendientes de publicación
             var recetasPendientes = await _db.Receta
                 .AsNoTracking()
-                .Where(r => !r.EstaAceptada)
-               .Select(r => new ResumenRecetaViewModel
+                .Where(r => r.EstaAceptada == false)
+                .Select(r => new ResumenRecetaViewModel
                 {
                     IdReceta = r.IdReceta,
                     Nombre = r.Nombre,
-                    EstaAceptada = r.EstaAceptada,  
-             
+                    EstaAceptada = r.EstaAceptada
                 })
                 .ToListAsync();
-            return View(recetasPendientes);//RedirectToAction("ListadoEditor",recetasPendientes);
+
+            return View(recetasPendientes);
         }
-        public async Task<IActionResult> EditorDetalleRecetaAsync(int id)
+        //public async Task<IActionResult> EditorDetalleRecetaAsync(int id)
+        public async Task<IActionResult> DetalleRecetaEditor(int id)
         {
             var r = await _db.Receta
                 .AsNoTracking()
@@ -82,164 +111,231 @@ namespace ClubRecetasCompartidas.Controllers
 
             ViewBag.TipoUsuario = tipoUsuario;
 
-            return View(viewModel);
-        }
+            ViewBag.EsAutor = !string.IsNullOrEmpty(username) && await _db.Usuario.AnyAsync(u => u.IdUsuario == r.FkUsuario && u.NickName == username);
 
-        
-       [HttpPost]
-        public async Task<IActionResult> AceptarRecetaAsync(int id)
-        {
-            // 1. Seguridad: comprobar que el usuario logueado es Administrador (Tipo 1)
-            var username = HttpContext.Session.GetString("UserName");
-            if (string.IsNullOrEmpty(username))
-            {
-                return Unauthorized();
-            }
-
-            var esAdmin = await _db.Usuario
-                .AnyAsync(u => u.NickName == username && u.FkTipoUsuario == 1);
-
-            if (!esAdmin)
-            {
-                return Forbid();
-            }
-
-            // 2. Buscar la receta y marcarla como aceptada
-            var receta = await _db.Receta.FindAsync(id);
-            if (receta == null)
+            // Solo puede acceder el administrador o el autor
+            if (tipoUsuario != 1 && ViewBag.EsAutor != true)
             {
                 return NotFound();
             }
 
-            receta.EstaAceptada = true;
-            await _db.SaveChangesAsync();
-
-            // 3. Volver a la vista de detalle (ya sin el botón de aceptar)
-            return RedirectToAction("EditorDetalleReceta", new { id = id });
+            return View(viewModel);
         }
+       
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AceptarReceta(int id, bool validar)
+        {
+            // Comprobar permisos de administrador
+            if (!await EsAdministradorAsync())
+            {
+                return StatusCode(403);
+            }
+
+            // Si no se ha marcado la casilla, mantener pendiente
+            if (!validar)
+            {
+                TempData["Validacion"] = "No has publicado la receta.";
+
+                return RedirectToAction(nameof(ListadoEditor));
+            }
+
+            // Validar y publicar la receta
+            var filas = await _db.Receta
+                .Where(r => r.IdReceta == id && !r.EstaAceptada)
+                .ExecuteUpdateAsync(c =>
+                    c.SetProperty(r => r.EstaAceptada, true));
+
+            TempData["Validacion"] = filas == 1
+                ? "Receta validada y publicada."
+                : "La receta ya no estaba pendiente.";
+
+            return RedirectToAction(nameof(ListadoEditor));
+        }
+
         [HttpGet]
         public async Task<IActionResult> ModificarRecetaEditor(int id)
         {
-            var r = await _db.Receta
-                .Include(x => x.FkUsuarioNavigation)
-                .Include(x => x.Foto)
-                .Include(x => x.RecetaIngrediente).ThenInclude(ri => ri.FkIngredienteNavigation)
-                .Include(x => x.RecetaIngrediente).ThenInclude(ri => ri.FkUnidadNavigation)
-                .Include(x => x.RecetaElectrodomestico)
-                .Include(x => x.RecetaTipoComida)
-                .AsSplitQuery()
-                .FirstOrDefaultAsync(x => x.IdReceta == id);
+            var nickName = HttpContext.Session.GetString("UserName");
+            if (string.IsNullOrEmpty(nickName))
+                return RedirectToAction("Login", "Autentication");
 
-            if (r == null) return NotFound();
+            var receta = await BuscarPendientePropiaAsync(id, nickName);
+            if (receta == null) return NotFound();
 
-            // Seguridad: Si ya está aceptada, no se puede editar
-            if (r.EstaAceptada)
-            {
-                return RedirectToAction("EditorDetalleReceta", new { id = r.IdReceta });
-            }
-
-            // Listas para los desplegables y checkboxes de la vista
-            ViewBag.Dificultades = new SelectList(await _db.Dificultad.ToListAsync(), "IdDificultad", "Nombre", r.FkDificultad);
-            ViewBag.TodosElectrodomesticos = await _db.Electrodomestico.ToListAsync();
-            ViewBag.TodosTiposComida = await _db.TipoComida.ToListAsync();
-
-            var viewModel = new DetalleRecetaViewModel
-            {
-                RecetaDetalle = r
-            };
-
-            return View(viewModel);
+            await CargarOpcionesEdicionAsync(receta.FkDificultad);
+            return View(new DetalleRecetaViewModel { RecetaDetalle = receta });
         }
-        [HttpPost]
-        public async Task<IActionResult> ModificarRecetaEditor(DetalleRecetaViewModel model)
+
+        // El id identifica la receta. El autor se comprueba siempre con la sesión.
+        private Task<Receta?> BuscarPendientePropiaAsync(int id, string nickName)
         {
-            var recetaDb = await _db.Receta
+            return _db.Receta
+                .Include(r => r.FkUsuarioNavigation)
                 .Include(r => r.Foto)
-                .Include(r => r.RecetaIngrediente)
+                .Include(r => r.RecetaIngrediente).ThenInclude(i => i.FkIngredienteNavigation)
+                .Include(r => r.RecetaIngrediente).ThenInclude(i => i.FkUnidadNavigation)
                 .Include(r => r.RecetaElectrodomestico)
                 .Include(r => r.RecetaTipoComida)
-                .FirstOrDefaultAsync(r => r.IdReceta == model.RecetaDetalle.IdReceta);
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(r => r.IdReceta == id &&
+                    !r.EstaAceptada && r.FkUsuarioNavigation.NickName == nickName);
+        }
 
-            if (recetaDb == null) return NotFound();
+        private async Task CargarOpcionesEdicionAsync(int dificultad)
+        {
+            ViewBag.Dificultades = new SelectList(
+                await _db.Dificultad.AsNoTracking().ToListAsync(),
+                "IdDificultad", "Nombre", dificultad);
+            ViewBag.TodosElectrodomesticos = await _db.Electrodomestico.AsNoTracking().ToListAsync();
+            ViewBag.TodosTiposComida = await _db.TipoComida.AsNoTracking().ToListAsync();
+        }
 
-            // Si se aceptó mientras la editaba, bloqueamos el guardado
-            if (recetaDb.EstaAceptada) return Forbid();
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ModificarRecetaEditor(
+            DetalleRecetaViewModel model,
+            Dictionary<int, string> cantidades,
+            int[] electrodomesticosSeleccionados,
+            int[] tiposComidaSeleccionados,
+            List<IFormFile> fotosNuevas)
+        {
+            var nickName = HttpContext.Session.GetString("UserName");
+            if (string.IsNullOrEmpty(nickName))
+                return RedirectToAction("Login", "Autentication");
 
-            // 1. Actualizar campos básicos
-            recetaDb.Nombre = model.RecetaDetalle.Nombre;
-            recetaDb.NumeroComensales = model.RecetaDetalle.NumeroComensales;
-            recetaDb.TiempoElaboracion = model.RecetaDetalle.TiempoElaboracion;
-            recetaDb.FkDificultad = model.RecetaDetalle.FkDificultad;
-            recetaDb.Elaboracion = model.RecetaDetalle.Elaboracion;
-/*
-            // 2. Si subió una foto nueva, la convertimos a byte[] y sustituimos la anterior
-            if (nuevaFoto != null && nuevaFoto.Length > 0)
+            var datos = model.RecetaDetalle;
+            if (datos == null || datos.IdReceta <= 0) return BadRequest();
+
+            var receta = await BuscarPendientePropiaAsync(datos.IdReceta, nickName);
+            if (receta == null) return NotFound();
+
+            // Solo se copian campos editables. Conservamos autor, fecha y estado.
+            var nombre = datos.Nombre?.Trim() ?? "";
+            var elaboracion = datos.Elaboracion?.Trim() ?? "";
+            if (nombre.Length < 2 || nombre.Length > 200)
+                ModelState.AddModelError("", "El nombre debe tener entre 2 y 200 caracteres.");
+            if (elaboracion.Length < 10 || elaboracion.Length > 15000)
+                ModelState.AddModelError("", "La elaboración debe tener entre 10 y 15000 caracteres.");
+            if (datos.NumeroComensales < 1 || datos.TiempoElaboracion < 1)
+                ModelState.AddModelError("", "Los comensales y el tiempo deben ser positivos.");
+            if (!await _db.Dificultad.AnyAsync(d => d.IdDificultad == datos.FkDificultad))
+                ModelState.AddModelError("", "Selecciona una dificultad válida.");
+
+            var tipos = tiposComidaSeleccionados.ToHashSet();
+            var electro = electrodomesticosSeleccionados.ToHashSet();
+            if (tipos.Count == 0 || !tipos.IsSubsetOf(
+                await _db.TipoComida.Select(t => t.IdtipoComida).ToListAsync()))
+                ModelState.AddModelError("", "Selecciona al menos un tipo de comida válido.");
+            if (!electro.IsSubsetOf(
+                await _db.Electrodomestico.Select(e => e.IdElectrodomestico).ToListAsync()))
+                ModelState.AddModelError("", "Hay un electrodoméstico que ya no existe.");
+
+            foreach (var fila in receta.RecetaIngrediente)
             {
-                using var ms = new MemoryStream();
-                await nuevaFoto.CopyToAsync(ms);
-                var bytesFoto = ms.ToArray();
-
-                var fotoActual = recetaDb.Foto.FirstOrDefault();
-                if (fotoActual != null)
+                if (!cantidades.TryGetValue(fila.IdRecetaIngrediente, out var texto) ||
+                    !double.TryParse(texto?.Replace(',', '.'), NumberStyles.Float,
+                                     CultureInfo.InvariantCulture, out var cantidad) ||
+                    !double.IsFinite(cantidad) || cantidad < 0.01)
                 {
-                    fotoActual.Imagen = bytesFoto;
+                    ModelState.AddModelError("", $"Revisa la cantidad de {fila.FkIngredienteNavigation.Nombre}.");
+                    continue;
                 }
-                else
-                {
-                    recetaDb.Foto.Add(new Foto { Imagen = bytesFoto, FkReceta = recetaDb.IdReceta });
-                }
+                fila.Cantidad = cantidad;
             }
-*/
-            // 3. Actualizar cantidades de ingredientes existentes
-            if (model.RecetaDetalle.RecetaIngrediente != null)
+
+            var fotos = new List<Foto>();
+            if (ModelState.IsValid)
             {
-                foreach (var ingEditado in model.RecetaDetalle.RecetaIngrediente)
+                foreach (var archivo in fotosNuevas.Where(f => f.Length > 0))
                 {
-                    var ingDb = recetaDb.RecetaIngrediente
-                        .FirstOrDefault(ri => ri.IdRecetaIngrediente == ingEditado.IdRecetaIngrediente);
-                    if (ingDb != null)
+                    try
                     {
-                        ingDb.Cantidad = ingEditado.Cantidad;
+                        fotos.Add(await PrepararFotoEdicionAsync(archivo));
+                    }
+                    catch (Exception ex) when (ex is UnknownImageFormatException ||
+                        ex is InvalidImageContentException || ex is NotSupportedException || ex is InvalidDataException)
+                    {
+                        ModelState.AddModelError("", "No se pudo leer una imagen. Usa JPG, PNG o WebP.");
+                        break;
                     }
                 }
             }
 
-            // 4. Actualizar checkboxes de Electrodomésticos
-            //recetaDb.RecetaElectrodomestico.Clear();
-            //if (electrodomesticosSeleccionados != null)
-            //{
-            //    foreach (var idElectro in electrodomesticosSeleccionados)
-            //    {
-            //        recetaDb.RecetaElectrodomestico.Add(new RecetaElectrodomestico
-            //        {
-            //            FkReceta = recetaDb.IdReceta,
-            //            FkElectrodomestico = idElectro
-            //        });
-            //    }
-            //}
+            if (!ModelState.IsValid)
+            {
+                if (fotosNuevas.Count > 0)
+                    ModelState.AddModelError("", "Vuelve a seleccionar las fotos antes de guardar.");
+                await CargarOpcionesEdicionAsync(datos.FkDificultad);
+                ViewBag.SeleccionElectro = electro;
+                ViewBag.SeleccionTipos = tipos;
+                return View(new DetalleRecetaViewModel { RecetaDetalle = receta });
+            }
 
-            //// 5. Actualizar checkboxes de Tipos de Comida
-            //recetaDb.RecetaTipoComida.Clear();
-            //if (tiposComidaSeleccionados != null)
-            //{
-            //    foreach (var idTipo in tiposComidaSeleccionados)
-            //    {
-            //        recetaDb.RecetaTipoComida.Add(new RecetaTipoComida
-            //        {
-            //            FkReceta = recetaDb.IdReceta,
-            //            FkTipoComida = idTipo
-            //        });
-            //    }
-            //}
+            receta.Nombre = nombre;
+            receta.NumeroComensales = datos.NumeroComensales;
+            receta.TiempoElaboracion = datos.TiempoElaboracion;
+            receta.FkDificultad = datos.FkDificultad;
+            receta.Elaboracion = elaboracion;
+            foreach (var foto in fotos)
+                receta.Foto.Add(foto);
 
+            ActualizarSeleccion(receta, electro, tipos);
+
+            // Si la receta se ha publicado durante la edición, se cancela la escritura.
+            await using var tx = await _db.Database.BeginTransactionAsync(
+                System.Data.IsolationLevel.Serializable);
+            if (!await _db.Receta.AnyAsync(r => r.IdReceta == receta.IdReceta &&
+                !r.EstaAceptada && r.FkUsuarioNavigation.NickName == nickName))
+                return Conflict("La receta ya no está disponible para editar.");
             await _db.SaveChangesAsync();
+            await tx.CommitAsync();
 
-            // Volvemos a la ficha de detalle ya actualizada
-            return RedirectToAction("EditorDetalleReceta", new { id = recetaDb.IdReceta });
+            TempData["RecetaGuardada"] = "Cambios guardados. La receta sigue pendiente de publicación.";
+            return RedirectToAction(nameof(DetalleRecetaEditor), new { id = receta.IdReceta });
         }
 
+        private void ActualizarSeleccion(Receta receta, HashSet<int> electro, HashSet<int> tipos)
+        {
+            // Conservar los enlaces existentes que siguen marcados.
+            foreach (var enlace in receta.RecetaElectrodomestico.ToList())
+                if (!electro.Remove(enlace.FkElectrodomestico))
+                    _db.RecetaElectrodomestico.Remove(enlace);
+            foreach (int id in electro)
+                receta.RecetaElectrodomestico.Add(new RecetaElectrodomestico { FkElectrodomestico = id });
 
+            foreach (var enlace in receta.RecetaTipoComida.ToList())
+                if (!tipos.Remove(enlace.FkTipoComida))
+                    _db.RecetaTipoComida.Remove(enlace);
+            foreach (int id in tipos)
+                receta.RecetaTipoComida.Add(new RecetaTipoComida { FkTipoComida = id });
+        }
 
+        private static async Task<Foto> PrepararFotoEdicionAsync(IFormFile archivo)
+        {
+            using var entrada = archivo.OpenReadStream();
+            var opciones = new SixLabors.ImageSharp.Formats.DecoderOptions
+            {
+                MaxFrames = 1,
+                TargetSize = new Size(800, 800)
+            };
+            using var imagen = await Image.LoadAsync(opciones, entrada);
+            var formato = imagen.Metadata.DecodedImageFormat?.Name.ToUpperInvariant();
+            if (formato != "JPEG" && formato != "PNG" && formato != "WEBP")
+                throw new InvalidDataException();
+
+            imagen.Mutate(x => x.AutoOrient());
+            if (imagen.Width > 800 || imagen.Height > 800)
+            {
+                imagen.Mutate(x => x.Resize(new ResizeOptions
+                {
+                    Size = new Size(800, 800), Mode = ResizeMode.Max
+                }));
+            }
+            using var salida = new MemoryStream();
+            await imagen.SaveAsJpegAsync(salida, new JpegEncoder { Quality = 75 });
+            return new Foto { Nombre = $"{Guid.NewGuid():N}.jpg", Imagen = salida.ToArray() };
+        }
 
         // GET: EditorController/Details/5
         public ActionResult Details(int id)

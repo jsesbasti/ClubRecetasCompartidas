@@ -7,5 +7,7 @@ namespace ClubRecetasCompartidas.Models
         public bool Favoritos { get; set; }
         public int IdReceta { get; set; }
         public string Ingrediente { get; set; }
+        public Boolean EstaAceptada { get; set; }
+
     }
 }
