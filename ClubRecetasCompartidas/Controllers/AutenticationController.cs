@@ -7,6 +7,7 @@ using ClubRecetasCompartidas.Tools;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,12 +19,12 @@ namespace ClubRecetasCompartidas.Controllers
     {
         private readonly ClubRecetasCompartidasContext _context;
         private readonly EmailHelper _email;
-        private readonly CodigoRecuperacionHelper _codigos;
+        private readonly CodigoVerificacionHelper _codigos;
 
         public AutenticationController(
             ClubRecetasCompartidasContext context,
             EmailHelper email,
-            CodigoRecuperacionHelper codigos
+            CodigoVerificacionHelper codigos
         )
         {
             _context = context;
@@ -75,6 +76,11 @@ namespace ClubRecetasCompartidas.Controllers
             }
             HttpContext.Session.SetString("UserName", usuario.NickName);
             HttpContext.Session.SetInt32("TipoUsuario", usuario.FkTipoUsuario);
+            // El Layout muestra un aviso mientras el email no esté verificado.
+            if (usuario.EmailVerificado)
+                HttpContext.Session.Remove("EmailSinVerificar");
+            else
+                HttpContext.Session.SetString("EmailSinVerificar", "1");
             TempData["Success"] = "Inicio de sesión exitoso.";
             return RedirectToAction("Index", "Home");
         }
@@ -172,6 +178,7 @@ namespace ClubRecetasCompartidas.Controllers
                 Apellido = apellido,
                 FechaNacimiento = DateOnly.FromDateTime(fechaNacimiento),
                 FechaRegistro = DateOnly.FromDateTime(DateTime.Today),
+                EmailVerificado = false,
             };
 
             PasswordHelper.CreatePasswordHash(
@@ -182,19 +189,27 @@ namespace ClubRecetasCompartidas.Controllers
 
             usuario.PasswordHash = passwordHash;
             usuario.PasswordSalt = passwordSalt;
-            usuario.Password = string.Empty;
 
             _context.Usuario.Add(usuario);
             await _context.SaveChangesAsync();
 
-            // Si el email falla, el registro sigue siendo válido (EmailHelper solo lo anota en el log).
-            await _email.EnviarBienvenidaAsync(usuario.Email, usuario.NickName);
+            // Bienvenida con el código para verificar el email.
+            // Si el email falla, el registro sigue siendo válido: el usuario puede pedir otro código desde el aviso.
+            var codigo = _codigos.Generar(TipoCodigo.VerificarEmail, usuario.IdUsuario, out _);
+            if (codigo != null)
+                await _email.EnviarBienvenidaAsync(
+                    usuario.Email,
+                    usuario.NickName,
+                    codigo,
+                    CodigoVerificacionHelper.MinutosValidez
+                );
 
             TempData["Success"] = "Usuario creado correctamente.";
             // Sería interesante redirigir al usuario a la página de index
 
             // return RedirectToAction(nameof(Login));
             HttpContext.Session.SetString("UserName", usuario.NickName);
+            HttpContext.Session.SetString("EmailSinVerificar", "1");
             return RedirectToAction("Index", "Home");
         }
 
@@ -218,6 +233,7 @@ namespace ClubRecetasCompartidas.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [EnableRateLimiting(LimitesPeticiones.EnvioCodigos)]
         public async Task<IActionResult> OlvidePassword(OlvidePasswordViewModel model)
         {
             if (!ModelState.IsValid)
@@ -228,20 +244,25 @@ namespace ClubRecetasCompartidas.Controllers
                 .AsNoTracking()
                 .SingleOrDefaultAsync(u => u.NickName == nickName);
 
-            if (usuario != null)
+            // Solo se envía a emails verificados: si el email tuviera una errata, el código
+            // llegaría a un desconocido que podría quedarse con la cuenta.
+            // Si se ha superado el límite de envíos, no se envía nada (Generar devuelve null).
+            if (usuario != null && usuario.EmailVerificado)
             {
-                var codigo = _codigos.Generar(usuario.IdUsuario);
-                await _email.EnviarCodigoRecuperacionAsync(
-                    usuario.Email,
-                    usuario.NickName,
-                    codigo,
-                    CodigoRecuperacionHelper.MinutosValidez
-                );
+                var codigo = _codigos.Generar(TipoCodigo.RecuperarPassword, usuario.IdUsuario, out _);
+                if (codigo != null)
+                    await _email.EnviarCodigoRecuperacionAsync(
+                        usuario.Email,
+                        usuario.NickName,
+                        codigo,
+                        CodigoVerificacionHelper.MinutosValidez
+                    );
             }
 
-            // Mismo mensaje exista o no el usuario, para no revelar qué cuentas existen.
+            // Mismo mensaje en todos los casos, para no revelar qué cuentas existen.
             TempData["Success"] =
-                "Si el usuario existe, hemos enviado un código a su email. Revisa también la carpeta de spam.";
+                "Si el usuario existe y su email está verificado, le hemos enviado un código. "
+                + "Revisa también la carpeta de spam. Si no llega, espera un minuto antes de pedir otro.";
             return RedirectToAction(nameof(ResetPassword), new { nickName });
         }
 
@@ -254,6 +275,7 @@ namespace ClubRecetasCompartidas.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [EnableRateLimiting(LimitesPeticiones.IntentosCodigo)]
         public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
         {
             if (!ModelState.IsValid)
@@ -262,7 +284,7 @@ namespace ClubRecetasCompartidas.Controllers
             var nickName = model.NickName.Trim();
             var usuario = await _context.Usuario.SingleOrDefaultAsync(u => u.NickName == nickName);
 
-            if (usuario == null || !_codigos.Validar(usuario.IdUsuario, model.Codigo.Trim()))
+            if (usuario == null || !_codigos.Validar(TipoCodigo.RecuperarPassword, usuario.IdUsuario, model.Codigo.Trim(), out _))
             {
                 ModelState.AddModelError(
                     nameof(model.Codigo),

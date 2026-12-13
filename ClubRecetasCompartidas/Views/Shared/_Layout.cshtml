@@ -140,6 +140,16 @@
     </header>
     <div class="container">
         <main role="main" class="pb-3">
+            @* Aviso mientras el usuario no haya verificado su email (se marca en Login/SignUp) *@
+            @if (!string.IsNullOrEmpty(userName)
+                 && Context.Session.GetString("EmailSinVerificar") == "1"
+                 && !string.Equals(currentAction, "VerificarEmail", StringComparison.OrdinalIgnoreCase))
+            {
+                <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3" role="alert">
+                    <span>Aún no has verificado tu email. Te enviamos un código al registrarte.</span>
+                    <a asp-controller="Usuario" asp-action="VerificarEmail" class="btn btn-sm btn-warning">Verificar ahora</a>
+                </div>
+            }
             @RenderBody()
         </main>
     </div>

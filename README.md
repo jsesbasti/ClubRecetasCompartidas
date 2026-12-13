@@ -36,6 +36,29 @@ La cadena de conexión de `appsettings.json` usa marcadores que se sustituyen al
 
 Los perfiles de `Properties/launchSettings.json` ya las definen para desarrollo.
 
+#### Cambios de esquema
+
+El proyecto es *database-first*: los cambios se hacen directamente en la base de datos y después se regeneran las entidades de `Dal/` con **EF Core Power Tools**.
+
+| Tabla | Columna | Tipo | Notas |
+|---|---|---|---|
+| `Usuario` | `EmailVerificado` | `bit NOT NULL`, por defecto `0` | Los usuarios que ya existían se marcan a `1` |
+
+Si la aplicación da *"Invalid column name 'EmailVerificado'"*, falta añadir esa columna en tu base de datos.
+
+#### Regenerar las entidades
+
+- **Visual Studio:** extensión EF Core Power Tools, usa `efpt.config.json`.
+- **Terminal (Linux/macOS/Windows):** herramienta `efcpt`, usa `efcpt-config.json` (misma configuración: salida en `Dal/Models` y `Dal/Data`, sin pluralizar nombres).
+
+```bash
+dotnet tool install -g ErikEJ.EFCorePowerTools.Cli
+cd ClubRecetasCompartidas
+efcpt "Server=...;Database=ClubRecetasCompartidas;User ID=...;Password=...;Encrypt=True;TrustServerCertificate=True;" mssql
+```
+
+Revisa después el resultado con `git diff -- Dal/`: se pierde cualquier cambio hecho a mano en esos archivos.
+
 ### Envío de emails (Gmail)
 
 Los emails se envían con [MailKit](https://github.com/jstedfast/MailKit) desde `Tools/EmailHelper.cs`. Host, puerto y nombre del remitente están en la sección `Email` de `appsettings.json`. **Las credenciales no se suben al repositorio**: cada desarrollador las guarda con [user-secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets).
@@ -71,8 +94,10 @@ Sin credenciales la aplicación funciona igual: no envía emails y lo indica en 
 
 | Email | Cuándo se envía |
 |---|---|
-| Bienvenida | Al registrarse (`AutenticationController.SignUp`) |
-| Cambio de email | Al cambiarlo en Configuración (`UsuarioController.ChangeEmail`). Se avisa a la dirección antigua y a la nueva |
+| Bienvenida (con código de verificación) | Al registrarse (`AutenticationController.SignUp`) |
+| Código de verificación | Al pedir otro código desde el aviso (`UsuarioController.ReenviarVerificacion`) |
+| Código para cambiar el email | Al cambiarlo en Configuración, a la dirección **nueva** (`UsuarioController.ChangeEmail`) |
+| Aviso de cambio de email | Al confirmar el cambio, a la dirección **antigua** (`UsuarioController.ConfirmarCambioEmail`) |
 | Receta publicada | Cuando el administrador acepta una receta (`EditorController.AceptarReceta`) |
 | Receta rechazada | Función `EnviarRecetaRechazadaAsync` disponible; todavía no hay acción de rechazar que la llame |
 | Código de recuperación | Al pedir restablecer la contraseña |
@@ -81,26 +106,46 @@ Si un envío falla, se registra el error en el log y la acción continúa: un pr
 
 Para enviar un email nuevo, inyecta `EmailHelper` en el constructor del controlador y llama a `EnviarEmailAsync(destinatario, asunto, cuerpoHtml)` o crea una función específica en `EmailHelper`. Escapa con `WebUtility.HtmlEncode` cualquier dato que venga del usuario.
 
+## Verificación del email
+
+- Al registrarse, el email de bienvenida incluye un código. Mientras no se verifica, el usuario puede usar la web con normalidad, pero ve un aviso con el botón **"Verificar ahora"** (`Usuario/VerificarEmail`), desde donde también puede pedir otro código.
+- **Cambio de email:** en Configuración, el email no cambia al momento. Se envía un código a la dirección nueva y el cambio se aplica al introducirlo (`Usuario/ConfirmarCambioEmail`). La dirección nueva queda verificada y se avisa a la antigua.
+- Los usuarios que ya existían antes de esta función quedan como verificados (`EmailVerificado = 1`).
+
 ## Recuperación de contraseña
 
 1. En el Login, enlace **"¿Has olvidado tu contraseña?"** → `Autentication/OlvidePassword`.
 2. El usuario escribe su **NickName** (el email no es único en la base de datos) y recibe un código de 6 dígitos en su email.
 3. En `Autentication/ResetPassword` introduce el código y la nueva contraseña.
 
-Detalles (`Tools/CodigoRecuperacionHelper.cs`):
+- **Solo se envía a emails verificados.** Si el email tuviera una errata, el código llegaría a un desconocido que podría quedarse con la cuenta.
+- La página muestra el mismo mensaje en todos los casos, para no revelar qué cuentas existen.
 
-- El código caduca a los **15 minutos**, es de **un solo uso** y se anula tras **5 intentos fallidos**.
-- Se guarda **en memoria**, no en la base de datos: si la aplicación se reinicia, hay que pedir otro.
-- La página muestra el mismo mensaje exista o no el usuario, para no revelar qué cuentas existen.
+## Códigos y límites de peticiones
+
+Todos los códigos (recuperar contraseña, verificar email, cambiar email) los gestiona `Tools/CodigoVerificacionHelper.cs`:
+
+- Son de 6 dígitos, caducan a los **15 minutos**, son de **un solo uso** y se anulan tras **5 intentos fallidos**. Un código de un tipo no sirve para otro.
+- Se guardan **en memoria**, no en la base de datos: si la aplicación se reinicia, hay que pedir otro.
+
+Para evitar que alguien llene el buzón de otra persona o gaste el cupo de envíos de Gmail, hay dos niveles de límite:
+
+| Límite | Dónde | Valor |
+|---|---|---|
+| Por usuario y tipo de código | `CodigoVerificacionHelper` | 1 código por minuto y 5 por hora |
+| Por IP, acciones que envían códigos | `[EnableRateLimiting(LimitesPeticiones.EnvioCodigos)]` | 10 peticiones cada 15 min |
+| Por IP, acciones donde se escribe un código | `[EnableRateLimiting(LimitesPeticiones.IntentosCodigo)]` | 20 peticiones cada 15 min |
+
+Las políticas por IP se definen en `Program.cs`. Al superarlas se responde con un error 429 y un mensaje en texto.
 
 ## Estructura
 
 ```
 ClubRecetasCompartidas/
 ├── Controllers/   Controladores MVC (Home, Receta, Editor, Usuario, Autentication)
-├── Dal/           Contexto y entidades de EF Core (generados con EF Core Power Tools)
+├── Dal/           Contexto y entidades de EF Core (generados con EF Core Power Tools) 
 ├── Models/        ViewModels
-├── Tools/         Utilidades: PasswordHelper, EmailHelper, CodigoRecuperacionHelper
+├── Tools/         Utilidades: PasswordHelper, EmailHelper, CodigoVerificacionHelper, LimitesPeticiones
 ├── Views/         Vistas Razor
 └── wwwroot/       Archivos estáticos
 DAL/               Proyecto de acceso a datos

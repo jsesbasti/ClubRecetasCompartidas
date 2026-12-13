@@ -1,0 +1,91 @@
+﻿{
+  "$schema": "https://raw.githubusercontent.com/ErikEJ/EFCorePowerTools/master/samples/efcpt-config.schema.json",
+  "code-generation": {
+    "enable-on-configuring": false,
+    "generate-mermaid-diagram": false,
+    "file-charset": "utf-8-bom",
+    "file-line-endings": "native",
+    "merge-dacpacs": false,
+    "refresh-object-lists": false,
+    "remove-defaultsql-from-bool-properties": false,
+    "soft-delete-obsolete-files": false,
+    "t4-template-path": null,
+    "type": "all",
+    "use-alternate-stored-procedure-resultset-discovery": false,
+    "use-stored-procedure-resultset-fallback": true,
+    "use-data-annotations": false,
+    "use-database-names": false,
+    "use-database-names-for-routines": true,
+    "use-decimal-data-annotation-for-sproc-results": true,
+    "use-inflector": false,
+    "use-internal-access-modifiers-for-sprocs-and-functions": false,
+    "use-legacy-inflector": false,
+    "use-many-to-many-entity": false,
+    "use-max-size-for-string-input-parameters": false,
+    "use-nullable-reference-types": false,
+    "use-prefix-navigation-naming": false,
+    "use-typed-tvp-parameters": true,
+    "use-t4": false,
+    "use-t4-split": false
+  },
+  "file-layout": {
+    "output-dbcontext-path": "Dal/Data",
+    "output-path": "Dal/Models"
+  },
+  "names": {
+    "dbcontext-name": "ClubRecetasCompartidasContext",
+    "dbcontext-namespace": null,
+    "model-namespace": null,
+    "root-namespace": "ClubRecetasCompartidas"
+  },
+  "tables": [
+    {
+      "name": "[dbo].[Dificultad]"
+    },
+    {
+      "name": "[dbo].[Electrodomestico]"
+    },
+    {
+      "name": "[dbo].[Foto]"
+    },
+    {
+      "name": "[dbo].[Ingrediente]"
+    },
+    {
+      "name": "[dbo].[Pais]"
+    },
+    {
+      "name": "[dbo].[Receta]"
+    },
+    {
+      "name": "[dbo].[RecetaElectrodomestico]"
+    },
+    {
+      "name": "[dbo].[RecetaIngrediente]"
+    },
+    {
+      "name": "[dbo].[RecetaTipoComida]"
+    },
+    {
+      "name": "[dbo].[TipoComida]"
+    },
+    {
+      "name": "[dbo].[TipoUsuario]"
+    },
+    {
+      "name": "[dbo].[Unidad]"
+    },
+    {
+      "name": "[dbo].[Usuario]"
+    },
+    {
+      "name": "[dbo].[UsuarioFavorito]"
+    }
+  ],
+  "type-mappings": {
+    "use-DateOnly-TimeOnly": true,
+    "use-HierarchyId": false,
+    "use-NodaTime": false,
+    "use-spatial": false
+  }
+}
