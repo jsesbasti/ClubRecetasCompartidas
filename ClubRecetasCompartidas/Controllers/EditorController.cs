@@ -57,10 +57,10 @@ namespace ClubRecetasCompartidas.Controllers
                 return StatusCode(403);
             }
 
-            // Obtener todas las recetas pendientes de publicación
+            // Obtener las recetas pendientes de publicación (las rechazadas esperan al autor)
             var recetasPendientes = await _db.Receta
                 .AsNoTracking()
-                .Where(r => r.EstaAceptada == false)
+                .Where(r => r.EstaAceptada == false && r.MotivoRechazo == null)
                 .Select(r => new ResumenRecetaViewModel
                 {
                     IdReceta = r.IdReceta,
@@ -145,7 +145,7 @@ namespace ClubRecetasCompartidas.Controllers
 
             // Validar y publicar la receta
             var filas = await _db.Receta
-                .Where(r => r.IdReceta == id && !r.EstaAceptada)
+                .Where(r => r.IdReceta == id && !r.EstaAceptada && r.MotivoRechazo == null)
                 .ExecuteUpdateAsync(c =>
                     c.SetProperty(r => r.EstaAceptada, true));
 
@@ -169,6 +169,54 @@ namespace ClubRecetasCompartidas.Controllers
 
                 if (aviso != null)
                     await _email.EnviarRecetaAceptadaAsync(aviso.Email, aviso.NickName, aviso.Nombre);
+            }
+
+            return RedirectToAction(nameof(ListadoEditor));
+        }
+
+        private const int MaxMotivoRechazo = 500; // Tamaño de la columna Receta.MotivoRechazo
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RechazarReceta(int id, string motivo)
+        {
+            if (!await EsAdministradorAsync())
+            {
+                return StatusCode(403);
+            }
+
+            motivo = motivo?.Trim() ?? "";
+            if (motivo.Length == 0 || motivo.Length > MaxMotivoRechazo)
+            {
+                TempData["RechazoError"] = $"Escribe el motivo del rechazo (máximo {MaxMotivoRechazo} caracteres).";
+                return RedirectToAction(nameof(DetalleRecetaEditor), new { id });
+            }
+
+            // Solo se rechaza si sigue pendiente: evita pisar la decisión de otro administrador
+            var filas = await _db.Receta
+                .Where(r => r.IdReceta == id && !r.EstaAceptada && r.MotivoRechazo == null)
+                .ExecuteUpdateAsync(c =>
+                    c.SetProperty(r => r.MotivoRechazo, motivo));
+
+            TempData["Validacion"] = filas == 1
+                ? "Receta rechazada. Se ha avisado al autor."
+                : "La receta ya no estaba pendiente.";
+
+            if (filas == 1)
+            {
+                var aviso = await _db.Receta
+                    .AsNoTracking()
+                    .Where(r => r.IdReceta == id)
+                    .Select(r => new
+                    {
+                        r.Nombre,
+                        r.FkUsuarioNavigation.Email,
+                        r.FkUsuarioNavigation.NickName
+                    })
+                    .FirstOrDefaultAsync();
+
+                if (aviso != null)
+                    await _email.EnviarRecetaRechazadaAsync(aviso.Email, aviso.NickName, aviso.Nombre, motivo);
             }
 
             return RedirectToAction(nameof(ListadoEditor));
@@ -301,6 +349,10 @@ namespace ClubRecetasCompartidas.Controllers
             foreach (var foto in fotos)
                 receta.Foto.Add(foto);
 
+            // Si estaba rechazada, al corregirla vuelve a la cola de revisión del administrador
+            var estabaRechazada = receta.MotivoRechazo != null;
+            receta.MotivoRechazo = null;
+
             ActualizarSeleccion(receta, electro, tipos);
 
             // Si la receta se ha publicado durante la edición, se cancela la escritura.
@@ -312,7 +364,9 @@ namespace ClubRecetasCompartidas.Controllers
             await _db.SaveChangesAsync();
             await tx.CommitAsync();
 
-            TempData["RecetaGuardada"] = "Cambios guardados. La receta sigue pendiente de publicación.";
+            TempData["RecetaGuardada"] = estabaRechazada
+                ? "Cambios guardados. La receta se ha enviado de nuevo a revisión."
+                : "Cambios guardados. La receta sigue pendiente de publicación.";
             return RedirectToAction(nameof(DetalleRecetaEditor), new { id = receta.IdReceta });
         }
 
