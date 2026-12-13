@@ -10,7 +10,17 @@
     <None Include="efpt.config.json.user" />
   </ItemGroup>
 
+  <!--
+    Fija la ruta de cada vista (Views/Home/Index.cshtml...). En Linux con /home -> /var/home
+    (Fedora Atomic), Rider compila con rutas mezcladas y MSBuild registraba las vistas solo
+    por su nombre (/Index.cshtml), provocando "The view 'Index' was not found".
+  -->
   <ItemGroup>
+    <Content Update="**/*.cshtml" TargetPath="%(RelativeDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="5.1.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
     <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
   </ItemGroup>

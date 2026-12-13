@@ -13,11 +13,13 @@ namespace ClubRecetasCompartidas.Controllers
     {
         private readonly Context _db;
         private readonly ILogger<UsuarioController> _logger;
+        private readonly EmailHelper _email;
 
-        public UsuarioController(Context db, ILogger<UsuarioController> logger)
+        public UsuarioController(Context db, ILogger<UsuarioController> logger, EmailHelper email)
         {
             _db = db;
             _logger = logger;
+            _email = email;
         }
 
         [HttpGet]
@@ -77,9 +79,13 @@ namespace ClubRecetasCompartidas.Controllers
                 return View("Configuracion", BuildConfig(user));
             }
 
+            var emailAnterior = user.Email;
             user.Email = emailConf.Email;
             _db.Usuario.Update(user);
             await _db.SaveChangesAsync();
+
+            if (!string.Equals(emailAnterior, user.Email, StringComparison.OrdinalIgnoreCase))
+                await _email.EnviarCambioEmailAsync(emailAnterior, user.Email, user.NickName);
             TempData["SuccessEmail"] = "Email cambiado correctamente";
             return RedirectToAction("Configuracion");
         }

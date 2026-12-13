@@ -2,6 +2,7 @@
 using ClubRecetasCompartidas.Dal.Data;
 using ClubRecetasCompartidas.Dal.Models;
 using ClubRecetasCompartidas.Models;
+using ClubRecetasCompartidas.Models.Users;
 using ClubRecetasCompartidas.Tools;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -16,10 +17,18 @@ namespace ClubRecetasCompartidas.Controllers
     public class AutenticationController : Controller
     {
         private readonly ClubRecetasCompartidasContext _context;
+        private readonly EmailHelper _email;
+        private readonly CodigoRecuperacionHelper _codigos;
 
-        public AutenticationController(ClubRecetasCompartidasContext context)
+        public AutenticationController(
+            ClubRecetasCompartidasContext context,
+            EmailHelper email,
+            CodigoRecuperacionHelper codigos
+        )
         {
             _context = context;
+            _email = email;
+            _codigos = codigos;
         }
 
         // GET: AutenticationController
@@ -178,6 +187,9 @@ namespace ClubRecetasCompartidas.Controllers
             _context.Usuario.Add(usuario);
             await _context.SaveChangesAsync();
 
+            // Si el email falla, el registro sigue siendo válido (EmailHelper solo lo anota en el log).
+            await _email.EnviarBienvenidaAsync(usuario.Email, usuario.NickName);
+
             TempData["Success"] = "Usuario creado correctamente.";
             // Sería interesante redirigir al usuario a la página de index
 
@@ -193,6 +205,83 @@ namespace ClubRecetasCompartidas.Controllers
         {
             HttpContext.Session.Clear();
             return RedirectToAction("Index", "Home");
+        }
+
+        // ---------- Recuperación de contraseña ----------
+
+        // Paso 1: el usuario indica su NickName y se le envía un código a su email.
+        [HttpGet]
+        public IActionResult OlvidePassword()
+        {
+            return View(new OlvidePasswordViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> OlvidePassword(OlvidePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var nickName = model.NickName.Trim();
+            var usuario = await _context.Usuario
+                .AsNoTracking()
+                .SingleOrDefaultAsync(u => u.NickName == nickName);
+
+            if (usuario != null)
+            {
+                var codigo = _codigos.Generar(usuario.IdUsuario);
+                await _email.EnviarCodigoRecuperacionAsync(
+                    usuario.Email,
+                    usuario.NickName,
+                    codigo,
+                    CodigoRecuperacionHelper.MinutosValidez
+                );
+            }
+
+            // Mismo mensaje exista o no el usuario, para no revelar qué cuentas existen.
+            TempData["Success"] =
+                "Si el usuario existe, hemos enviado un código a su email. Revisa también la carpeta de spam.";
+            return RedirectToAction(nameof(ResetPassword), new { nickName });
+        }
+
+        // Paso 2: el usuario escribe el código recibido y su nueva contraseña.
+        [HttpGet]
+        public IActionResult ResetPassword(string? nickName = null)
+        {
+            return View(new ResetPasswordViewModel { NickName = nickName });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var nickName = model.NickName.Trim();
+            var usuario = await _context.Usuario.SingleOrDefaultAsync(u => u.NickName == nickName);
+
+            if (usuario == null || !_codigos.Validar(usuario.IdUsuario, model.Codigo.Trim()))
+            {
+                ModelState.AddModelError(
+                    nameof(model.Codigo),
+                    "El código no es válido o ha caducado. Si has fallado varias veces, pide uno nuevo."
+                );
+                return View(model);
+            }
+
+            PasswordHelper.CreatePasswordHash(
+                model.NewPassword,
+                out byte[] passwordHash,
+                out byte[] passwordSalt
+            );
+            usuario.PasswordHash = passwordHash;
+            usuario.PasswordSalt = passwordSalt;
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Contraseña cambiada. Ya puedes iniciar sesión.";
+            return RedirectToAction(nameof(Login));
         }
 
         // GET: AutenticationController/Details/5

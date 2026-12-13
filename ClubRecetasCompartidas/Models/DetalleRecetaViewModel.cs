@@ -1,4 +1,5 @@
-﻿using ClubRecetasCompartidas.Dal.Models;
+﻿#nullable disable
+using ClubRecetasCompartidas.Dal.Models;
 
 namespace ClubRecetasCompartidas.Models
 {

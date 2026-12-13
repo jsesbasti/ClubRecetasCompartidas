@@ -22,7 +22,7 @@ namespace ClubRecetasCompartidas.Controllers
 
         
        
-public async Task<IActionResult> Index([FromQuery] FiltrosRecetasViewModel f)
+        public async Task<IActionResult> Index([FromQuery] FiltrosRecetasViewModel f)
         {
             var username = HttpContext.Session.GetString("UserName");
             Usuario? user = null;
