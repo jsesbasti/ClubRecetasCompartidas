@@ -48,9 +48,6 @@
                         }
                         @if (userName != null)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link @Active("Receta", "CrearReceta")" asp-area="" asp-controller="Receta" asp-action="CrearReceta">Crear Receta</a>
-                            </li>
                             @* ESTO LO ESTA TOCANDO PHIL. NO TOCAR BAJO PENA DE ASESINAMIENTO CRUEL *@
                             @* <li class="nav-item">
                                 <a class="nav-link " asp-area="" asp-controller="Editor" asp-action="DetalleRecetaEditor">DetalleRecetaEditor</a>
@@ -63,19 +60,6 @@
                             </li> *@
                             @* ESTO LO ESTA TOCANDO PHIL. NO TOCAR BAJO PENA DE ASESINAMIENTO CRUEL*@
                         }
-                        @* <li class="nav-item">
-                            <a class="nav-link @Active("Editor", "EditorRecetasPendientes")" asp-area="" asp-controller="Editor" asp-action="EditorRecetasPendientes">Listado</a>
-                        </li> *@
-                       
-                        @if (userName != null)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @Active("Receta", "MisRecetas")"
-                                   asp-area=""
-                                   asp-controller="Receta"
-                                   asp-action="MisRecetas">Mis recetas</a>
-                            </li>
-                        }
 
                         @if (userName != null && Context.Session.GetInt32("TipoUsuario") == 1)
                         {
@@ -86,22 +70,6 @@
                                     Validar recetas
                                 </a>
                             </li>
-                        }
-
-                        @if (Context.Session.GetString("UserName") != null)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @Active("Receta", "CrearReceta")" asp-area="" asp-controller="Receta" asp-action="CrearReceta">Crear Receta</a>
-                            </li>
-                            
-                            <!-- Botón de Salir -->
-                            @* ------------------------------------------------------*@
-
-                            @* ----------------------------------------------------- *@
-
-                            @* <li class="nav-item">
-                                <a class="btn btn-outline-danger" asp-controller="Authentication" asp-action="Logout">Salir de sesión</a>
-                            </li> *@
                         }
                     </ul>
 
