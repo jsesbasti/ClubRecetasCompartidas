@@ -25,6 +25,8 @@ public partial class Receta
 
     public int FkDificultad { get; set; }
 
+    public string MotivoRechazo { get; set; }
+
     public virtual Dificultad FkDificultadNavigation { get; set; }
 
     public virtual Usuario FkUsuarioNavigation { get; set; }

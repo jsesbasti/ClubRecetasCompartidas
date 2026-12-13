@@ -115,6 +115,7 @@ public partial class ClubRecetasCompartidasContext : DbContext
                 .HasColumnType("text");
             entity.Property(e => e.FechaCreacion).HasDefaultValueSql("(getdate())", "DF_Receta_FechaCreacion");
             entity.Property(e => e.FkDificultad).HasDefaultValue(1, "DF__Receta__FkDificu__74794A92");
+            entity.Property(e => e.MotivoRechazo).HasMaxLength(500);
             entity.Property(e => e.Nombre)
                 .IsRequired()
                 .HasMaxLength(200)

@@ -99,7 +99,7 @@ Sin credenciales la aplicación funciona igual: no envía emails y lo indica en 
 | Código para cambiar el email | Al cambiarlo en Configuración, a la dirección **nueva** (`UsuarioController.ChangeEmail`) |
 | Aviso de cambio de email | Al confirmar el cambio, a la dirección **antigua** (`UsuarioController.ConfirmarCambioEmail`) |
 | Receta publicada | Cuando el administrador acepta una receta (`EditorController.AceptarReceta`) |
-| Receta rechazada | Función `EnviarRecetaRechazadaAsync` disponible; todavía no hay acción de rechazar que la llame |
+| Receta rechazada (con el motivo) | Cuando el administrador rechaza una receta (`EditorController.RechazarReceta`) |
 | Código de recuperación | Al pedir restablecer la contraseña |
 
 Si un envío falla, se registra el error en el log y la acción continúa: un problema con el correo no impide registrarse ni publicar una receta.

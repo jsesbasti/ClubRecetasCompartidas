@@ -222,7 +222,8 @@ namespace ClubRecetasCompartidas.Controllers
                 {
                     IdReceta = r.IdReceta,
                     Nombre = r.Nombre,
-                    EstaAceptada = r.EstaAceptada
+                    EstaAceptada = r.EstaAceptada,
+                    MotivoRechazo = r.MotivoRechazo
                 })
                 .ToListAsync();
 
@@ -254,7 +255,7 @@ namespace ClubRecetasCompartidas.Controllers
             else if (usuario.FkTipoUsuario == 1)
             {
                 var resumenRecetas = await _db.Receta
-                      .Where(r => r.EstaAceptada == false)
+                      .Where(r => r.EstaAceptada == false && r.MotivoRechazo == null)
                         .Select(r => new ResumenRecetaViewModel
                         {
                             IdReceta = r.IdReceta,

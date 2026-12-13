@@ -74,11 +74,24 @@ else
                class="list-group-item list-group-item-action
                 d-flex justify-content-between align-items-center">
 
-                <span>@receta.Nombre</span>
-
-                <span class="badge @(publicadas ? "bg-primary" : "bg-success")">
-                    @(publicadas ? "Ver receta" : "Editar receta")
+                <span>
+                    @receta.Nombre
+                    @if (receta.MotivoRechazo != null)
+                    {
+                        <small class="d-block text-danger">Rechazada: @receta.MotivoRechazo</small>
+                    }
                 </span>
+
+                @if (receta.MotivoRechazo != null)
+                {
+                    <span class="badge bg-danger">Corregir receta</span>
+                }
+                else
+                {
+                    <span class="badge @(publicadas ? "bg-primary" : "bg-success")">
+                        @(publicadas ? "Ver receta" : "Editar receta")
+                    </span>
+                }
 
             </a>
         }
