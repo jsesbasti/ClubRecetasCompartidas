@@ -17,15 +17,7 @@
             <form asp-action="Login" method="post" asp-antiforgery="true">
 
                 @{
-                    var successMessage = TempData["Success"] as string;
                     var errorMessage = TempData["Error"] as string;
-                }
-
-                @if (!string.IsNullOrEmpty(successMessage))
-                {
-                    <div class="alert alert-success" role="alert">
-                        @successMessage
-                    </div>
                 }
 
                 @if (!string.IsNullOrEmpty(errorMessage))
