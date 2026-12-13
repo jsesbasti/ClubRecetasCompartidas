@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿#nullable disable
+using System.ComponentModel.DataAnnotations;
 
 namespace ClubRecetasCompartidas.Models.Recetas
 {
@@ -41,6 +42,6 @@ namespace ClubRecetasCompartidas.Models.Recetas
         public List<IngredienteViewModel> Ingredientes { get; set; } = new List<IngredienteViewModel>();
 
 
-        public List<IFormFile>? FotosSubidas { get; set; }
+        public List<IFormFile> FotosSubidas { get; set; }
     }
 }

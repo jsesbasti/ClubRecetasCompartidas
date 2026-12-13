@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using ClubRecetasCompartidas.Dal.Data;
+using ClubRecetasCompartidas.Tools;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +17,12 @@ var conexion = Regex.Replace(conexionPlantilla, @"\$\{(\w+)\}", m =>
 builder.Services.AddDbContext<ClubRecetasCompartidasContext>(op => op.UseSqlServer(conexion));
 
 builder.Services.AddControllersWithViews();
+
+// Emails (Tools/EmailHelper.cs) y códigos para restablecer la contraseña.
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Email"));
+builder.Services.AddScoped<EmailHelper>();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<CodigoRecuperacionHelper>();
 
 builder.Services.AddSession(options =>
 {

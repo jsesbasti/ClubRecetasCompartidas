@@ -70,10 +70,17 @@ namespace ClubRecetasCompartidas.Controllers
 
         public async Task<IActionResult> ListadoFavorito()
         {
-            if (HttpContext.Session.GetString("UserName") != null)
+            var username = HttpContext.Session.GetString("UserName");
+            if (username != null)
             {
-                var user = await _db.Usuario.Where(u => u.NickName == HttpContext.Session.GetString("UserName")).FirstOrDefaultAsync();
+                var user = await _db.Usuario.Where(u => u.NickName == username).FirstOrDefaultAsync();
 
+                if (user == null)
+                {
+                    // La sesión apunta a un usuario que ya no existe: se cierra y se pide login.
+                    HttpContext.Session.Clear();
+                    return RedirectToAction("Login", "Autentication", new { origen = "favoritos" });
+                }
                 ListadoViewModel listadoFavorito = new ListadoViewModel();
                 var favor = await _db.UsuarioFavorito
                     .Where(f => f.FkUsuario == user.IdUsuario)
@@ -85,7 +92,7 @@ namespace ClubRecetasCompartidas.Controllers
                 if (favor.Any())
                 {
                     resultados = await _db.Receta
-                        .Where(r => favor.Contains(r.IdReceta))
+                        .Where(r => favor.Contains(r.IdReceta))?
                         .Select(r => new TarjetaRecetaViewModel
                         {
                             IdReceta = r.IdReceta,
@@ -105,10 +112,9 @@ namespace ClubRecetasCompartidas.Controllers
             }
             else
             {
-                TempData["sucess"] = "Tienes que loginearte para ver tus favoritos";
+                TempData["sucess"] = "Tienes que hacer login para ver tus favoritos";
                 return RedirectToAction("Login", "Autentication");
             }
-            return View();
         }
 
         public async Task<IActionResult> DetalleReceta(int id)
