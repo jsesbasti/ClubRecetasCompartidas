@@ -8,7 +8,7 @@
         <div class="detalle-cabecera">
             <h1>@Model.RecetaDetalle.Nombre</h1>
             <p class="text-muted">
-                Publicada el @Model.RecetaDetalle.FechaCreacion.ToString("dd/MM/yyyy")
+                Creada el @Model.RecetaDetalle.FechaCreacion.ToString("dd/MM/yyyy")
                 @if (Model.RecetaDetalle.FkUsuarioNavigation != null)
                 {
                     <span>por <strong>@Model.RecetaDetalle.FkUsuarioNavigation.Nombre</strong></span>
@@ -118,6 +118,5 @@
         </div>
     </div>
 }
-
 
 

@@ -1,19 +1,20 @@
-﻿@model ClubRecetasCompartidas.Models.DetalleRecetaViewModel
+﻿@using ClubRecetasCompartidas.Dal.Models
+@using System.Globalization
+@model ClubRecetasCompartidas.Models.DetalleRecetaViewModel
 
 @if (Model != null)
 {
     <!-- enctype="multipart/form-data" es obligatorio para poder subir fotos nuevas -->
     <form asp-controller="Editor" asp-action="ModificarRecetaEditor" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
         <input type="hidden" asp-for="RecetaDetalle.IdReceta" />
-        <input type="hidden" asp-for="RecetaDetalle.FkUsuario" />
-        <input type="hidden" asp-for="RecetaDetalle.FechaCreacion" />
 
         <div class="detalle-receta">
             <!-- 1. Cabecera: Input con el mismo tamaño visual que el H1 -->
             <div class="detalle-cabecera">
                 <input asp-for="RecetaDetalle.Nombre" class="form-control" style="font-size: 2rem; font-weight: bold; margin-bottom: 8px;" placeholder="Nombre de la receta" />
                 <p class="text-muted">
-                    Publicada el @Model.RecetaDetalle.FechaCreacion.ToString("dd/MM/yyyy")
+                    Creada el @Model.RecetaDetalle.FechaCreacion.ToString("dd/MM/yyyy")
                     @if (Model.RecetaDetalle.FkUsuarioNavigation != null)
                     {
                         <span>por <strong>@Model.RecetaDetalle.FkUsuarioNavigation.Nombre</strong></span>
@@ -40,28 +41,18 @@
                 </label>
             </div>
 
-            <!-- 3. Foto actual + Selector para cambiarla -->
-            <div style="margin-bottom: 20px;">
-                <div class="tarjeta-imagen-contenedor">
-                    @{
-                        var primeraFoto = Model.RecetaDetalle.Foto?.FirstOrDefault()?.Imagen;
-                    }
-                    @if (primeraFoto != null && primeraFoto.Length > 0)
+            <div class="my-3">
+                <h4>Fotos actuales</h4>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    @foreach (var foto in Model.RecetaDetalle.Foto.OrderBy(f => f.IdRecetaFoto))
                     {
-                        var imgSrc = $"data:image/jpeg;base64,{Convert.ToBase64String(primeraFoto)}";
-                        <img src="@imgSrc" alt="@Model.RecetaDetalle.Nombre" class="tarjeta-imagen" />
-                    }
-                    else
-                    {
-                        <div class="tarjeta-sin-imagen">
-                            <span>Sin imagen</span>
-                        </div>
+                        <img src="data:image/jpeg;base64,@Convert.ToBase64String(foto.Imagen)"
+                             alt="@foto.Nombre" style="width: 135px; height: 100px; object-fit: cover;" />
                     }
                 </div>
-                <div style="margin-top: 8px; max-width: 350px;">
-                    <label class="form-label" style="font-size: 0.9rem;">📷 Cambiar foto:</label>
-                    <input type="file" name="nuevaFoto" accept="image/*" class="form-control form-control-sm" />
-                </div>
+                <label for="fotosNuevas" class="form-label">Añadir fotos sin quitar las anteriores</label>
+                <input id="fotosNuevas" type="file" name="fotosNuevas" multiple
+                       accept=".jpeg,.jpg,.png,.webp" class="form-control form-control-sm" />
             </div>
 
             <!-- 4. Listas en 3 columnas (misma estructura visual) -->
@@ -76,8 +67,15 @@
                         for (int i = 0; i < ingredientesLista.Count; i++)
                         {
                             <div style="display: flex; gap: 5px; margin-bottom: 6px; align-items: center;">
-                                <input type="hidden" name="RecetaIngrediente[@i].IdRecetaIngrediente" value="@ingredientesLista[i].IdRecetaIngrediente" />
-                                <input type="number" step="0.1" name="RecetaIngrediente[@i].Cantidad" value="@ingredientesLista[i].Cantidad" class="form-control form-control-sm" style="width: 65px;" />
+                                @{
+                                var fila = ingredientesLista[i];
+                                var clave = $"cantidades[{fila.IdRecetaIngrediente}]";
+                                var cantidad = ViewData.ModelState[clave]?.AttemptedValue
+                                    ?? fila.Cantidad.ToString(CultureInfo.InvariantCulture);
+                                }
+                                <input type="number" step="any" min="0.01" required
+                                       name="@clave" value="@cantidad"
+                                       class="form-control form-control-sm" style="width: 95px;" />
                                 <span style="font-size: 0.9rem;">@ingredientesLista[i].FkUnidadNavigation?.Nombre de <strong>@ingredientesLista[i].FkIngredienteNavigation?.Nombre</strong></span>
                             </div>
                         }
@@ -93,9 +91,11 @@
                     <h4>🍳 Electrodomésticos</h4>
                     @if (ViewBag.TodosElectrodomesticos != null)
                     {
-                        foreach (var electro in ViewBag.TodosElectrodomesticos)
+                        foreach (Electrodomestico electro in ViewBag.TodosElectrodomesticos)
                         {
-                            bool estaMarcado = Model.RecetaDetalle.RecetaElectrodomestico?.Any(re => re.FkElectrodomestico == electro.IdElectrodomestico) ?? false;
+                            bool estaMarcado = ViewBag.SeleccionElectro is HashSet<int> seleccionElectro
+                                ? seleccionElectro.Contains(electro.IdElectrodomestico)
+                                : Model.RecetaDetalle.RecetaElectrodomestico?.Any(re => re.FkElectrodomestico == electro.IdElectrodomestico) ?? false;
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" name="electrodomesticosSeleccionados" value="@electro.IdElectrodomestico" checked="@estaMarcado" />
                                 <label class="form-check-label">@electro.Nombre</label>
@@ -109,11 +109,13 @@
                     <h4>🍽️ Categorías</h4>
                     @if (ViewBag.TodosTiposComida != null)
                     {
-                        foreach (var tipo in ViewBag.TodosTiposComida)
+                        foreach (TipoComida tipo in ViewBag.TodosTiposComida)
                         {
-                            bool estaMarcado = Model.RecetaDetalle.RecetaTipoComida?.Any(rt => rt.FkTipoComida == tipo.IdTipoComida) ?? false;
+                            bool estaMarcado = ViewBag.SeleccionTipos is HashSet<int> seleccionTipos
+                                ? seleccionTipos.Contains(tipo.IdtipoComida)
+                                : Model.RecetaDetalle.RecetaTipoComida?.Any(rt => rt.FkTipoComida == tipo.IdtipoComida) ?? false;
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="tiposComidaSeleccionados" value="@tipo.IdTipoComida" checked="@estaMarcado" />
+                                <input class="form-check-input" type="checkbox" name="tiposComidaSeleccionados" value="@tipo.IdtipoComida" checked="@estaMarcado" />
                                 <label class="form-check-label">@tipo.Nombre</label>
                             </div>
                         }
@@ -129,7 +131,8 @@
 
             <!-- Botones de acción -->
             <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
-                <a asp-action="Detalle" asp-route-id="@Model.RecetaDetalle.IdReceta" class="btn btn-secondary">Cancelar</a>
+                <a asp-controller="Receta" asp-action="MisRecetas" asp-route-publicadas="false"
+                   class="btn btn-secondary">Cancelar</a>
                 <button type="submit" class="btn btn-success">💾 Guardar cambios</button>
             </div>
         </div>

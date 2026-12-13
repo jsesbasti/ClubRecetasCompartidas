@@ -5,7 +5,6 @@
 
         public int IdReceta { get; set; }
         public string Nombre { get; set; }
-        public Boolean EstaAceptada { get; set; }
-
+        public bool EstaAceptada { get; set; }
     }
 }

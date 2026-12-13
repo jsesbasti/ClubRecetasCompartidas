@@ -1,0 +1,62 @@
+﻿@model ClubRecetasCompartidas.Models.DetalleRecetaViewModel
+@{
+    ViewData["Title"] = "Detalle de la receta";
+    var receta = Model.RecetaDetalle;
+    int? tipoUsuario = ViewBag.TipoUsuario;
+    bool esAutor = ViewBag.EsAutor == true;
+}
+
+@if (TempData["RecetaGuardada"] is string mensaje)
+{
+    <div class="alert alert-success" role="status">@mensaje</div>
+}
+
+<partial name="_DetalleRecetaPartial" model="Model" />
+
+<div class="d-flex flex-wrap gap-2 my-3">
+    @if (esAutor && !receta.EstaAceptada)
+    {
+        <a asp-controller="Editor" asp-action="ModificarRecetaEditor"
+           asp-route-id="@receta.IdReceta" class="btn btn-warning">Editar receta</a>
+    }
+    @if (tipoUsuario == 1 && !receta.EstaAceptada)
+    {
+        <form asp-controller="Editor"
+              asp-action="AceptarReceta"
+              asp-route-id="@receta.IdReceta"
+              method="post"
+              asp-antiforgery="true"
+              class="d-flex align-items-center gap-3">
+
+            <div class="form-check">
+                <input type="checkbox"
+                       class="form-check-input"
+                       id="validar"
+                       name="validar"
+                       value="true" />
+
+                <label class="form-check-label fw-bold"
+                       for="validar">
+                    Validar y publicar
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Guardar decisión
+            </button>
+
+        </form>
+    }
+
+    @if (esAutor)
+    {
+        <a asp-controller="Receta" asp-action="MisRecetas"
+           asp-route-publicadas="@(receta.EstaAceptada ? "true" : "false")"
+           class="btn btn-secondary">Volver a mis recetas</a>
+    }
+    else
+    {
+        <a asp-controller="Editor" asp-action="ListadoEditor"
+           class="btn btn-secondary">Volver al listado</a>
+    }
+</div>

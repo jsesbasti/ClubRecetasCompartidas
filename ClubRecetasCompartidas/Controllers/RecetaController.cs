@@ -183,7 +183,48 @@ namespace ClubRecetasCompartidas.Controllers
             TempData["Success"] = "Receta eliminada correctamente.";
             return RedirectToAction("Index", "Home");
         }
-        
+
+        [HttpGet]
+        public async Task<IActionResult> MisRecetas(bool publicadas = true)
+        {
+            // Obtener el nombre del usuario conectado
+            var nickName = HttpContext.Session.GetString("UserName");
+
+            if (string.IsNullOrEmpty(nickName))
+            {
+                return RedirectToAction("Login", "Autentication");
+            }
+
+            // Buscar al usuario en la base de datos
+            var usuario = await _db.Usuario
+                .FirstOrDefaultAsync(u => u.NickName == nickName);
+
+            if (usuario == null)
+            {
+                return RedirectToAction("Login", "Autentication");
+            }
+
+            // Obtener exclusivamente sus recetas
+            var recetas = await _db.Receta
+                .AsNoTracking()
+                //.Where(r => r.FkUsuario == usuario.IdUsuario
+                //         && r.EstaAceptada == true)
+                .Where(r => r.FkUsuario == usuario.IdUsuario
+                        && r.EstaAceptada == publicadas)
+                .OrderBy(r => r.Nombre)
+                .Select(r => new ResumenRecetaViewModel
+                {
+                    IdReceta = r.IdReceta,
+                    Nombre = r.Nombre,
+                    EstaAceptada = r.EstaAceptada
+                })
+                .ToListAsync();
+
+            ViewBag.Publicadas = publicadas;
+
+            return View(recetas);
+        }
+
         public async Task<IActionResult> ResumenReceta()
         { //si el usuario esta logueado y s un creador,
           //mostrarle un resumen de sus recetas, con la posibilidad de modificar o eliminar
@@ -238,6 +279,10 @@ namespace ClubRecetasCompartidas.Controllers
         [HttpGet]
         public async Task<IActionResult> CrearReceta()
         {
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("UserName")))
+            {
+                return RedirectToAction("Login", "Autentication");
+            }
             await CargarDificultadesAsync();
             await CargarTiposComidaAsync();
             await CargarElectrodomesticosAsync();
@@ -413,7 +458,7 @@ namespace ClubRecetasCompartidas.Controllers
 
             if (string.IsNullOrEmpty(nickName))
             {
-                return RedirectToAction("Login", "Authentication");
+                return RedirectToAction("Login", "Autentication");
             }
 
             var usuario = await _db.Usuario.SingleOrDefaultAsync(u => u.NickName == nickName);
