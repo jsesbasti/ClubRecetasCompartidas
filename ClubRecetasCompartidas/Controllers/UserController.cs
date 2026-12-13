@@ -176,5 +176,34 @@ namespace ClubRecetasCompartidas.Controllers
                 TempData["error"] = "No existe el usuario";
             return (user);
         }
+
+        // 1. Nueva función privada que recibe el NickName y devuelve solo el texto del tipo
+        private async Task<string> GetTipoUsuarioAsync(string username)
+        {
+            var tipo = await _db.Usuario
+                .Where(u => u.NickName == username)
+                .Select(u => u.FkTipoUsuarioNavigation.Nombre) // Trae directo el texto de la otra tabla
+                .FirstOrDefaultAsync();
+
+            return tipo ?? "Usuario"; // Si no encuentra nada, devuelve "Usuario" por defecto
+        }
+
+        // 2. Tu método del desplegable usando esa nueva función
+        [HttpGet]
+        public async Task<IActionResult> ObtenerDesplegable()
+        {
+            var userName = HttpContext.Session.GetString("UserName");
+            if (string.IsNullOrEmpty(userName))
+            {
+                return PartialView("_MenuUsuarioPartial"); // No hay sesión iniciada
+            }
+
+            ViewBag.UserName = userName;
+            ViewBag.TipoUsuario = await GetTipoUsuarioAsync(userName);
+
+            return PartialView("_MenuUsuarioPartial");  
+        }
+
+
     }
 }
