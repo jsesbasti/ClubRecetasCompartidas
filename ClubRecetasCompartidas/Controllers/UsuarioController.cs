@@ -361,6 +361,11 @@ namespace ClubRecetasCompartidas.Controllers
 
             ViewBag.UserName = userName;
             ViewBag.TipoUsuario = await GetTipoUsuarioAsync(userName);
+            // Se lee de la BD y no de la sesión: así funciona aunque la sesión sea anterior al login actual
+            ViewBag.IdTipoUsuario = await _db.Usuario
+                .Where(u => u.NickName == userName)
+                .Select(u => (int?)u.FkTipoUsuario)
+                .FirstOrDefaultAsync();
 
             return PartialView("_MenuUsuarioPartial");  
         }

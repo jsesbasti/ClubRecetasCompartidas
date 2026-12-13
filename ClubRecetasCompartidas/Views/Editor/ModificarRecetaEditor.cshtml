@@ -7,4 +7,12 @@
     <h1 class="display-4">Modificar Receta</h1>
 </div>
 
+@if (Model.RecetaDetalle?.MotivoRechazo is string motivo)
+{
+    <div class="alert alert-warning" role="status">
+        <strong>Receta rechazada.</strong> Motivo: @motivo
+        <div class="mt-1">Al guardar los cambios se enviará de nuevo a revisión.</div>
+    </div>
+}
+
 <partial name="_DetalleModificarRecetaPartial" model="Model" />

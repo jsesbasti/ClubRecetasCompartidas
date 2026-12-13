@@ -4,11 +4,29 @@
     var receta = Model.RecetaDetalle;
     int? tipoUsuario = ViewBag.TipoUsuario;
     bool esAutor = ViewBag.EsAutor == true;
+    bool rechazada = !receta.EstaAceptada && receta.MotivoRechazo != null;
+    bool pendienteDeRevision = !receta.EstaAceptada && !rechazada;
 }
 
 @if (TempData["RecetaGuardada"] is string mensaje)
 {
     <div class="alert alert-success" role="status">@mensaje</div>
+}
+
+@if (TempData["RechazoError"] is string errorRechazo)
+{
+    <div class="alert alert-danger" role="alert">@errorRechazo</div>
+}
+
+@if (rechazada)
+{
+    <div class="alert alert-warning" role="status">
+        <strong>Receta rechazada.</strong> Motivo: @receta.MotivoRechazo
+        @if (esAutor)
+        {
+            <div class="mt-1">Edítala y guarda los cambios para enviarla de nuevo a revisión.</div>
+        }
+    </div>
 }
 
 <partial name="_DetalleRecetaPartial" model="Model" />
@@ -19,7 +37,7 @@
         <a asp-controller="Editor" asp-action="ModificarRecetaEditor"
            asp-route-id="@receta.IdReceta" class="btn btn-warning">Editar receta</a>
     }
-    @if (tipoUsuario == 1 && !receta.EstaAceptada)
+    @if (tipoUsuario == 1 && pendienteDeRevision)
     {
         <form asp-controller="Editor"
               asp-action="AceptarReceta"
@@ -47,6 +65,33 @@
 
         </form>
     }
+</div>
+
+@if (tipoUsuario == 1 && pendienteDeRevision)
+{
+    <form asp-controller="Editor"
+          asp-action="RechazarReceta"
+          asp-route-id="@receta.IdReceta"
+          method="post"
+          asp-antiforgery="true"
+          class="my-3"
+          style="max-width: 600px;"
+          onsubmit="return confirm('¿Rechazar esta receta? Se avisará al autor por email.');">
+
+        <label for="motivo" class="form-label fw-bold">Motivo del rechazo</label>
+        <textarea id="motivo"
+                  name="motivo"
+                  class="form-control mb-2"
+                  rows="3"
+                  maxlength="500"
+                  required
+                  placeholder="Explica al autor qué debe corregir"></textarea>
+
+        <button type="submit" class="btn btn-danger">Rechazar receta</button>
+    </form>
+}
+
+<div class="d-flex flex-wrap gap-2 my-3">
 
     @if (esAutor)
     {
