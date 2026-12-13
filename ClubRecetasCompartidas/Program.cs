@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using System.Threading.RateLimiting;
 using ClubRecetasCompartidas.Dal.Data;
 using ClubRecetasCompartidas.Tools;
 using Microsoft.EntityFrameworkCore;
@@ -22,7 +23,49 @@ builder.Services.AddControllersWithViews();
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Email"));
 builder.Services.AddScoped<EmailHelper>();
 builder.Services.AddMemoryCache();
-builder.Services.AddSingleton<CodigoRecuperacionHelper>();
+builder.Services.AddSingleton<CodigoVerificacionHelper>();
+
+// Límite de peticiones por IP en las acciones que envían o comprueban códigos.
+// Complementa los límites por usuario de CodigoVerificacionHelper: estos frenan a quien
+// prueba con muchos usuarios distintos desde la misma máquina.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.ContentType = "text/plain; charset=utf-8";
+        await context.HttpContext.Response.WriteAsync(
+            "Has hecho demasiadas peticiones. Espera unos minutos y vuelve a intentarlo.",
+            token
+        );
+    };
+
+    // Acciones que envían un email con código.
+    options.AddPolicy(
+        LimitesPeticiones.EnvioCodigos,
+        http => RateLimitPartition.GetFixedWindowLimiter(
+            http.Connection.RemoteIpAddress?.ToString() ?? "desconocida",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(15),
+            }
+        )
+    );
+
+    // Acciones donde se escribe un código (evita probar códigos a lo bruto).
+    options.AddPolicy(
+        LimitesPeticiones.IntentosCodigo,
+        http => RateLimitPartition.GetFixedWindowLimiter(
+            http.Connection.RemoteIpAddress?.ToString() ?? "desconocida",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(15),
+            }
+        )
+    );
+});
 
 builder.Services.AddSession(options =>
 {
@@ -43,6 +86,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseRateLimiter();
 app.UseSession();
 app.UseAuthorization();
 

@@ -53,32 +53,43 @@ namespace ClubRecetasCompartidas.Tools
             }
         }
 
-        public Task<bool> EnviarBienvenidaAsync(string email, string nickName)
+        // Bienvenida al registrarse, con el código para verificar el email.
+        public Task<bool> EnviarBienvenidaAsync(string email, string nickName, string codigo, int minutosValidez)
         {
             var cuerpo = $"""
                 <p>¡Hola, <strong>{H(nickName)}</strong>!</p>
                 <p>Tu cuenta en el Club de Recetas Compartidas se ha creado correctamente.</p>
-                <p>Ya puedes compartir tus recetas y guardar tus favoritas.</p>
+                <p>Para verificar tu email, introduce este código en la web:</p>
+                {BloqueCodigo(codigo)}
+                <p>Caduca en {minutosValidez} minutos. Si caduca, puedes pedir otro desde el aviso de la web.</p>
                 """;
             return EnviarEmailAsync(email, "Bienvenido al Club de Recetas Compartidas", cuerpo);
         }
 
-        // Se avisa a la dirección antigua (por si el cambio no lo hizo el titular) y a la nueva.
-        public async Task<bool> EnviarCambioEmailAsync(string emailAnterior, string emailNuevo, string nickName)
+        // Código para verificar el email (reenvío) o para confirmar un email nuevo.
+        public Task<bool> EnviarCodigoVerificacionAsync(string email, string nickName, string codigo, int minutosValidez, bool esCambioDeEmail)
+        {
+            var motivo = esCambioDeEmail
+                ? "Has pedido cambiar el email de tu cuenta a esta dirección. Para confirmarlo, introduce este código:"
+                : "Para verificar tu email, introduce este código:";
+            var cuerpo = $"""
+                <p>Hola, <strong>{H(nickName)}</strong>:</p>
+                <p>{motivo}</p>
+                {BloqueCodigo(codigo)}
+                <p>Caduca en {minutosValidez} minutos. Si no lo has pedido tú, ignora este email.</p>
+                """;
+            return EnviarEmailAsync(email, "Verifica tu email", cuerpo);
+        }
+
+        // Aviso a la dirección antigua cuando se confirma un cambio de email (por si no lo hizo el titular).
+        public Task<bool> EnviarCambioEmailAsync(string emailAnterior, string emailNuevo, string nickName)
         {
             var aviso = $"""
                 <p>Hola, <strong>{H(nickName)}</strong>:</p>
                 <p>El email de tu cuenta se ha cambiado a <strong>{H(emailNuevo)}</strong>.</p>
                 <p>Si no has sido tú, ponte en contacto con un administrador.</p>
                 """;
-            var confirmacion = $"""
-                <p>Hola, <strong>{H(nickName)}</strong>:</p>
-                <p>A partir de ahora recibirás en esta dirección los avisos del Club de Recetas Compartidas.</p>
-                """;
-
-            var okAnterior = await EnviarEmailAsync(emailAnterior, "Se ha cambiado el email de tu cuenta", aviso);
-            var okNuevo = await EnviarEmailAsync(emailNuevo, "Email actualizado", confirmacion);
-            return okAnterior && okNuevo;
+            return EnviarEmailAsync(emailAnterior, "Se ha cambiado el email de tu cuenta", aviso);
         }
 
         public Task<bool> EnviarRecetaAceptadaAsync(string email, string nickName, string nombreReceta)
@@ -110,7 +121,7 @@ namespace ClubRecetasCompartidas.Tools
             var cuerpo = $"""
                 <p>Hola, <strong>{H(nickName)}</strong>:</p>
                 <p>Has pedido restablecer tu contraseña. Tu código es:</p>
-                <p style="font-size:28px;font-weight:bold;letter-spacing:6px;">{H(codigo)}</p>
+                {BloqueCodigo(codigo)}
                 <p>Caduca en {minutosValidez} minutos. Si no lo has pedido tú, ignora este email.</p>
                 """;
             return EnviarEmailAsync(email, "Código para restablecer tu contraseña", cuerpo);
@@ -118,6 +129,9 @@ namespace ClubRecetasCompartidas.Tools
 
         // Escapa los datos del usuario para que no se interpreten como HTML.
         private static string H(string texto) => WebUtility.HtmlEncode(texto);
+
+        private static string BloqueCodigo(string codigo) =>
+            $"""<p style="font-size:28px;font-weight:bold;letter-spacing:6px;">{H(codigo)}</p>""";
 
         private static string Plantilla(string titulo, string contenido) => $"""
             <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#222;">

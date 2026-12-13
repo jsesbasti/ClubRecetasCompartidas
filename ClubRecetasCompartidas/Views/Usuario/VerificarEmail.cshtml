@@ -1,0 +1,62 @@
+﻿@model ClubRecetasCompartidas.Models.Users.VerificarCodigoViewModel
+@{
+    // Esta vista sirve para verificar el email y para confirmar un cambio de email.
+    var esCambio = ViewBag.EsCambioDeEmail == true;
+    var emailDestino = ViewBag.EmailDestino as string;
+    ViewData["Title"] = esCambio ? "Confirmar cambio de email" : "Verificar email";
+    var successMessage = TempData["SuccessVerificacion"] as string;
+    var errorMessage = TempData["ErrorVerificacion"] as string;
+}
+
+<div class="container my-4">
+    <h2 class="text-center">@ViewData["Title"]</h2>
+    <p class="text-center text-muted">
+        Hemos enviado un código de 6 dígitos a <strong>@emailDestino</strong>.
+        Revisa también la carpeta de spam.
+    </p>
+
+    <div class="mx-auto" style="max-width: 320px;">
+        @if (!string.IsNullOrEmpty(successMessage))
+        {
+            <div class="alert alert-success" role="alert">@successMessage</div>
+        }
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger" role="alert">@errorMessage</div>
+        }
+
+        <form asp-action="@(esCambio ? "ConfirmarCambioEmail" : "VerificarEmail")" asp-controller="Usuario" method="post">
+            <div class="mb-3">
+                <label asp-for="Codigo" class="form-label"></label>
+                <input asp-for="Codigo" class="form-control" inputmode="numeric" maxlength="6"
+                       autocomplete="one-time-code" autofocus />
+                <span asp-validation-for="Codigo" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex justify-content-center gap-3 mb-3">
+                <button type="submit" class="btn btn-primary btn-sm">Confirmar</button>
+                <a asp-action="Configuracion" asp-controller="Usuario" class="btn btn-secondary btn-sm">Cancelar</a>
+            </div>
+        </form>
+
+        <div class="text-center">
+            ¿No te ha llegado?
+            @if (esCambio)
+            {
+                <a asp-action="Configuracion" asp-controller="Usuario">Vuelve a pedir el cambio</a>
+            }
+            else
+            {
+                <form asp-action="ReenviarVerificacion" asp-controller="Usuario" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-link p-0 align-baseline">Enviar otro código</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
