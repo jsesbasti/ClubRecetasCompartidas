@@ -1,13 +1,17 @@
 ﻿    <span style="display: block; padding: 2px 8px; font-size: 12px; color: gray;">@ViewBag.TipoUsuario</span>
     <hr style="margin: 4px 0;">
 
-    @if (ViewBag.TipoUsuario == "Administrador" || ViewBag.TipoUsuario == "Divulgador")
+    @{
+        // 1 = Administrador (lo rellena UsuarioController.ObtenerDesplegable)
+        var idTipoUsuario = (int?)ViewBag.IdTipoUsuario;
+    }
+    @if (idTipoUsuario == 1)
     {
-        <a asp-controller="Editor" asp-action="ListadoEditor" style="display: block; padding: 4px 8px; text-decoration: none; color: black;">
-            @(ViewBag.TipoUsuario == "Administrador" ? "Panel Admin" : "Panel Divulgador")
-        </a>
+        <a asp-controller="Editor" asp-action="ListadoEditor" style="display: block; padding: 4px 8px; text-decoration: none; color: black;">Panel Admin</a>
     }
 
+    <a asp-controller="Receta" asp-action="MisRecetas" style="display: block; padding: 4px 8px; text-decoration: none; color: black;">Mis recetas</a>
+    <a asp-controller="Receta" asp-action="CrearReceta" style="display: block; padding: 4px 8px; text-decoration: none; color: black;">Crear receta</a>
     <a asp-controller="Usuario" asp-action="Configuracion" style="display: block; padding: 4px 8px; text-decoration: none; color: black;">Ajustes</a>
     <hr style="margin: 4px 0;">
     <form asp-controller="Autentication" asp-action="Logout" method="post" asp-antiforgery="true" class="mb-0">
