@@ -5,6 +5,7 @@ using SixLabors.ImageSharp.Processing;
 using ClubRecetasCompartidas.Dal.Models;
 using ClubRecetasCompartidas.Models;
 using ClubRecetasCompartidas.Models.Recetas;
+using ClubRecetasCompartidas.Tools;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -18,11 +19,13 @@ namespace ClubRecetasCompartidas.Controllers
     {
         private readonly Context _db;
         private readonly ILogger<HomeController> _logger;
+        private readonly EmailHelper _email;
 
-        public EditorController(Context db, ILogger<HomeController> logger)
+        public EditorController(Context db, ILogger<HomeController> logger, EmailHelper email)
         {
             _db = db;
             _logger = logger;
+            _email = email;
         }
         //GET: EditorController
         public ActionResult EditorDetalleReceta()
@@ -149,6 +152,24 @@ namespace ClubRecetasCompartidas.Controllers
             TempData["Validacion"] = filas == 1
                 ? "Receta validada y publicada."
                 : "La receta ya no estaba pendiente.";
+
+            // Avisar al autor solo si esta petición es la que la ha publicado.
+            if (filas == 1)
+            {
+                var aviso = await _db.Receta
+                    .AsNoTracking()
+                    .Where(r => r.IdReceta == id)
+                    .Select(r => new
+                    {
+                        r.Nombre,
+                        r.FkUsuarioNavigation.Email,
+                        r.FkUsuarioNavigation.NickName
+                    })
+                    .FirstOrDefaultAsync();
+
+                if (aviso != null)
+                    await _email.EnviarRecetaAceptadaAsync(aviso.Email, aviso.NickName, aviso.Nombre);
+            }
 
             return RedirectToAction(nameof(ListadoEditor));
         }

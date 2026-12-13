@@ -1,4 +1,5 @@
-﻿namespace ClubRecetasCompartidas.Models.Recetas
+﻿#nullable disable
+namespace ClubRecetasCompartidas.Models.Recetas
 {
     public class ResumenRecetaViewModel
     {

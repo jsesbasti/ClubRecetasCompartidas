@@ -12,7 +12,7 @@
     <body>
         <main class="container my-4">
         
-        <h2 class="text-center">Accede</h2>
+            <h2 class="text-center">Accede</h2>
 
             <form asp-action="Login" method="post" asp-antiforgery="true">
 
@@ -34,7 +34,7 @@
                         @errorMessage
                     </div>
                 }
-            
+                
                 <div class="mx-auto" style="max-width: 320px;">
                     <div class="mb-3">
                         <label asp-for="NickName" class="form-label">Tu usuario o NickName</label>
@@ -63,7 +63,12 @@
                     ¿No tienes una cuenta?
                     <a asp-action="SignUp" asp-controller="Autentication">Registrarse</a>
                 </div>
+
+                <div class="text-center mt-2">
+                    <a asp-action="OlvidePassword" asp-controller="Autentication">¿Has olvidado tu contraseña?</a>
+                </div>
             </form>
+        </main>
 
     @section Scripts {
     @{

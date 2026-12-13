@@ -158,7 +158,7 @@
         let menuCargado = false;
         function cargarOpcionesUsuario() {
             if (menuCargado) return;
-            fetch('/User/ObtenerDesplegable')
+            fetch('/Usuario/ObtenerDesplegable')
                 .then(r => r.text())
                 .then(html => {
                     const caja = document.getElementById('desplegable-contenido');
