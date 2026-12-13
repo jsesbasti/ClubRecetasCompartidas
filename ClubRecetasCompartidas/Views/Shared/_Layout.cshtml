@@ -43,7 +43,6 @@
                         else
                         {
                             <li class="nav-item">
-                                
                                 <a class="nav-link @Active("Receta", "ListadoFavorito")" asp-area="" asp-controller="Autentication" asp-action="Login" asp-route-origen="layout">Favoritos</a>
                             </li>
                         }
@@ -51,7 +50,7 @@
                             <a class="nav-link @Active("Editor", "EditorRecetasPendientes")" asp-area="" asp-controller="Editor" asp-action="EditorRecetasPendientes">Listado</a>
                         </li>
                        
-                        @if (Context.Session.GetString("UserName") != null)
+                        @if (!string.IsNullOrEmpty(Context.Session.GetString("UserName")))
                         {
                             <li class="nav-item">
                                 <a class="nav-link @Active("Receta", "CrearReceta")" asp-area="" asp-controller="Receta" asp-action="CrearReceta">Crear Receta</a>
@@ -60,41 +59,43 @@
                             <!-- Botón de Salir -->
                             @* ------------------------------------------------------*@
 
-                           @* ----------------------------------------------------- *@
+                            @* ----------------------------------------------------- *@
 
-                          @*    <li class="nav-item">
+                            @* <li class="nav-item">
                                 <a class="btn btn-outline-danger" asp-controller="Authentication" asp-action="Logout">Salir de sesión</a>
                             </li> *@
                         }
                     </ul>
 
-                    <div class="d-flex align-items-center gap-2">
-                        @if (userName != null)
-                        {
-                                <details style="position: relative; display: inline-block; cursor: pointer;">
-                                <!-- Dibujo de usuario (sin aspecto de botón) -->
-                                    <summary style="list-style: none; font-size: 24px;" title="@userName">
-                                        @userName 👤
+                    <!-- ÚNICO CAMBIO AQUÍ: Contenedor donde se carga tu menú desplegable -->
+                    <div class="d-flex align-items-center gap-2" id="contenedor-menu-usuario">
+                        <div class="d-flex align-items-center gap-2">
+                            @if (!string.IsNullOrEmpty(Context.Session.GetString("UserName")))
+                            {
+                                <details style="position: relative; display: inline-block; cursor: pointer;" onclick="cargarOpcionesUsuario()">
+                                    <summary style="list-style: none; font-size: 18px; color: white; display: flex; align-items: center; gap: 8px;" title="@userName">
+                                        <span>@userName</span>
+                                        <svg xmlns="http://w3.org" width="28" height="28" fill="white" viewBox="0 0 16 16">
+                                            <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                                            <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
+                                        </svg>
                                     </summary>
 
-                                    <!-- Desplegable -->
-                                    <div style="position: absolute; right: 0; background: white; border: 1px solid #ccc; border-radius: 6px; padding: 8px; min-width: 140px; z-index: 1000;">
-                                        <a asp-controller="Usuario" asp-action="Configuracion" style="display: block; padding: 4px 8px; text-decoration: none; color: black;">Ajustes</a>
-                                        <hr style="margin: 4px 0;">
-                                        <form asp-controller="Autentication" asp-action="Logout" method="post" asp-antiforgery="true" class="mb-0">
-                                            <button type="submit" class="btn btn-outline-danger btn-sm">Cerrar sesión</button>
-                                        </form>
+                                    <!-- Aquí dentro se cargará el menú al hacer clic -->
+                                    <div id="desplegable-contenido" style="position: absolute; right: 0; background: white; border: 1px solid #ccc; border-radius: 6px; padding: 8px; min-width: 150px; z-index: 1000;">
+                                        <span style="display: block; padding: 4px 8px; color: gray;">Cargando...</span>
                                     </div>
                                 </details>
-                            <!-- Si HAY sesión iniciada: muestra el nombre y el botón de Salir -->
-                            @* <a href="/Usuario/Configuracion" class="navbar-text text-light text-decoration-none me-2">Hola, <strong>@userName</strong></a> *@
-                        }
-                        else
-                        {
-                            <!-- Si NO hay sesión: muestra el botón de Registrarse / Entrar -->
-                            <a class="btn btn-primary btn-sm" asp-controller="Autentication" asp-action="Login">Entrar</a>
-                        }
+                            }
+                            else
+                            {
+                                <!-- Vuelve tu botón de entrar de siempre -->
+                                <a class="btn btn-primary btn-sm" asp-controller="Autentication" asp-action="Login">Entrar</a>
+                            }
+                        </div>
+
                     </div>
+
                 </div>
             </div>
         </nav>
@@ -113,6 +114,26 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @* menu desplegable de usuario *@
+    <script>
+        let menuCargado = false;
+        function cargarOpcionesUsuario() {
+            if (menuCargado) return;
+            fetch('/User/ObtenerDesplegable')
+                .then(r => r.text())
+                .then(html => {
+                    const caja = document.getElementById('desplegable-contenido');
+                    if (caja) {
+                        caja.innerHTML = html;
+                        menuCargado = true;
+                    }
+                });
+        }
+    </script>
+
+
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
