@@ -90,6 +90,51 @@ Sin credenciales la aplicación funciona igual: no envía emails y lo indica en 
 
 > Si te envías un email a ti mismo, Gmail lo guarda en **Enviados** y no en la bandeja de entrada. Para probar, usa otra dirección como destinatario.
 
+### Resumen de secretos
+
+Ninguno es obligatorio para arrancar. Sin ellos la web funciona, pero sin la función correspondiente.
+
+| Secreto (user-secrets) | Variable de entorno (producción) | Para qué sirve |
+|---|---|---|
+| `Email:Usuario` | `Email__Usuario` | Cuenta de Gmail que envía los correos |
+| `Email:Clave` | `Email__Clave` | Contraseña de aplicación de esa cuenta |
+| `Email:Remitente` | `Email__Remitente` | Dirección que ve el destinatario (opcional) |
+| `Gemini:ApiKey` | `Gemini__ApiKey` | Clave de Google AI Studio para el análisis de recetas con IA |
+
+La conexión a SQL Server no usa user-secrets: se toma de las variables de entorno de la tabla de [Base de datos](#base-de-datos).
+
+## Navegación
+
+- La barra superior muestra **Home**, **Favoritos** y, con la sesión iniciada, **Crear receta**.
+- El menú del usuario (nombre arriba a la derecha) contiene **Mis recetas** y **Ajustes**. Si el usuario es administrador, también **Panel Admin** (`Editor/ListadoEditor`), con las recetas pendientes de revisar.
+
+## Formulario de receta (crear y modificar)
+
+**Crear receta** (`Receta/CrearReceta`) y **Modificar receta** (`Editor/ModificarRecetaEditor`, solo recetas propias aún no publicadas) comparten el mismo formulario y el mismo modelo, `CrearRecetaViewModel`. `IdReceta` vale `0` al crear y el id de la receta al modificar.
+
+| Pieza | Dónde |
+|---|---|
+| Formulario (nombre, comensales/tiempo/dificultad, fotos, ingredientes, electrodomésticos, categorías, elaboración) | `Views/Shared/_FormRecetaPartial.cshtml` |
+| Modales para añadir ingredientes, electrodomésticos y tipos de comida | `Views/Shared/Modales/` |
+| Scripts del formulario y los modales | `Views/Shared/Modales/_ScriptsFormRecetaPartial.cshtml` y `wwwroot/js/modal-lista.js` |
+| Carga de desplegables, nombres de las líneas y validación de ids y repetidos | `Tools/RecetaFormulario.cs` |
+
+- Los ingredientes, electrodomésticos y categorías se añaden y se quitan desde los modales. Cada línea lleva inputs ocultos `Ingredientes[i].Campo` para que el binding funcione al enviar.
+- Al modificar, las líneas que siguen se actualizan, las quitadas se borran y las nuevas se añaden. Las fotos nuevas se **suman** a las anteriores.
+- Se aplican las mismas reglas en los dos casos: comensales de 1 a 10, tiempo de 1 a 200 minutos, elaboración de 10 a 15000 caracteres y al menos un tipo de comida.
+- Si el administrador rechazó la receta, al guardar los cambios vuelve a su cola de revisión.
+- Para añadir un campo al formulario, cámbialo en `CrearRecetaViewModel` y en `_FormRecetaPartial`: los dos casos lo reciben a la vez.
+
+## Revisión de recetas (administrador)
+
+En el detalle de una receta pendiente (`Editor/DetalleRecetaEditor`) el administrador ve un único panel **"Revisión de la receta"**, centrado bajo la receta:
+
+- **✔ Aceptar y publicar:** un solo clic y la receta queda publicada. No pide confirmación y se avisa al autor por email.
+- **✖ Rechazar receta:** exige un motivo (máximo 500 caracteres), pide confirmación y se avisa al autor por email.
+- **✨ Analizar con IA:** opinión orientativa, ver [Análisis de recetas con IA](#análisis-de-recetas-con-ia-gemini).
+
+Aceptar y rechazar solo actúan si la receta sigue pendiente, para no pisar la decisión de otro administrador.
+
 ## Funcionalidades de email
 
 | Email | Cuándo se envía |
@@ -108,14 +153,14 @@ Para enviar un email nuevo, inyecta `EmailHelper` en el constructor del controla
 
 ## Análisis de recetas con IA (Gemini)
 
-En el detalle de una receta pendiente, el administrador ve el botón **"Analizar con IA"** (`EditorController.AnalizarReceta`). Gemini (API de Google) devuelve una recomendación (`aceptar`, `rechazar` o `revisar`), un motivo redactado para el autor y una lista de problemas detectados. Con **"Usar como motivo de rechazo"** el motivo se copia al formulario de rechazo, donde se puede editar.
+En el panel de revisión de una receta pendiente, el administrador ve el botón **"Analizar con IA"** (`EditorController.AnalizarReceta`, código en `Tools/ModeracionIaHelper.cs`). Gemini (API de Google) devuelve una recomendación (`aceptar`, `rechazar` o `revisar`), un motivo redactado para el autor y una lista de problemas detectados. Con **"Usar como motivo de rechazo"** el motivo se copia al formulario de rechazo, donde se puede editar.
 
 - Es solo orientativo: **no cambia nada en la base de datos**. La decisión sigue siendo del administrador.
 - El contenido de la receta lo escribe un usuario, así que se envía como JSON y el prompt indica al modelo que lo trate como datos. Aun así, la respuesta se valida y se recorta antes de mostrarla.
 - Límite de 20 análisis cada 15 min por IP (`LimitesPeticiones.AnalisisIa`).
 - Sin clave configurada la web funciona igual: el botón responde que el análisis no está configurado.
 
-Configuración: crea una clave en <https://aistudio.google.com/apikey> y guárdala con user-secrets. El modelo se cambia en la sección `Gemini` de `appsettings.json` (`Modelo`); usa el nombre exacto que aparezca en Google AI Studio. Se usa el endpoint de Gemini compatible con el formato de OpenAI (`chat/completions`).
+Configuración: crea una clave en <https://aistudio.google.com/apikey> y guárdala con user-secrets. El modelo se cambia en la sección `Gemini` de `appsettings.json` (`Modelo`); usa el nombre exacto que aparezca en Google AI Studio. Por defecto es `gemini-3.5-flash-lite`; Google retira modelos con el tiempo, y si la API responde 404 con "model ... is no longer available", cambia ese valor. Se usa el endpoint de Gemini compatible con el formato de OpenAI (`chat/completions`).
 
 ```bash
 dotnet user-secrets set "Gemini:ApiKey" "AIza..." --project ClubRecetasCompartidas
@@ -150,6 +195,7 @@ Para evitar que alguien llene el buzón de otra persona o gaste el cupo de enví
 | Por usuario y tipo de código | `CodigoVerificacionHelper` | 1 código por minuto y 5 por hora |
 | Por IP, acciones que envían códigos | `[EnableRateLimiting(LimitesPeticiones.EnvioCodigos)]` | 10 peticiones cada 15 min |
 | Por IP, acciones donde se escribe un código | `[EnableRateLimiting(LimitesPeticiones.IntentosCodigo)]` | 20 peticiones cada 15 min |
+| Por IP, análisis de recetas con IA | `[EnableRateLimiting(LimitesPeticiones.AnalisisIa)]` | 20 peticiones cada 15 min |
 
 Las políticas por IP se definen en `Program.cs`. Al superarlas se responde con un error 429 y un mensaje en texto.
 
@@ -160,8 +206,9 @@ ClubRecetasCompartidas/
 ├── Controllers/   Controladores MVC (Home, Receta, Editor, Usuario, Autentication)
 ├── Dal/           Contexto y entidades de EF Core (generados con EF Core Power Tools) 
 ├── Models/        ViewModels
-├── Tools/         Utilidades: PasswordHelper, EmailHelper, CodigoVerificacionHelper, LimitesPeticiones
-├── Views/         Vistas Razor
+├── Tools/         Utilidades: PasswordHelper, EmailHelper, CodigoVerificacionHelper, LimitesPeticiones,
+│                  ModeracionIaHelper y GeminiSettings (IA), RecetaFormulario (formulario de receta)
+├── Views/         Vistas Razor (Shared/_FormRecetaPartial y Shared/Modales: formulario de receta)
 └── wwwroot/       Archivos estáticos
 DAL/               Proyecto de acceso a datos
 ```
