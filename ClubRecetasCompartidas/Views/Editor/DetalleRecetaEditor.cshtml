@@ -31,67 +31,90 @@
 
 <partial name="_DetalleRecetaPartial" model="Model" />
 
-<div class="d-flex flex-wrap gap-2 my-3">
-    @if (esAutor && !receta.EstaAceptada)
-    {
-        <a asp-controller="Editor" asp-action="ModificarRecetaEditor"
-           asp-route-id="@receta.IdReceta" class="btn btn-warning">Editar receta</a>
-    }
-    @if (tipoUsuario == 1 && pendienteDeRevision)
-    {
-        <form asp-controller="Editor"
-              asp-action="AceptarReceta"
-              asp-route-id="@receta.IdReceta"
-              method="post"
-              asp-antiforgery="true"
-              class="d-flex align-items-center gap-3">
-
-            <div class="form-check">
-                <input type="checkbox"
-                       class="form-check-input"
-                       id="validar"
-                       name="validar"
-                       value="true" />
-
-                <label class="form-check-label fw-bold"
-                       for="validar">
-                    Validar y publicar
-                </label>
-            </div>
-
-            <button type="submit" class="btn btn-success">
-                Guardar decisión
-            </button>
-
-        </form>
-    }
-</div>
-
 @if (tipoUsuario == 1 && pendienteDeRevision)
 {
-    <form asp-controller="Editor"
-          asp-action="RechazarReceta"
-          asp-route-id="@receta.IdReceta"
-          method="post"
-          asp-antiforgery="true"
-          class="my-3"
-          style="max-width: 600px;"
-          onsubmit="return confirm('¿Rechazar esta receta? Se avisará al autor por email.');">
+    <section class="card shadow-sm mx-auto my-4" style="max-width: 900px;" aria-label="Revisión de la receta">
+        <div class="card-header bg-white text-center">
+            <h2 class="h5 mb-0">Revisión de la receta</h2>
+        </div>
 
-        <label for="motivo" class="form-label fw-bold">Motivo del rechazo</label>
-        <textarea id="motivo"
-                  name="motivo"
-                  class="form-control mb-2"
-                  rows="3"
-                  maxlength="500"
-                  required
-                  placeholder="Explica al autor qué debe corregir"></textarea>
+        <div class="card-body p-4">
+            @* Análisis orientativo con IA *@
+            <div class="text-center" id="panelIa">
+                <form id="formAnalisisIa"
+                      asp-controller="Editor"
+                      asp-action="AnalizarReceta"
+                      asp-route-id="@receta.IdReceta"
+                      method="post"
+                      asp-antiforgery="true">
+                    <button type="submit" class="btn btn-outline-primary" id="btnAnalisisIa">
+                        ✨ Analizar con IA
+                    </button>
+                    <div class="form-text mt-2">Opinión orientativa: la decisión es tuya.</div>
+                </form>
 
-        <button type="submit" class="btn btn-danger">Rechazar receta</button>
-    </form>
+                <div id="resultadoIa" class="alert alert-light border text-start mt-3 mb-0" hidden>
+                    <p class="mb-1"><strong id="recomendacionIa"></strong></p>
+                    <p class="mb-2" id="motivoIa"></p>
+                    <ul class="mb-2" id="problemasIa"></ul>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btnUsarMotivo" hidden>
+                        Usar como motivo de rechazo
+                    </button>
+                </div>
+                <div id="errorIa" class="alert alert-danger text-start mt-3 mb-0" role="alert" hidden></div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="row g-4">
+                @* Aceptar: un solo clic *@
+                <div class="col-md-5 text-center d-flex flex-column justify-content-center">
+                    <p class="text-muted mb-3">Si la receta es correcta, se publicará y se avisará al autor por email.</p>
+                    <form asp-controller="Editor"
+                          asp-action="AceptarReceta"
+                          asp-route-id="@receta.IdReceta"
+                          method="post"
+                          asp-antiforgery="true">
+                        <input type="hidden" name="validar" value="true" />
+                        <button type="submit" class="btn btn-success btn-lg w-100">✔ Aceptar y publicar</button>
+                    </form>
+                </div>
+
+                @* Rechazar: pide el motivo y confirma *@
+                <div class="col-md-7">
+                    <form asp-controller="Editor"
+                          asp-action="RechazarReceta"
+                          asp-route-id="@receta.IdReceta"
+                          method="post"
+                          asp-antiforgery="true"
+                          onsubmit="return confirm('¿Rechazar esta receta? Se avisará al autor por email.');">
+
+                        <label for="motivo" class="form-label fw-bold">Motivo del rechazo</label>
+                        <textarea id="motivo"
+                                  name="motivo"
+                                  class="form-control mb-3"
+                                  rows="4"
+                                  maxlength="500"
+                                  required
+                                  placeholder="Explica al autor qué debe corregir"></textarea>
+
+                        <button type="submit" class="btn btn-outline-danger w-100">✖ Rechazar receta</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
 }
 
-<div class="d-flex flex-wrap gap-2 my-3">
+@if (esAutor && !receta.EstaAceptada)
+{
+    <div class="d-flex justify-content-center mx-auto my-3" style="max-width: 900px;">
+        <a asp-controller="Editor" asp-action="ModificarRecetaEditor"
+           asp-route-id="@receta.IdReceta" class="btn btn-warning">Editar receta</a>
+    </div>
+}
+
+<div class="d-flex justify-content-center gap-2 mx-auto my-3" style="max-width: 900px;">
 
     @if (esAutor)
     {
@@ -105,3 +128,64 @@
            class="btn btn-secondary">Volver al listado</a>
     }
 </div>
+
+@section Scripts {
+    @if (tipoUsuario == 1 && pendienteDeRevision)
+    {
+        <script>
+            (function () {
+                const form = document.getElementById('formAnalisisIa');
+                const boton = document.getElementById('btnAnalisisIa');
+                const resultado = document.getElementById('resultadoIa');
+                const error = document.getElementById('errorIa');
+                const usar = document.getElementById('btnUsarMotivo');
+                const etiquetas = {
+                    aceptar: 'La IA recomienda aceptar',
+                    rechazar: 'La IA recomienda rechazar',
+                    revisar: 'La IA tiene dudas: revísala con calma'
+                };
+                let motivo = '';
+
+                form.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    boton.disabled = true;
+                    boton.textContent = 'Analizando...';
+                    resultado.hidden = true;
+                    error.hidden = true;
+
+                    try {
+                        const resp = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+                        if (resp.status === 429) throw new Error('Demasiados análisis seguidos. Espera unos minutos.');
+                        const datos = await resp.json().catch(() => ({}));
+                        if (!resp.ok) throw new Error(datos.error || 'No se pudo obtener el análisis.');
+
+                        // textContent y no innerHTML: el texto lo genera un modelo a partir de contenido de usuarios.
+                        document.getElementById('recomendacionIa').textContent = etiquetas[datos.recomendacion] || datos.recomendacion;
+                        document.getElementById('motivoIa').textContent = datos.motivo;
+                        const lista = document.getElementById('problemasIa');
+                        lista.replaceChildren(...datos.problemas.map(function (p) {
+                            const li = document.createElement('li');
+                            li.textContent = p;
+                            return li;
+                        }));
+                        motivo = datos.motivo;
+                        usar.hidden = datos.recomendacion === 'aceptar' || !motivo;
+                        resultado.hidden = false;
+                    } catch (ex) {
+                        error.textContent = ex.message;
+                        error.hidden = false;
+                    } finally {
+                        boton.disabled = false;
+                        boton.textContent = 'Analizar con IA';
+                    }
+                });
+
+                usar.addEventListener('click', function () {
+                    const campo = document.getElementById('motivo');
+                    campo.value = motivo;
+                    campo.focus();
+                });
+            })();
+        </script>
+    }
+}

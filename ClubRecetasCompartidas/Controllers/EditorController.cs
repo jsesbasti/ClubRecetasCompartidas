@@ -9,6 +9,7 @@ using ClubRecetasCompartidas.Tools;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Context = ClubRecetasCompartidas.Dal.Data.ClubRecetasCompartidasContext;
 
@@ -20,12 +21,14 @@ namespace ClubRecetasCompartidas.Controllers
         private readonly Context _db;
         private readonly ILogger<HomeController> _logger;
         private readonly EmailHelper _email;
+        private readonly ModeracionIaHelper _ia;
 
-        public EditorController(Context db, ILogger<HomeController> logger, EmailHelper email)
+        public EditorController(Context db, ILogger<HomeController> logger, EmailHelper email, ModeracionIaHelper ia)
         {
             _db = db;
             _logger = logger;
             _email = email;
+            _ia = ia;
         }
         //GET: EditorController
         public ActionResult EditorDetalleReceta()
@@ -174,7 +177,52 @@ namespace ClubRecetasCompartidas.Controllers
             return RedirectToAction(nameof(ListadoEditor));
         }
 
-        private const int MaxMotivoRechazo = 500; // Tamaño de la columna Receta.MotivoRechazo
+        // Opinión orientativa de la IA sobre una receta pendiente. No cambia nada en la base de datos:
+        // el administrador decide después con Aceptar o Rechazar.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [EnableRateLimiting(LimitesPeticiones.AnalisisIa)]
+        public async Task<IActionResult> AnalizarReceta(int id, CancellationToken ct)
+        {
+            if (!await EsAdministradorAsync())
+            {
+                return StatusCode(403);
+            }
+
+            if (!_ia.Configurado)
+            {
+                return StatusCode(503, new { error = "El análisis con IA no está configurado." });
+            }
+
+            var receta = await _db.Receta
+                .AsNoTracking()
+                .Include(r => r.FkDificultadNavigation)
+                .Include(r => r.RecetaIngrediente).ThenInclude(ri => ri.FkIngredienteNavigation)
+                .Include(r => r.RecetaIngrediente).ThenInclude(ri => ri.FkUnidadNavigation)
+                .Include(r => r.RecetaElectrodomestico).ThenInclude(re => re.FkElectrodomesticoNavigation)
+                .Include(r => r.RecetaTipoComida).ThenInclude(rt => rt.FkTipoComidaNavigation)
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(r => r.IdReceta == id && !r.EstaAceptada && r.MotivoRechazo == null, ct);
+            if (receta == null)
+            {
+                return NotFound(new { error = "La receta ya no está pendiente." });
+            }
+
+            var sugerencia = await _ia.AnalizarAsync(receta, ct);
+            if (sugerencia == null)
+            {
+                return StatusCode(502, new { error = "No se pudo obtener el análisis. Revisa la receta tú mismo." });
+            }
+
+            return Json(new
+            {
+                recomendacion = sugerencia.Recomendacion,
+                motivo = sugerencia.Motivo,
+                problemas = sugerencia.Problemas,
+            });
+        }
+
+        private const int MaxMotivoRechazo = ModeracionIaHelper.MaxMotivo; // Tamaño de la columna Receta.MotivoRechazo
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -232,8 +280,33 @@ namespace ClubRecetasCompartidas.Controllers
             var receta = await BuscarPendientePropiaAsync(id, nickName);
             if (receta == null) return NotFound();
 
-            await CargarOpcionesEdicionAsync(receta.FkDificultad);
-            return View(new DetalleRecetaViewModel { RecetaDetalle = receta });
+            // Mismo formulario y modelo que Crear receta (Shared/_FormRecetaPartial)
+            var model = new CrearRecetaViewModel
+            {
+                IdReceta = receta.IdReceta,
+                Nombre = receta.Nombre,
+                NumeroComensales = receta.NumeroComensales,
+                TiempoElaboracion = receta.TiempoElaboracion,
+                Elaboracion = receta.Elaboracion,
+                FkDificultad = receta.FkDificultad,
+                Ingredientes = receta.RecetaIngrediente
+                    .OrderBy(i => i.IdRecetaIngrediente)
+                    .Select(i => new IngredienteViewModel
+                    {
+                        FkIngrediente = i.FkIngrediente,
+                        CantidadIngrediente = i.Cantidad,
+                        FkUnidad = i.FkUnidad,
+                    })
+                    .ToList(),
+                Electrodomesticos = receta.RecetaElectrodomestico
+                    .Select(e => new ElectrodomesticoViewModel { FkElectrodomestico = e.FkElectrodomestico })
+                    .ToList(),
+                TiposComida = receta.RecetaTipoComida
+                    .Select(t => new TipoComidaViewModel { FkTipoComida = t.FkTipoComida })
+                    .ToList(),
+            };
+            await PrepararFormularioAsync(model, receta);
+            return View(model);
         }
 
         // El id identifica la receta. El autor se comprueba siempre con la sesión.
@@ -242,8 +315,7 @@ namespace ClubRecetasCompartidas.Controllers
             return _db.Receta
                 .Include(r => r.FkUsuarioNavigation)
                 .Include(r => r.Foto)
-                .Include(r => r.RecetaIngrediente).ThenInclude(i => i.FkIngredienteNavigation)
-                .Include(r => r.RecetaIngrediente).ThenInclude(i => i.FkUnidadNavigation)
+                .Include(r => r.RecetaIngrediente)
                 .Include(r => r.RecetaElectrodomestico)
                 .Include(r => r.RecetaTipoComida)
                 .AsSplitQuery()
@@ -251,72 +323,44 @@ namespace ClubRecetasCompartidas.Controllers
                     !r.EstaAceptada && r.FkUsuarioNavigation.NickName == nickName);
         }
 
-        private async Task CargarOpcionesEdicionAsync(int dificultad)
+        // Carga lo que el formulario necesita para pintarse: desplegables, nombres de las líneas y datos de solo lectura.
+        private async Task PrepararFormularioAsync(CrearRecetaViewModel model, Receta receta)
         {
-            ViewBag.Dificultades = new SelectList(
-                await _db.Dificultad.AsNoTracking().ToListAsync(),
-                "IdDificultad", "Nombre", dificultad);
-            ViewBag.TodosElectrodomesticos = await _db.Electrodomestico.AsNoTracking().ToListAsync();
-            ViewBag.TodosTiposComida = await _db.TipoComida.AsNoTracking().ToListAsync();
+            await RecetaFormulario.CargarOpcionesAsync(_db, ViewData);
+            await RecetaFormulario.CompletarNombresAsync(_db, model);
+            model.AutorNombre = receta.FkUsuarioNavigation.Nombre;
+            model.FechaCreacion = receta.FechaCreacion;
+            model.MotivoRechazo = receta.MotivoRechazo;
+            model.FotosActuales = receta.Foto
+                .OrderBy(f => f.IdRecetaFoto)
+                .Where(f => f.Imagen is { Length: > 0 })
+                .Select(f => f.Imagen)
+                .ToList();
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ModificarRecetaEditor(
-            DetalleRecetaViewModel model,
-            Dictionary<int, string> cantidades,
-            int[] electrodomesticosSeleccionados,
-            int[] tiposComidaSeleccionados,
-            List<IFormFile> fotosNuevas)
+        public async Task<IActionResult> ModificarRecetaEditor(CrearRecetaViewModel model)
         {
             var nickName = HttpContext.Session.GetString("UserName");
             if (string.IsNullOrEmpty(nickName))
                 return RedirectToAction("Login", "Autentication");
 
-            var datos = model.RecetaDetalle;
-            if (datos == null || datos.IdReceta <= 0) return BadRequest();
+            if (model.IdReceta <= 0) return BadRequest();
 
-            var receta = await BuscarPendientePropiaAsync(datos.IdReceta, nickName);
+            var receta = await BuscarPendientePropiaAsync(model.IdReceta, nickName);
             if (receta == null) return NotFound();
 
             // Solo se copian campos editables. Conservamos autor, fecha y estado.
-            var nombre = datos.Nombre?.Trim() ?? "";
-            var elaboracion = datos.Elaboracion?.Trim() ?? "";
-            if (nombre.Length < 2 || nombre.Length > 200)
-                ModelState.AddModelError("", "El nombre debe tener entre 2 y 200 caracteres.");
-            if (elaboracion.Length < 10 || elaboracion.Length > 15000)
-                ModelState.AddModelError("", "La elaboración debe tener entre 10 y 15000 caracteres.");
-            if (datos.NumeroComensales < 1 || datos.TiempoElaboracion < 1)
-                ModelState.AddModelError("", "Los comensales y el tiempo deben ser positivos.");
-            if (!await _db.Dificultad.AnyAsync(d => d.IdDificultad == datos.FkDificultad))
-                ModelState.AddModelError("", "Selecciona una dificultad válida.");
+            var nombre = model.Nombre?.Trim() ?? "";
+            var elaboracion = model.Elaboracion?.Trim() ?? "";
 
-            var tipos = tiposComidaSeleccionados.ToHashSet();
-            var electro = electrodomesticosSeleccionados.ToHashSet();
-            if (tipos.Count == 0 || !tipos.IsSubsetOf(
-                await _db.TipoComida.Select(t => t.IdtipoComida).ToListAsync()))
-                ModelState.AddModelError("", "Selecciona al menos un tipo de comida válido.");
-            if (!electro.IsSubsetOf(
-                await _db.Electrodomestico.Select(e => e.IdElectrodomestico).ToListAsync()))
-                ModelState.AddModelError("", "Hay un electrodoméstico que ya no existe.");
-
-            foreach (var fila in receta.RecetaIngrediente)
-            {
-                if (!cantidades.TryGetValue(fila.IdRecetaIngrediente, out var texto) ||
-                    !double.TryParse(texto?.Replace(',', '.'), NumberStyles.Float,
-                                     CultureInfo.InvariantCulture, out var cantidad) ||
-                    !double.IsFinite(cantidad) || cantidad < 0.01)
-                {
-                    ModelState.AddModelError("", $"Revisa la cantidad de {fila.FkIngredienteNavigation.Nombre}.");
-                    continue;
-                }
-                fila.Cantidad = cantidad;
-            }
+            await RecetaFormulario.ValidarAsync(_db, model, ModelState);
 
             var fotos = new List<Foto>();
             if (ModelState.IsValid)
             {
-                foreach (var archivo in fotosNuevas.Where(f => f.Length > 0))
+                foreach (var archivo in (model.FotosSubidas ?? []).Where(f => f.Length > 0))
                 {
                     try
                     {
@@ -333,18 +377,16 @@ namespace ClubRecetasCompartidas.Controllers
 
             if (!ModelState.IsValid)
             {
-                if (fotosNuevas.Count > 0)
+                if ((model.FotosSubidas ?? []).Any(f => f.Length > 0))
                     ModelState.AddModelError("", "Vuelve a seleccionar las fotos antes de guardar.");
-                await CargarOpcionesEdicionAsync(datos.FkDificultad);
-                ViewBag.SeleccionElectro = electro;
-                ViewBag.SeleccionTipos = tipos;
-                return View(new DetalleRecetaViewModel { RecetaDetalle = receta });
+                await PrepararFormularioAsync(model, receta);
+                return View(model);
             }
 
             receta.Nombre = nombre;
-            receta.NumeroComensales = datos.NumeroComensales;
-            receta.TiempoElaboracion = datos.TiempoElaboracion;
-            receta.FkDificultad = datos.FkDificultad;
+            receta.NumeroComensales = (short)model.NumeroComensales;
+            receta.TiempoElaboracion = model.TiempoElaboracion;
+            receta.FkDificultad = model.FkDificultad.GetValueOrDefault();
             receta.Elaboracion = elaboracion;
             foreach (var foto in fotos)
                 receta.Foto.Add(foto);
@@ -353,7 +395,11 @@ namespace ClubRecetasCompartidas.Controllers
             var estabaRechazada = receta.MotivoRechazo != null;
             receta.MotivoRechazo = null;
 
-            ActualizarSeleccion(receta, electro, tipos);
+            ActualizarIngredientes(receta, model.Ingredientes);
+            ActualizarSeleccion(
+                receta,
+                model.Electrodomesticos.Select(e => e.FkElectrodomestico.GetValueOrDefault()).ToHashSet(),
+                model.TiposComida.Select(t => t.FkTipoComida.GetValueOrDefault()).ToHashSet());
 
             // Si la receta se ha publicado durante la edición, se cancela la escritura.
             await using var tx = await _db.Database.BeginTransactionAsync(
@@ -368,6 +414,34 @@ namespace ClubRecetasCompartidas.Controllers
                 ? "Cambios guardados. La receta se ha enviado de nuevo a revisión."
                 : "Cambios guardados. La receta sigue pendiente de publicación.";
             return RedirectToAction(nameof(DetalleRecetaEditor), new { id = receta.IdReceta });
+        }
+
+        // Los ingredientes no se repiten en una receta (lo valida RecetaFormulario.ValidarAsync):
+        // se actualizan las líneas que siguen, se borran las quitadas y se añaden las nuevas.
+        private void ActualizarIngredientes(Receta receta, List<IngredienteViewModel> nuevos)
+        {
+            var pendientes = nuevos.ToDictionary(i => i.FkIngrediente.GetValueOrDefault());
+
+            foreach (var fila in receta.RecetaIngrediente.ToList())
+            {
+                if (pendientes.Remove(fila.FkIngrediente, out var nuevo))
+                {
+                    fila.Cantidad = nuevo.CantidadIngrediente.GetValueOrDefault();
+                    fila.FkUnidad = nuevo.FkUnidad.GetValueOrDefault();
+                }
+                else
+                {
+                    _db.RecetaIngrediente.Remove(fila);
+                }
+            }
+
+            foreach (var nuevo in pendientes.Values)
+                receta.RecetaIngrediente.Add(new RecetaIngrediente
+                {
+                    FkIngrediente = nuevo.FkIngrediente.GetValueOrDefault(),
+                    Cantidad = nuevo.CantidadIngrediente.GetValueOrDefault(),
+                    FkUnidad = nuevo.FkUnidad.GetValueOrDefault(),
+                });
         }
 
         private void ActualizarSeleccion(Receta receta, HashSet<int> electro, HashSet<int> tipos)

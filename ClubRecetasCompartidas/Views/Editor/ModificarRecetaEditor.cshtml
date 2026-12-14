@@ -1,4 +1,5 @@
-﻿@model ClubRecetasCompartidas.Models.DetalleRecetaViewModel
+@using ClubRecetasCompartidas.Models.Recetas
+@model CrearRecetaViewModel
 @{
     ViewData["Title"] = "Editar receta pendiente";
 }
@@ -7,12 +8,17 @@
     <h1 class="display-4">Modificar Receta</h1>
 </div>
 
-@if (Model.RecetaDetalle?.MotivoRechazo is string motivo)
+@if (!string.IsNullOrEmpty(Model.MotivoRechazo))
 {
     <div class="alert alert-warning" role="status">
-        <strong>Receta rechazada.</strong> Motivo: @motivo
+        <strong>Receta rechazada.</strong> Motivo: @Model.MotivoRechazo
         <div class="mt-1">Al guardar los cambios se enviará de nuevo a revisión.</div>
     </div>
 }
 
-<partial name="_DetalleModificarRecetaPartial" model="Model" />
+<partial name="_FormRecetaPartial" model="Model" />
+<partial name="Modales/_ModalesRecetaPartial" />
+
+@section Scripts {
+    <partial name="Modales/_ScriptsFormRecetaPartial" />
+}

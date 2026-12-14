@@ -106,6 +106,21 @@ Si un envío falla, se registra el error en el log y la acción continúa: un pr
 
 Para enviar un email nuevo, inyecta `EmailHelper` en el constructor del controlador y llama a `EnviarEmailAsync(destinatario, asunto, cuerpoHtml)` o crea una función específica en `EmailHelper`. Escapa con `WebUtility.HtmlEncode` cualquier dato que venga del usuario.
 
+## Análisis de recetas con IA (Gemini)
+
+En el detalle de una receta pendiente, el administrador ve el botón **"Analizar con IA"** (`EditorController.AnalizarReceta`). Gemini (API de Google) devuelve una recomendación (`aceptar`, `rechazar` o `revisar`), un motivo redactado para el autor y una lista de problemas detectados. Con **"Usar como motivo de rechazo"** el motivo se copia al formulario de rechazo, donde se puede editar.
+
+- Es solo orientativo: **no cambia nada en la base de datos**. La decisión sigue siendo del administrador.
+- El contenido de la receta lo escribe un usuario, así que se envía como JSON y el prompt indica al modelo que lo trate como datos. Aun así, la respuesta se valida y se recorta antes de mostrarla.
+- Límite de 20 análisis cada 15 min por IP (`LimitesPeticiones.AnalisisIa`).
+- Sin clave configurada la web funciona igual: el botón responde que el análisis no está configurado.
+
+Configuración: crea una clave en <https://aistudio.google.com/apikey> y guárdala con user-secrets. El modelo se cambia en la sección `Gemini` de `appsettings.json` (`Modelo`); usa el nombre exacto que aparezca en Google AI Studio. Se usa el endpoint de Gemini compatible con el formato de OpenAI (`chat/completions`).
+
+```bash
+dotnet user-secrets set "Gemini:ApiKey" "AIza..." --project ClubRecetasCompartidas
+```
+
 ## Verificación del email
 
 - Al registrarse, el email de bienvenida incluye un código. Mientras no se verifica, el usuario puede usar la web con normalidad, pero ve un aviso con el botón **"Verificar ahora"** (`Usuario/VerificarEmail`), desde donde también puede pedir otro código.

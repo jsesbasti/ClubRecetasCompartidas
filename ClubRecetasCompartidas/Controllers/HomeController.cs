@@ -20,8 +20,6 @@ namespace ClubRecetasCompartidas.Controllers
             _logger = logger;
         }
 
-        
-       
         public async Task<IActionResult> Index([FromQuery] FiltrosRecetasViewModel f)
         {
             var username = HttpContext.Session.GetString("UserName");
@@ -85,12 +83,6 @@ namespace ClubRecetasCompartidas.Controllers
             return listado;
         }
 
-
-        
-
-
-        [HttpGet]
-        // Endpoint para buscar recetas por nombre o ingrediente, devuelve un PartialView con los resultados
         [HttpGet]
         
         public async Task<IActionResult> BuscarReceta(string q)

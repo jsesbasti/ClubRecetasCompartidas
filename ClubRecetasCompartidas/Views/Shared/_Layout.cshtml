@@ -61,13 +61,13 @@
                             @* ESTO LO ESTA TOCANDO PHIL. NO TOCAR BAJO PENA DE ASESINAMIENTO CRUEL*@
                         }
 
-                        @if (userName != null && Context.Session.GetInt32("TipoUsuario") == 1)
+                        @if (userName != null)
                         {
                             <li class="nav-item">
-                                <a class="nav-link @Active("Editor", "ListadoEditor")"
-                                   asp-controller="Editor"
-                                   asp-action="ListadoEditor">
-                                    Validar recetas
+                                <a class="nav-link @Active("Receta", "CrearReceta")"
+                                   asp-controller="Receta"
+                                   asp-action="CrearReceta">
+                                    Crear receta
                                 </a>
                             </li>
                         }

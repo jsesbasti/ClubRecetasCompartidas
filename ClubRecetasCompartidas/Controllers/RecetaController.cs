@@ -6,6 +6,7 @@ using System.Diagnostics;
 using ClubRecetasCompartidas.Models.Recetas;
 using ClubRecetasCompartidas.Dal.Models;
 using ClubRecetasCompartidas.Models;
+using ClubRecetasCompartidas.Tools;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -290,170 +291,8 @@ namespace ClubRecetasCompartidas.Controllers
             {
                 return RedirectToAction("Login", "Autentication");
             }
-            await CargarDificultadesAsync();
-            await CargarTiposComidaAsync();
-            await CargarElectrodomesticosAsync();
-            await CargarOpcionesIngredienteAsync();
+            await RecetaFormulario.CargarOpcionesAsync(_db, ViewData);
             return View(new CrearRecetaViewModel());
-        }
-
-        private async Task CargarTiposComidaAsync()
-        {
-            var tiposComida = await _db.TipoComida.OrderBy(t => t.Nombre).ToListAsync();
-
-            ViewBag.TiposComida = new SelectList(
-                tiposComida,
-                nameof(TipoComida.IdtipoComida),
-                nameof(TipoComida.Nombre)
-            );
-        }
-
-        private async Task CargarElectrodomesticosAsync()
-        {
-            var electrodomesticos = await _db.Electrodomestico.OrderBy(e => e.Nombre).ToListAsync();
-
-            ViewBag.Electrodomesticos = new SelectList(
-                electrodomesticos,
-                nameof(Electrodomestico.IdElectrodomestico),
-                nameof(Electrodomestico.Nombre)
-            );
-        }
-
-        private async Task CargarOpcionesIngredienteAsync()
-        {
-            var ingredientes = await _db.Ingrediente.OrderBy(i => i.Nombre).ToListAsync();
-
-            var unidades = await _db.Unidad.OrderBy(u => u.Nombre).ToListAsync();
-
-            ViewBag.Ingredientes = new SelectList(
-                ingredientes,
-                nameof(Ingrediente.IdIngrediente),
-                nameof(Ingrediente.Nombre)
-            );
-
-            ViewBag.Unidades = new SelectList(
-                unidades,
-                nameof(Unidad.IdUnidad),
-                nameof(Unidad.Nombre)
-            );
-        }
-
-        // Rellena los nombres que la vista muestra en las líneas de las listas al repintar el formulario
-        private async Task CompletarNombresAsync(CrearRecetaViewModel model)
-        {
-            var nombresIngredientes = await _db.Ingrediente.ToDictionaryAsync(
-                i => i.IdIngrediente,
-                i => i.Nombre
-            );
-            var nombresUnidades = await _db.Unidad.ToDictionaryAsync(
-                u => u.IdUnidad,
-                u => u.Nombre
-            );
-            var nombresTiposComida = await _db.TipoComida.ToDictionaryAsync(
-                t => t.IdtipoComida,
-                t => t.Nombre
-            );
-            var nombresElectrodomesticos = await _db.Electrodomestico.ToDictionaryAsync(
-                e => e.IdElectrodomestico,
-                e => e.Nombre
-            );
-
-            foreach (var ingrediente in model.Ingredientes)
-            {
-                ingrediente.NombreIngrediente = nombresIngredientes.GetValueOrDefault(
-                    ingrediente.FkIngrediente.GetValueOrDefault()
-                ) ?? "";
-                ingrediente.NombreUnidad = nombresUnidades.GetValueOrDefault(
-                    ingrediente.FkUnidad.GetValueOrDefault()
-                ) ?? "";
-            }
-
-            foreach (var tipoComida in model.TiposComida)
-                tipoComida.NombreTipoComida = nombresTiposComida.GetValueOrDefault(
-                    tipoComida.FkTipoComida.GetValueOrDefault()
-                ) ?? "";
-
-            foreach (var electrodomestico in model.Electrodomesticos)
-                electrodomestico.NombreElectrodomestico =
-                    nombresElectrodomesticos.GetValueOrDefault(
-                        electrodomestico.FkElectrodomestico.GetValueOrDefault()
-                    ) ?? "";
-        }
-
-        // Comprueba que los ids de las listas existen y no se repiten; los errores van al ModelState
-        private async Task ValidarListasRecetaAsync(CrearRecetaViewModel model)
-        {
-            var idsIngredientes = (
-                await _db.Ingrediente.Select(i => i.IdIngrediente).ToListAsync()
-            ).ToHashSet();
-            var idsUnidades = (await _db.Unidad.Select(u => u.IdUnidad).ToListAsync()).ToHashSet();
-            var idsTiposComida = (
-                await _db.TipoComida.Select(t => t.IdtipoComida).ToListAsync()
-            ).ToHashSet();
-            var idsElectrodomesticos = (
-                await _db.Electrodomestico.Select(e => e.IdElectrodomestico).ToListAsync()
-            ).ToHashSet();
-
-            for (var i = 0; i < model.Ingredientes.Count; i++)
-            {
-                var ingrediente = model.Ingredientes[i];
-
-                if (!idsIngredientes.Contains(ingrediente.FkIngrediente.GetValueOrDefault()))
-                    ModelState.AddModelError(
-                        $"Ingredientes[{i}].FkIngrediente",
-                        "Selecciona un ingrediente válido."
-                    );
-
-                if (!idsUnidades.Contains(ingrediente.FkUnidad.GetValueOrDefault()))
-                    ModelState.AddModelError(
-                        $"Ingredientes[{i}].FkUnidad",
-                        "Selecciona una unidad válida."
-                    );
-            }
-
-            for (var i = 0; i < model.TiposComida.Count; i++)
-            {
-                if (!idsTiposComida.Contains(model.TiposComida[i].FkTipoComida.GetValueOrDefault()))
-                    ModelState.AddModelError(
-                        $"TiposComida[{i}].FkTipoComida",
-                        "Selecciona un tipo de comida válido."
-                    );
-            }
-
-            for (var i = 0; i < model.Electrodomesticos.Count; i++)
-            {
-                if (
-                    !idsElectrodomesticos.Contains(
-                        model.Electrodomesticos[i].FkElectrodomestico.GetValueOrDefault()
-                    )
-                )
-                    ModelState.AddModelError(
-                        $"Electrodomesticos[{i}].FkElectrodomestico",
-                        "Selecciona un electrodoméstico válido."
-                    );
-            }
-
-            if (model.Ingredientes.GroupBy(i => i.FkIngrediente).Any(g => g.Count() > 1))
-                ModelState.AddModelError(nameof(model.Ingredientes), "Hay ingredientes repetidos.");
-
-            if (model.TiposComida.GroupBy(t => t.FkTipoComida).Any(g => g.Count() > 1))
-                ModelState.AddModelError(
-                    nameof(model.TiposComida),
-                    "Hay tipos de comida repetidos."
-                );
-
-            if (model.Electrodomesticos.GroupBy(e => e.FkElectrodomestico).Any(g => g.Count() > 1))
-                ModelState.AddModelError(
-                    nameof(model.Electrodomesticos),
-                    "Hay electrodomésticos repetidos."
-                );
-        }
-
-        private async Task CargarDificultadesAsync()
-        {
-            // Dificultades ordenadas en el combo de fácil a difícil, por el IdDificultad (1, 2, 3)
-            var dificultades = await _db.Dificultad.OrderBy(d => d.IdDificultad).ToListAsync();
-            ViewBag.Dificultades = new SelectList(dificultades, "IdDificultad", "Nombre");
         }
 
         // POST: RecetaController/CrearReceta constructor con validaciones y guardado en la base de datos
@@ -480,15 +319,12 @@ namespace ClubRecetasCompartidas.Controllers
             var elaboracion = model.Elaboracion?.Trim() ?? "";
             var idDificultad = model.FkDificultad.GetValueOrDefault();
 
-            await ValidarListasRecetaAsync(model);
+            await RecetaFormulario.ValidarAsync(_db, model, ModelState);
 
             if (!ModelState.IsValid)
             {
-                await CargarDificultadesAsync();
-                await CargarTiposComidaAsync();
-                await CargarElectrodomesticosAsync();
-                await CargarOpcionesIngredienteAsync();
-                await CompletarNombresAsync(model);
+                await RecetaFormulario.CargarOpcionesAsync(_db, ViewData);
+                await RecetaFormulario.CompletarNombresAsync(_db, model);
                 return View(model);
             }
 

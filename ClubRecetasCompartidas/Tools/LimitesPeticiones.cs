@@ -6,5 +6,6 @@
     {
         public const string EnvioCodigos = "envio-codigos";
         public const string IntentosCodigo = "intentos-codigo";
+        public const string AnalisisIa = "analisis-ia";
     }
 }

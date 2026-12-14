@@ -25,6 +25,17 @@ builder.Services.AddScoped<EmailHelper>();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<CodigoVerificacionHelper>();
 
+// Análisis de recetas con IA (Tools/ModeracionIaHelper.cs, API de Google Gemini).
+builder.Services.Configure<GeminiSettings>(builder.Configuration.GetSection("Gemini"));
+builder.Services.AddHttpClient<ModeracionIaHelper>((sp, http) =>
+{
+    var gemini = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<GeminiSettings>>().Value;
+    http.BaseAddress = new Uri(gemini.BaseUrl);
+    http.Timeout = TimeSpan.FromSeconds(60);
+    http.DefaultRequestHeaders.Authorization =
+        new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", gemini.ApiKey);
+});
+
 // Límite de peticiones por IP en las acciones que envían o comprueban códigos.
 // Complementa los límites por usuario de CodigoVerificacionHelper: estos frenan a quien
 // prueba con muchos usuarios distintos desde la misma máquina.
@@ -48,6 +59,19 @@ builder.Services.AddRateLimiter(options =>
             _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(15),
+            }
+        )
+    );
+
+    // Análisis con IA: cada petición consume cupo de la API.
+    options.AddPolicy(
+        LimitesPeticiones.AnalisisIa,
+        http => RateLimitPartition.GetFixedWindowLimiter(
+            http.Connection.RemoteIpAddress?.ToString() ?? "desconocida",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
                 Window = TimeSpan.FromMinutes(15),
             }
         )

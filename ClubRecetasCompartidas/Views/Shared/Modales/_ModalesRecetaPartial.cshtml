@@ -1,0 +1,7 @@
+@using ClubRecetasCompartidas.Models.Recetas
+
+@* Modales de ingredientes, tipos de comida y electrodomésticos del formulario de receta.
+   Van fuera del form de la receta (los forms no se pueden anidar). Scripts: _ScriptsFormRecetaPartial *@
+<partial name="Modales/_ModalIngredientePartial" model="new IngredienteViewModel()" />
+<partial name="Modales/_ModalTipoComidaPartial" model="new TipoComidaViewModel()" />
+<partial name="Modales/_ModalElectrodomesticoPartial" model="new ElectrodomesticoViewModel()" />

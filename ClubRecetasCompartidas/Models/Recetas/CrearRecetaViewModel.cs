@@ -3,8 +3,12 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ClubRecetasCompartidas.Models.Recetas
 {
+    // Modelo del formulario de receta. Lo usan Crear (IdReceta = 0) y Modificar (IdReceta > 0).
     public class CrearRecetaViewModel
     {
+        // 0 = receta nueva. En Modificar identifica la receta; el autor se comprueba siempre con la sesión.
+        public int IdReceta { get; set; }
+
         [Required(ErrorMessage = "Introduce el nombre de tu receta.")]
         [StringLength(
             200,
@@ -43,5 +47,11 @@ namespace ClubRecetasCompartidas.Models.Recetas
 
 
         public List<IFormFile> FotosSubidas { get; set; }
+
+        // Solo para mostrar la receta al modificarla; no se envían desde el formulario
+        public string AutorNombre { get; set; }
+        public DateOnly? FechaCreacion { get; set; }
+        public string MotivoRechazo { get; set; }
+        public List<byte[]> FotosActuales { get; set; } = new List<byte[]>();
     }
 }

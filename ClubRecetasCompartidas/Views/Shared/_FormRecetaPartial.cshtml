@@ -1,0 +1,171 @@
+@using ClubRecetasCompartidas.Models.Recetas
+@model CrearRecetaViewModel
+@{
+    // IdReceta > 0: se está modificando una receta pendiente. Si no, se está creando una nueva.
+    bool esEdicion = Model.IdReceta > 0;
+}
+
+@* Formulario de crear y modificar receta. Los modales (Shared/Modales) van fuera: los forms no se pueden anidar *@
+<form asp-controller="@(esEdicion ? "Editor" : "Receta")"
+      asp-action="@(esEdicion ? "ModificarRecetaEditor" : "CrearReceta")"
+      method="post" asp-antiforgery="true" enctype="multipart/form-data">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <input type="hidden" asp-for="IdReceta" />
+
+    <div class="detalle-receta">
+        <!-- 1. Cabecera: input con el mismo tamaño visual que el H1 -->
+        <div class="detalle-cabecera">
+            <input asp-for="Nombre" class="form-control" style="font-size: 2rem; font-weight: bold; margin-bottom: 8px;" placeholder="Nombre de la receta" />
+            <span asp-validation-for="Nombre" class="text-danger d-block"></span>
+            @if (esEdicion)
+            {
+                <p class="text-muted">
+                    Creada el @Model.FechaCreacion?.ToString("dd/MM/yyyy")
+                    @if (!string.IsNullOrEmpty(Model.AutorNombre))
+                    {
+                        <span>por <strong>@Model.AutorNombre</strong></span>
+                    }
+                </p>
+            }
+        </div>
+
+        <!-- 2. Datos básicos: comensales, tiempo y dificultad -->
+        <div class="detalle-resumen" style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; margin: 15px 0; padding: 12px; background: #f8f9fa; border-radius: 6px;">
+            <div>
+                <label asp-for="NumeroComensales" style="display: flex; align-items: center; gap: 6px; margin: 0;">
+                    👥 <strong>Comensales:</strong>
+                    <input asp-for="NumeroComensales" class="form-control form-control-sm" style="width: 75px;" />
+                </label>
+                <span asp-validation-for="NumeroComensales" class="text-danger d-block"></span>
+            </div>
+
+            <div>
+                <label asp-for="TiempoElaboracion" style="display: flex; align-items: center; gap: 6px; margin: 0;">
+                    ⏱️ <strong>Tiempo (min):</strong>
+                    <input asp-for="TiempoElaboracion" class="form-control form-control-sm" style="width: 85px;" />
+                </label>
+                <span asp-validation-for="TiempoElaboracion" class="text-danger d-block"></span>
+            </div>
+
+            <div>
+                <label asp-for="FkDificultad" style="display: flex; align-items: center; gap: 6px; margin: 0;">
+                    📊 <strong>Dificultad:</strong>
+                    <select asp-for="FkDificultad" asp-items="ViewBag.Dificultades" class="form-select form-select-sm" style="width: 190px;">
+                        <option value="">Selecciona una dificultad</option>
+                    </select>
+                </label>
+                <span asp-validation-for="FkDificultad" class="text-danger d-block"></span>
+            </div>
+        </div>
+
+        <!-- 3. Fotos -->
+        <div class="my-3">
+            @if (Model.FotosActuales.Count > 0)
+            {
+                <h4>Fotos actuales</h4>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    @foreach (var foto in Model.FotosActuales)
+                    {
+                        <img src="data:image/jpeg;base64,@Convert.ToBase64String(foto)"
+                             alt="Foto de la receta" style="width: 135px; height: 100px; object-fit: cover;" />
+                    }
+                </div>
+            }
+            else
+            {
+                <h4>Fotos</h4>
+            }
+            <label asp-for="FotosSubidas" class="form-label">
+                @(esEdicion ? "Añadir fotos sin quitar las anteriores" : "Fotos de la receta")
+            </label>
+            <input asp-for="FotosSubidas" type="file" multiple
+                   accept=".jpg,.jpeg,.png,.webp" class="form-control form-control-sm" />
+            <div class="form-text">Formatos permitidos: JPG, PNG o WebP (puedes seleccionar una o varias fotos).</div>
+        </div>
+
+        <!-- 4. Listas en 3 columnas: cada línea se añade desde un modal (wwwroot/js/modal-lista.js) -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 20px;">
+
+            <!-- Ingredientes -->
+            <div>
+                <h4>🥕 Ingredientes</h4>
+                <div id="lista-ingredientes" class="mb-2">
+                    @for (var i = 0; i < Model.Ingredientes.Count; i++)
+                    {
+                        var ingrediente = Model.Ingredientes[i];
+
+                        <span class="badge bg-light text-dark border me-2 mb-2 p-2 lista-item">
+                            <span>@ingrediente.NombreIngrediente - @ingrediente.CantidadIngrediente @ingrediente.NombreUnidad</span>
+                            <input type="hidden" data-campo="FkIngrediente" name="Ingredientes[@i].FkIngrediente" value="@ingrediente.FkIngrediente" />
+                            <input type="hidden" data-campo="CantidadIngrediente" name="Ingredientes[@i].CantidadIngrediente" value="@ingrediente.CantidadIngrediente" />
+                            <input type="hidden" data-campo="FkUnidad" name="Ingredientes[@i].FkUnidad" value="@ingrediente.FkUnidad" />
+                            <button type="button" class="btn-close ms-2 btn-quitar-item" aria-label="Quitar"></button>
+                        </span>
+                    }
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-ingrediente" data-bs-toggle="modal" data-bs-target="#modal-ingrediente">+ Agregar Ingrediente</button>
+                <span asp-validation-for="Ingredientes" class="text-danger d-block"></span>
+            </div>
+
+            <!-- Electrodomésticos -->
+            <div>
+                <h4>🍳 Electrodomésticos</h4>
+                <div id="lista-electrodomesticos" class="mb-2">
+                    @for (var i = 0; i < Model.Electrodomesticos.Count; i++)
+                    {
+                        var electrodomestico = Model.Electrodomesticos[i];
+
+                        <span class="badge bg-light text-dark border me-2 mb-2 p-2 lista-item">
+                            <span>@electrodomestico.NombreElectrodomestico</span>
+                            <input type="hidden" data-campo="FkElectrodomestico" name="Electrodomesticos[@i].FkElectrodomestico" value="@electrodomestico.FkElectrodomestico" />
+                            <button type="button" class="btn-close ms-2 btn-quitar-item" aria-label="Quitar"></button>
+                        </span>
+                    }
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-electrodomestico" data-bs-toggle="modal" data-bs-target="#modal-electrodomestico">+ Agregar Electrodoméstico</button>
+                <span asp-validation-for="Electrodomesticos" class="text-danger d-block"></span>
+            </div>
+
+            <!-- Categorías / tipos de comida -->
+            <div>
+                <h4>🍽️ Categorías</h4>
+                <div id="lista-tipos-comida" class="mb-2">
+                    @for (var i = 0; i < Model.TiposComida.Count; i++)
+                    {
+                        var tipoComida = Model.TiposComida[i];
+
+                        <span class="badge bg-light text-dark border me-2 mb-2 p-2 lista-item">
+                            <span>@tipoComida.NombreTipoComida</span>
+                            <input type="hidden" data-campo="FkTipoComida" name="TiposComida[@i].FkTipoComida" value="@tipoComida.FkTipoComida" />
+                            <button type="button" class="btn-close ms-2 btn-quitar-item" aria-label="Quitar"></button>
+                        </span>
+                    }
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-tipo-comida" data-bs-toggle="modal" data-bs-target="#modal-tipo-comida">+ Agregar Tipo de comida</button>
+                <span asp-validation-for="TiposComida" class="text-danger d-block"></span>
+            </div>
+        </div>
+
+        <!-- 5. Elaboración -->
+        <div class="detalle-elaboracion">
+            <h4>👨‍🍳 Elaboración</h4>
+            <textarea asp-for="Elaboracion" rows="6" class="form-control" placeholder="Escribe los pasos de la receta..."></textarea>
+            <span asp-validation-for="Elaboracion" class="text-danger d-block"></span>
+        </div>
+
+        <!-- Botones de acción -->
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+            @if (esEdicion)
+            {
+                <a asp-controller="Receta" asp-action="MisRecetas" asp-route-publicadas="false"
+                   class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-success">💾 Guardar cambios</button>
+            }
+            else
+            {
+                <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-success">💾 Guardar receta</button>
+            }
+        </div>
+    </div>
+</form>
