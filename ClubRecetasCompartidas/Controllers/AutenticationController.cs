@@ -81,7 +81,7 @@ namespace ClubRecetasCompartidas.Controllers
                 HttpContext.Session.Remove("EmailSinVerificar");
             else
                 HttpContext.Session.SetString("EmailSinVerificar", "1");
-            TempData["Success"] = "Inicio de sesión exitoso.";
+            TempData["SuccessLogin"] = "Inicio de sesión exitoso.";
             return RedirectToAction("Index", "Home");
         }
 
@@ -204,7 +204,7 @@ namespace ClubRecetasCompartidas.Controllers
                     CodigoVerificacionHelper.MinutosValidez
                 );
 
-            TempData["Success"] = "Usuario creado correctamente.";
+            TempData["SuccessRegistro"] = "Usuario creado correctamente.";
             // Sería interesante redirigir al usuario a la página de index
 
             // return RedirectToAction(nameof(Login));

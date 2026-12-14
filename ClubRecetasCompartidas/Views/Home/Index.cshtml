@@ -5,6 +5,15 @@
     ViewData["Title"] = "Home Page";
 }
 
+@if (TempData["SuccessRegistro"] is string mensajeRegistro)
+{
+    <div class="alert alert-success" role="alert">@mensajeRegistro</div>
+}
+@if (TempData["SuccessLogin"] is string mensajeLogin)
+{
+    <div class="alert alert-success" role="alert">@mensajeLogin</div>
+}
+
 <!-- Caja de búsqueda -->
 <div class="input-group mb-4">
     <input type="text"
