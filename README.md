@@ -11,7 +11,7 @@ Aplicación web ASP.NET Core MVC (.NET 10) para compartir recetas. Los usuarios 
 ## Puesta en marcha
 
 1. Clona el repositorio y abre `ClubRecetasCompartidas.slnx` con Rider o Visual Studio.
-2. Configura la conexión a la base de datos (ver abajo).
+2. Guarda los user-secrets de la base de datos (ver abajo): sin ellos la app no conecta.
 3. (Opcional) Configura el envío de emails (ver abajo).
 4. Ejecuta el proyecto `ClubRecetasCompartidas` con el perfil `https` o `http`.
 
@@ -25,16 +25,25 @@ dotnet run --project ClubRecetasCompartidas --launch-profile https
 
 ### Base de datos
 
-La cadena de conexión de `appsettings.json` usa marcadores que se sustituyen al arrancar por variables de entorno:
+La cadena de conexión de `appsettings.json` usa marcadores que se sustituyen al arrancar por valores de la configuración: **user-secrets** en desarrollo y variables de entorno en producción. **No se guardan en el repositorio** (tampoco en `Properties/launchSettings.json`).
 
-| Variable | Descripción |
+| Secreto (user-secrets / variable de entorno) | Descripción |
 |---|---|
 | `SERVIDOR_SQL` | Servidor y puerto (`host,puerto`) |
 | `DATABASE_NOMBRE` | Nombre de la base de datos |
 | `USUARIO_SQL` | Usuario de SQL Server |
 | `CLAVE_SQL` | Contraseña de SQL Server |
 
-Los perfiles de `Properties/launchSettings.json` ya las definen para desarrollo.
+Guárdalos una vez en tu máquina:
+
+```bash
+dotnet user-secrets set "SERVIDOR_SQL"    "host,1433"           --project ClubRecetasCompartidas
+dotnet user-secrets set "DATABASE_NOMBRE" "ClubRecetasCompartidas" --project ClubRecetasCompartidas
+dotnet user-secrets set "USUARIO_SQL"     "usuario"             --project ClubRecetasCompartidas
+dotnet user-secrets set "CLAVE_SQL"       "contraseña"          --project ClubRecetasCompartidas
+```
+
+Sin ellos la conexión queda vacía y la aplicación no puede acceder a los datos. Se pueden pedir a quien administre la base de datos del proyecto.
 
 #### Cambios de esquema
 
@@ -92,16 +101,20 @@ Sin credenciales la aplicación funciona igual: no envía emails y lo indica en 
 
 ### Resumen de secretos
 
-Ninguno es obligatorio para arrancar. Sin ellos la web funciona, pero sin la función correspondiente.
+Los de base de datos son **obligatorios** para que la web acceda a los datos. Los de email e IA no: sin ellos la web funciona, pero sin la función correspondiente.
 
 | Secreto (user-secrets) | Variable de entorno (producción) | Para qué sirve |
 |---|---|---|
+| `SERVIDOR_SQL` | `SERVIDOR_SQL` | Servidor y puerto de SQL Server (`host,puerto`) |
+| `DATABASE_NOMBRE` | `DATABASE_NOMBRE` | Nombre de la base de datos |
+| `USUARIO_SQL` | `USUARIO_SQL` | Usuario de SQL Server |
+| `CLAVE_SQL` | `CLAVE_SQL` | Contraseña de SQL Server |
 | `Email:Usuario` | `Email__Usuario` | Cuenta de Gmail que envía los correos |
 | `Email:Clave` | `Email__Clave` | Contraseña de aplicación de esa cuenta |
 | `Email:Remitente` | `Email__Remitente` | Dirección que ve el destinatario (opcional) |
 | `Gemini:ApiKey` | `Gemini__ApiKey` | Clave de Google AI Studio para el análisis de recetas con IA |
 
-La conexión a SQL Server no usa user-secrets: se toma de las variables de entorno de la tabla de [Base de datos](#base-de-datos).
+Para listar los que tienes guardados: `dotnet user-secrets list --project ClubRecetasCompartidas`.
 
 ## Navegación
 
