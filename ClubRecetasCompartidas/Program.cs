@@ -9,9 +9,10 @@ var builder = WebApplication.CreateBuilder(args);
 var conexionPlantilla = builder.Configuration.GetConnectionString("Club")
     ?? throw new InvalidOperationException("Falta cadena de conexión");
 
-// .NET no expande los ${VARIABLE} de appsettings.json: se sustituyen aquí por variables de entorno.
+// .NET no expande los ${VARIABLE} de appsettings.json: se sustituyen aquí por valores de la configuración
+// (user-secrets en desarrollo, variables de entorno en producción).
 var conexion = Regex.Replace(conexionPlantilla, @"\$\{(\w+)\}", m =>
-    Environment.GetEnvironmentVariable(m.Groups[1].Value) ?? ""
+    builder.Configuration[m.Groups[1].Value] ?? ""
 );
 
 // Add services to the container.
